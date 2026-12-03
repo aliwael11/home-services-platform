@@ -27,6 +27,15 @@ enum Locale {
   @@map("locale")
 }
 
+/// Fixed categories that drive business rules (database.md D3). Display names live in the clients.
+enum ServiceCategory {
+  CLEANING
+  PEST_CONTROL
+  PIGEON_CONTROL
+
+  @@map("service_category")
+}
+
 // ---------------------------------------------------------------- users & auth
 // CHECK constraints (customer needs a phone, admin needs credentials) are added
 // by hand in the migration SQL, because Prisma's schema language has no CHECK.
@@ -79,4 +88,56 @@ model RefreshToken {
   @@index([familyId])
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+// ---------------------------------------------------------------- catalog (US-04, US-05)
+// CHECK price_halalas >= 0 is added by hand in the migration SQL.
+
+/// Coverage area (PRD §5.2): managed as data, not hard-coded.
+model City {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  nameAr    String  @unique @map("name_ar") @db.VarChar(60)
+  nameEn    String  @unique @map("name_en") @db.VarChar(60)
+  isActive  Boolean @default(true) @map("is_active")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  @@map("cities")
+}
+
+model Service {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  category      ServiceCategory
+  slug          String          @unique @db.VarChar(60)
+  nameAr        String          @map("name_ar") @db.VarChar(100)
+  nameEn        String          @map("name_en") @db.VarChar(100)
+  descriptionAr String          @map("description_ar")
+  descriptionEn String          @map("description_en")
+  icon          String?         @db.VarChar(40)
+  /// Hidden services are not shown to customers but stay on old orders (BR-06).
+  isVisible     Boolean         @default(true) @map("is_visible")
+  sortOrder     Int             @default(0) @map("sort_order")
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt     DateTime?       @map("deleted_at") @db.Timestamptz
+
+  options ServiceOption[]
+
+  @@index([category, sortOrder])
+  @@map("services")
+}
+
+model ServiceOption {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  serviceId    String    @map("service_id") @db.Uuid
+  labelAr      String    @map("label_ar") @db.VarChar(100)
+  labelEn      String    @map("label_en") @db.VarChar(100)
+  /// Money as integer halalas (D4). NULL = priced after inspection (BR-07). Includes VAT (BR-08).
+  priceHalalas Int?      @map("price_halalas")
+  sortOrder    Int       @default(0) @map("sort_order")
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@index([serviceId, sortOrder])
+  @@map("service_options")
 }
