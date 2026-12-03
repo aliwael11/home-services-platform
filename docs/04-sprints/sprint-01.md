@@ -62,5 +62,45 @@ Stories are split into tasks per app. The API goes first so the clients build ag
 | No SMS provider chosen yet (PRD Q3) | `SmsSender` port; dev adapter logs the code. Provider adapter added when chosen. |
 | First time using Prisma 7 driver adapters | Spike it in the foundation task before building features on it. |
 
-## Review & retrospective
-*Filled in at the end of the sprint.*
+## Sprint review
+
+**Goal met.** All 4 stories (11 points) and the API foundation are done, merged to `main` and closed. The work finished on 2026-12-03, before the planned window, so the dates above show the plan, not the actual time.
+
+### What was delivered
+| Area | Pull requests | Tests |
+|---|---|---|
+| API foundation | [#39](https://github.com/aliwael11/home-services-platform/pull/39) | |
+| API: OTP login, sessions | [#40](https://github.com/aliwael11/home-services-platform/pull/40) | |
+| API: profile, logout | [#41](https://github.com/aliwael11/home-services-platform/pull/41) | |
+| API: admin login, roles | [#42](https://github.com/aliwael11/home-services-platform/pull/42) | API total: 28 unit + 48 e2e (real PostgreSQL in CI) |
+| Mobile foundation | [#43](https://github.com/aliwael11/home-services-platform/pull/43) | |
+| Mobile: login, OTP, profile, account | [#44](https://github.com/aliwael11/home-services-platform/pull/44) | Mobile total: 20 (unit + widget flows) |
+| Dashboard: admin login (D1) | [#45](https://github.com/aliwael11/home-services-platform/pull/45) | Dashboard total: 19 (Vitest) |
+
+### Demo (done by hand against the local API)
+- **Mobile, iOS simulator:** new customer → code from the console SMS → enters name → home → switches to English (saved on the profile) → logs out → logs in again and goes straight home in English.
+- **Dashboard, browser:** no session → login page; wrong password → generic error; right password → dashboard; tokens not readable by page JavaScript; logout revokes the session on the API.
+- **Security checks:** reused refresh token kills the session; customer tokens get `403` on `/admin/*`; 5 wrong codes or passwords lock for 15 minutes; console SMS adapter refuses to start in production.
+
+### Not done / moved
+Nothing from the committed scope. Known gaps are listed in each PR and carried into the actions below.
+
+## Retrospective
+
+### What went well
+- **API first, then clients.** The mobile app and the dashboard were built against an API that was already tested, so client work found UI bugs, not contract bugs.
+- **Testing by hand on top of automated tests paid off.** The simulator and browser runs found 6 problems that all tests missed: the language sheet under the nav bar, the status bar colour, three layout issues in RTL, and a redirect loop on refused tokens.
+- **Small PRs with green CI** (7 feature PRs, each one reviewable on its own).
+
+### What didn't go well
+- **Stacked PR + squash merge.** #44 was built on top of #43; after the squash merge it had to be rebased with `git rebase --onto`. Next time: wait for the base PR to merge, or plan for that rebase.
+- **e2e tests wipe the local database**, including the seeded admin, which confused the first dashboard login.
+- **Riverpod 3 retries failed providers automatically**, which hid the "retry" button on the splash screen until it was turned off. New library major versions need their changelog read first.
+
+### Actions for Sprint 2
+| Action | Why |
+|---|---|
+| Run e2e tests on a separate `altamayoz_test` database | Stop wiping local dev data |
+| Bundle the Arabic font in the app | First launch works offline (ADR-0006) |
+| Test the per-IP rate limit, and forward the client IP from the dashboard (`trust proxy`) | Gaps noted in #40 and #45 |
+| Handle the Dependabot majors (NestJS 12, Next 16, ESLint 10, `cupertino_icons` 2) one group at a time | Keep dependencies current without breaking CI |

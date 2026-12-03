@@ -2,7 +2,7 @@
 
 > A full-stack platform for booking and managing home services (cleaning, pest control, pigeon control) across the Asir region, Saudi Arabia.
 
-**Status:** 🟡 Setup complete, Sprint 1 next
+**Status:** 🟡 Sprint 1 (authentication) done: customer OTP login on mobile, admin login on the dashboard. Sprint 2 next.
 
 | App | Tech | Purpose |
 |---|---|---|
@@ -86,6 +86,7 @@ Workflow, branching and commit conventions: [CONTRIBUTING.md](CONTRIBUTING.md).
 - [x] **Phase 1c** — UI/UX design: 18 high-fidelity screens (Google Stitch) + design tokens
 - [x] **Phase 2** — Setup: monorepo, Docker, CI/CD, branch protection, [project board](https://github.com/users/aliwael11/projects/2)
 - [ ] **Phase 3** — Sprints: API → mobile app → dashboard
+  - [x] [Sprint 1](docs/04-sprints/sprint-01.md) — Authentication: OTP login, profile, logout, admin login
 - [ ] **Phase 4** — Release 1.0: testing, deployment, demo
 
 ## License
