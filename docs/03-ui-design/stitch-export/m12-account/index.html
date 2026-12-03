@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account — حسابي | AL TAMAYOZ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B7A63',
+        'on-primary': '#FFFFFF',
+        'primary-light': '#10957A',
+        'on-primary-light': '#002018',
+        'primary-soft': '#E2F3EE',
+        'on-primary-soft': '#0B7A63',
+        'accent': '#B9862A',
+        'on-accent': '#13201B',
+        'accent-soft': '#FDF6E9',
+        'on-accent-soft': '#7A5512',
+        'background': '#F6F8F7',
+        'on-background': '#13201B',
+        'surface': '#FFFFFF',
+        'on-surface': '#13201B',
+        'surface-variant': '#EEF2EE',
+        'on-surface-variant': '#5D6D67',
+        'muted': '#5D6D67',
+        'outline': '#E1E7E4',
+        'outline-strong': '#BDC9C3',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#0B7A63',
+        'on-success': '#FFFFFF',
+        'status-new-soft': '#EFF6FF',
+        'on-status-new-soft': '#1E40AF',
+        'status-confirmed-soft': '#F5F3FF',
+        'on-status-confirmed-soft': '#5B21B6',
+        'status-onway-soft': '#FEF3C7',
+        'on-status-onway-soft': '#92400E',
+        'status-progress-soft': '#FDF6E9',
+        'on-status-progress-soft': '#7A5512',
+        'status-completed-soft': '#E2F3EE',
+        'on-status-completed-soft': '#0B7A63',
+        'status-cancelled-soft': '#FFF7ED',
+        'on-status-cancelled-soft': '#9A3412',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['34px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-background flex flex-col gap-5 pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Profile Header -->
+    <header class="bg-primary text-on-primary px-page-margin pt-8 pb-8 rounded-b-xl flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-14 h-14 rounded-full bg-surface text-primary flex items-center justify-center shadow-sm shrink-0">
+          <span class="material-symbols-outlined text-[28px]">person</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary">عبدالله</h1>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary tabular-nums" dir="ltr">+966 55 123 4567</span>
+        </div>
+      </div>
+
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary px-3 py-1 rounded-full bg-surface" dir="ltr">AL TAMAYOZ</span>
+    </header>
+
+    <main class="flex flex-col gap-4 px-page-margin">
+
+      <!-- Account Settings List -->
+      <section class="bg-surface border border-outline rounded-lg divide-y divide-outline shadow-[0_4px_16px_rgba(19,32,27,0.04)] overflow-hidden">
+        <!-- 1. عناويني -->
+        <a href="#" class="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-background transition-colors duration-state-change">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[22px] text-primary">location_on</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">عناويني</span>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-muted">chevron_left</span>
+        </a>
+
+        <!-- 2. طرق الدفع -->
+        <a href="#" class="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-background transition-colors duration-state-change">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[22px] text-primary">credit_card</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">طرق الدفع</span>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-muted">chevron_left</span>
+        </a>
+
+        <!-- 3. العروض والكوبونات -->
+        <a href="#" class="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-background transition-colors duration-state-change">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[22px] text-accent">local_offer</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">العروض والكوبونات</span>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-muted">chevron_left</span>
+        </a>
+
+        <!-- 4. اللغة -->
+        <button type="button" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-background transition-colors duration-state-change text-right">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[22px] text-primary">language</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">اللغة</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">العربية / English</span>
+            <span class="material-symbols-outlined text-[20px] text-muted">chevron_left</span>
+          </div>
+        </button>
+
+        <!-- 5. تواصل معنا عبر واتساب -->
+        <a href="#" class="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-background transition-colors duration-state-change">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[22px] text-primary">chat</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تواصل معنا عبر واتساب</span>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-muted">chevron_left</span>
+        </a>
+
+        <!-- 6. مناطق التغطية -->
+        <a href="#" class="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-background transition-colors duration-state-change">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[22px] text-primary">map</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">مناطق التغطية</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">جميع مدن عسير</span>
+            <span class="material-symbols-outlined text-[20px] text-muted">chevron_left</span>
+          </div>
+        </a>
+
+        <!-- 7. سياسة الخصوصية -->
+        <a href="#" class="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-background transition-colors duration-state-change">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[22px] text-primary">policy</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">سياسة الخصوصية</span>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-muted">chevron_left</span>
+        </a>
+      </section>
+
+      <!-- Logout Row (Red) -->
+      <a href="../login/Login.html" class="bg-surface border border-outline rounded-lg px-4 py-3.5 shadow-[0_4px_16px_rgba(19,32,27,0.04)] flex items-center justify-between gap-3 hover:bg-background transition-colors duration-state-change">
+        <div class="flex items-center gap-3 text-error">
+          <span class="material-symbols-outlined text-[22px]">logout</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-error">تسجيل الخروج</span>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-error">chevron_left</span>
+      </a>
+
+    </main>
+
+    <!-- Bottom Tab Bar (Shared Shell) -->
+    <nav aria-label="التنقل الرئيسي" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface border-t border-outline px-6 py-2.5 flex items-center justify-around z-20 shadow-[0_-4px_16px_rgba(19,32,27,0.04)]">
+      <a href="../home/Home.html" class="flex flex-col items-center gap-1 text-muted hover:text-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">الرئيسية</span>
+      </a>
+      <a href="../my-orders/MyOrders.html" class="flex flex-col items-center gap-1 text-muted hover:text-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]">receipt_long</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">طلباتي</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-1 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">حسابي</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

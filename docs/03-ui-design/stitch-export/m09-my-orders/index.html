@@ -1,0 +1,426 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders — طلباتي | AL TAMAYOZ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B7A63',
+        'on-primary': '#FFFFFF',
+        'primary-light': '#10957A',
+        'on-primary-light': '#002018',
+        'primary-soft': '#E2F3EE',
+        'on-primary-soft': '#0B7A63',
+        'accent': '#B9862A',
+        'on-accent': '#13201B',
+        'accent-soft': '#FDF6E9',
+        'on-accent-soft': '#7A5512',
+        'background': '#F6F8F7',
+        'on-background': '#13201B',
+        'surface': '#FFFFFF',
+        'on-surface': '#13201B',
+        'surface-variant': '#EEF2EE',
+        'on-surface-variant': '#5D6D67',
+        'muted': '#5D6D67',
+        'outline': '#E1E7E4',
+        'outline-strong': '#BDC9C3',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#0B7A63',
+        'on-success': '#FFFFFF',
+        'status-new-soft': '#EFF6FF',
+        'on-status-new-soft': '#1E40AF',
+        'status-confirmed-soft': '#F5F3FF',
+        'on-status-confirmed-soft': '#5B21B6',
+        'status-onway-soft': '#FEF3C7',
+        'on-status-onway-soft': '#92400E',
+        'status-progress-soft': '#FDF6E9',
+        'on-status-progress-soft': '#7A5512',
+        'status-completed-soft': '#E2F3EE',
+        'on-status-completed-soft': '#0B7A63',
+        'status-cancelled-soft': '#FFF7ED',
+        'on-status-cancelled-soft': '#9A3412',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['34px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-background flex flex-col gap-4 pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-surface border-b border-outline px-page-margin pt-6 pb-4 flex flex-col gap-4 sticky top-0 z-20">
+      <div class="flex items-center justify-between">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">طلباتي</h1>
+        <div class="inline-flex items-center gap-1.5" dir="ltr">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-muted">AL TAMAYOZ</span>
+        </div>
+      </div>
+
+      <!-- Tabs: الحالية / السابقة -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-md bg-background border border-outline" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="current" class="order-tab py-2 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">الحالية</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="previous" class="order-tab py-2 rounded-sm text-muted font-label text-label-md hover:text-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-md">السابقة</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Current Orders Panel -->
+    <main id="panel-current" class="flex flex-col gap-3 px-page-margin">
+
+      <!-- Card 1: On the way (Amber) -->
+      <a href="../order-tracking/OrderTracking.html" class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.05)] flex flex-col gap-3 hover:border-primary transition-colors duration-state-change">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">water_drop</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تنظيف وتعقيم الخزانات</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums" dir="ltr">TM-1041</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-status-onway-soft text-on-status-onway-soft font-label text-label-sm shrink-0">الفريق في الطريق</span>
+        </div>
+
+        <div class="flex items-center justify-between text-muted">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1 tabular-nums">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+            اليوم، 10:00 ص
+          </span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+            أبها
+          </span>
+        </div>
+
+        <!-- Mini 5-step progress bar (3/5) -->
+        <div class="grid grid-cols-5 gap-1.5 pt-1" aria-label="تقدم الطلب 3 من 5">
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+        </div>
+      </a>
+
+      <!-- Card 2: In progress (Gold) -->
+      <a href="../order-tracking/OrderTracking.html" class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.05)] flex flex-col gap-3 hover:border-primary transition-colors duration-state-change">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">chair</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تنظيف المجالس والكنب</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums" dir="ltr">TM-1039</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-status-progress-soft text-on-status-progress-soft font-label text-label-sm shrink-0">جاري التنفيذ</span>
+        </div>
+
+        <div class="flex items-center justify-between text-muted">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1 tabular-nums">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+            اليوم، 1:00 م
+          </span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+            أبها
+          </span>
+        </div>
+
+        <!-- Mini 5-step progress bar (4/5) -->
+        <div class="grid grid-cols-5 gap-1.5 pt-1" aria-label="تقدم الطلب 4 من 5">
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+        </div>
+      </a>
+
+      <!-- Card 3: Confirmed (Violet) -->
+      <a href="../order-tracking/OrderTracking.html" class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.05)] flex flex-col gap-3 hover:border-primary transition-colors duration-state-change">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">pest_control</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">مكافحة الحشرات</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums" dir="ltr">TM-1042</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-status-confirmed-soft text-on-status-confirmed-soft font-label text-label-sm shrink-0">تم التأكيد</span>
+        </div>
+
+        <div class="flex items-center justify-between text-muted">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1 tabular-nums">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+            بكرة، 4:00 م
+          </span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+            أبها
+          </span>
+        </div>
+
+        <!-- Mini 5-step progress bar (2/5) -->
+        <div class="grid grid-cols-5 gap-1.5 pt-1" aria-label="تقدم الطلب 2 من 5">
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+        </div>
+      </a>
+
+      <!-- Card 4: New (Blue) -->
+      <a href="../order-tracking/OrderTracking.html" class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.05)] flex flex-col gap-3 hover:border-primary transition-colors duration-state-change">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">villa</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تنظيف المنازل والفلل</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums" dir="ltr">TM-1043</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-status-new-soft text-on-status-new-soft font-label text-label-sm shrink-0">جديد</span>
+        </div>
+
+        <div class="flex items-center justify-between text-muted">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1 tabular-nums">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+            السبت، 9:00 ص
+          </span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+            خميس مشيط
+          </span>
+        </div>
+
+        <!-- Mini 5-step progress bar (1/5) -->
+        <div class="grid grid-cols-5 gap-1.5 pt-1" aria-label="تقدم الطلب 1 من 5">
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+        </div>
+      </a>
+
+      <!-- Card 5: Completed awaiting rating (Teal + Gold stars) -->
+      <article class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.05)] flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">apartment</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تنظيف الشقق</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums" dir="ltr">TM-1035</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-status-completed-soft text-on-status-completed-soft font-label text-label-sm shrink-0">مكتمل</span>
+        </div>
+
+        <div class="flex items-center justify-between text-muted">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1 tabular-nums">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+            1 ديسمبر، 11:00 ص
+          </span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+            أبها
+          </span>
+        </div>
+
+        <!-- Mini 5-step progress bar (5/5) -->
+        <div class="grid grid-cols-5 gap-1.5" aria-label="تقدم الطلب 5 من 5">
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+        </div>
+
+        <!-- Rate service row -->
+        <div class="pt-2 border-t border-outline flex items-center justify-between gap-2">
+          <div class="flex items-center gap-0.5 text-accent" aria-label="5 نجوم">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+          </div>
+          <a href="../rate-service/RateService.html" class="px-3.5 py-1.5 rounded-md bg-accent-soft text-on-accent-soft font-label text-label-md hover:bg-accent hover:text-on-accent transition-colors duration-state-change">
+            <span data-design-text-token="label-md">قيّم الخدمة</span>
+          </a>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Previous Orders Panel (Hidden by default) -->
+    <main id="panel-previous" class="hidden flex-col gap-3 px-page-margin">
+      <!-- Completed -->
+      <article class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.05)] flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">apartment</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تنظيف الشقق</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums" dir="ltr">TM-1035</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-status-completed-soft text-on-status-completed-soft font-label text-label-sm shrink-0">مكتمل</span>
+        </div>
+        <div class="pt-2 border-t border-outline flex items-center justify-between gap-2">
+          <div class="flex items-center gap-0.5 text-accent">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+          </div>
+          <a href="../rate-service/RateService.html" class="px-3.5 py-1.5 rounded-md bg-accent-soft text-on-accent-soft font-label text-label-md">
+            <span data-design-text-token="label-md">قيّم الخدمة</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- Cancelled (Red-orange) -->
+      <article class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.05)] flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-md bg-surface-variant text-muted flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">cleaning_services</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تنظيف السجاد</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums" dir="ltr">TM-1028</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-status-cancelled-soft text-on-status-cancelled-soft font-label text-label-sm shrink-0">ملغي</span>
+        </div>
+        <div class="flex items-center justify-between text-muted">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">24 نوفمبر، 3:00 م</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">أبها</span>
+        </div>
+      </article>
+    </main>
+
+    <!-- Bottom Tab Bar (Shared Shell) -->
+    <nav aria-label="التنقل الرئيسي" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface border-t border-outline px-6 py-2.5 flex items-center justify-around z-20 shadow-[0_-4px_16px_rgba(19,32,27,0.04)]">
+      <a href="../home/Home.html" class="flex flex-col items-center gap-1 text-muted hover:text-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">الرئيسية</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-1 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">receipt_long</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">طلباتي</span>
+      </a>
+      <a href="../account/Account.html" class="flex flex-col items-center gap-1 text-muted hover:text-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">حسابي</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.order-tab');
+    const panelCurrent = document.getElementById('panel-current');
+    const panelPrevious = document.getElementById('panel-previous');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const isCurrent = tab.dataset.tab === 'current';
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.classList.toggle('bg-primary', active);
+          t.classList.toggle('text-on-primary', active);
+          t.classList.toggle('text-muted', !active);
+        });
+        panelCurrent.classList.toggle('hidden', !isCurrent);
+        panelCurrent.classList.toggle('flex', isCurrent);
+        panelPrevious.classList.toggle('hidden', isCurrent);
+        panelPrevious.classList.toggle('flex', !isCurrent);
+      });
+    });
+  </script>
+
+
+</body></html>

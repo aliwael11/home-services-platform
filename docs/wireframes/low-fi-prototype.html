@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Al Tamayoz Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f0; --surface:#ffffff; --surface-2:#f6f8f7; --text:#13201b; --muted:#5d6d67; --line:#e1e7e4;
+  --brand:#0b7a63; --brand-2:#10957a; --brand-soft:#e2f3ee; --on-brand:#ffffff;
+  --accent:#b9862a; --accent-soft:#fbf2df;
+  --danger:#b93c12; --danger-soft:#fdece4; --info:#1f5fbf; --info-soft:#e6eefb;
+  --warn:#9a6a00; --warn-soft:#fff4d6; --violet:#6b46c1; --violet-soft:#efe9fb;
+  --shadow:0 10px 30px rgba(10,40,30,.08); --frame:#101614;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1311; --surface:#151d1a; --surface-2:#1b2521; --text:#e7efeb; --muted:#97a8a1; --line:#26332e;
+    --brand:#2bb594; --brand-2:#35c7a4; --brand-soft:#173a31; --on-brand:#062019;
+    --accent:#e0b155; --accent-soft:#3a2f17;
+    --danger:#f08a63; --danger-soft:#3d2118; --info:#7fa9ef; --info-soft:#1b2a44;
+    --warn:#e9c15a; --warn-soft:#3a3115; --violet:#b39af0; --violet-soft:#2b2342;
+    --shadow:0 10px 30px rgba(0,0,0,.35); --frame:#000;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#0d1311; --surface:#151d1a; --surface-2:#1b2521; --text:#e7efeb; --muted:#97a8a1; --line:#26332e;
+    --brand:#2bb594; --brand-2:#35c7a4; --brand-soft:#173a31; --on-brand:#062019;
+    --accent:#e0b155; --accent-soft:#3a2f17;
+    --danger:#f08a63; --danger-soft:#3d2118; --info:#7fa9ef; --info-soft:#1b2a44;
+    --warn:#e9c15a; --warn-soft:#3a3115; --violet:#b39af0; --violet-soft:#2b2342;
+    --shadow:0 10px 30px rgba(0,0,0,.35); --frame:#000;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.5px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:var(--on-brand);font-weight:700;font-size:17px;font-family:system-ui}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;letter-spacing:0}
+.switch{margin-inline-start:auto;display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.switch button{border:0;background:none;padding:7px 14px;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px}
+.switch button.on{background:var(--surface);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.ghost{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;font-size:13px;color:var(--muted)}
+.view{display:none}.view.on{display:block}
+
+/* ---------- Phone ---------- */
+.stage{display:flex;justify-content:center;align-items:flex-start;gap:40px;padding:28px 16px 48px}
+.notes{max-width:300px;color:var(--muted);font-size:14px}
+.notes h3{color:var(--text);margin:8px 0 6px;font-size:16px}
+.notes ul{padding-inline-start:18px;margin:0}
+.phone{width:390px;height:800px;border:10px solid var(--frame);border-radius:46px;background:var(--surface-2);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);position:relative;flex-shrink:0}
+.statusbar{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:600;background:var(--surface);direction:ltr;flex-shrink:0}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden}
+.tabbar{display:flex;border-top:1px solid var(--line);background:var(--surface);flex-shrink:0;padding-bottom:10px}
+.tabbar button{flex:1;border:0;background:none;padding:10px 0 4px;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar button .ic{font-size:20px;line-height:1}
+.tabbar button.on{color:var(--brand);font-weight:700}
+.app-head{background:linear-gradient(160deg,var(--brand),var(--brand-2));color:var(--on-brand);padding:16px 18px 54px}
+.app-head .row{display:flex;align-items:center;justify-content:space-between}
+.app-head h2{margin:10px 0 2px;font-size:21px}
+.app-head p{margin:0;opacity:.9;font-size:13px}
+.city-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:20px;padding:4px 10px;font-size:13px}
+.city-pill select{background:none;border:0;color:inherit;font-weight:600;outline:none}
+.city-pill select option{color:#111}
+.app-logo{font-family:system-ui;font-weight:800;letter-spacing:1px;font-size:15px}
+.search{margin:-36px 16px 0;position:relative;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+.search input{border:0;outline:none;background:none;flex:1;min-width:0}
+.pad{padding:16px}
+.banner{border-radius:16px;padding:14px 16px;background:var(--accent-soft);color:var(--text);display:flex;align-items:center;gap:12px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.banner b{color:var(--accent)}
+.banner .big{font-size:28px}
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex-shrink:0;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:start;display:flex;flex-direction:column;gap:6px;min-height:138px}
+.svc .ic{width:42px;height:42px;border-radius:12px;background:var(--brand-soft);display:grid;place-items:center;font-size:22px}
+.svc b{font-size:14px;line-height:1.4}
+.svc span{font-size:12px;color:var(--muted);margin-top:auto}
+.svc span em{font-style:normal;color:var(--brand);font-weight:700}
+.back{border:0;background:var(--surface);border-radius:12px;width:38px;height:38px;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.hero{background:var(--brand-soft);padding:16px;display:flex;flex-direction:column;gap:12px}
+.hero .ic{font-size:44px}
+.hero h2{margin:0;font-size:20px}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.opt{display:flex;align-items:center;gap:10px;padding:12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--surface);width:100%;text-align:start}
+.opt.on{border-color:var(--brand);background:var(--brand-soft)}
+.opt .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex-shrink:0}
+.opt.on .dot{border:5px solid var(--brand)}
+.opt .p{margin-inline-start:auto;font-weight:700;color:var(--brand);font-size:14px}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.feat span{font-size:12px;background:var(--surface);border-radius:8px;padding:3px 8px;color:var(--muted)}
+.cta-bar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px}
+.cta-bar .total{font-size:12px;color:var(--muted)}
+.cta-bar .total b{display:block;font-size:17px;color:var(--text)}
+.btn{border:0;border-radius:12px;padding:12px 18px;background:var(--brand);color:var(--on-brand);font-weight:700;font-size:15px}
+.btn.block{flex:1}
+.btn.alt{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label.f{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+.in{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;outline:none}
+.in:focus{border-color:var(--brand)}
+.map{height:110px;border-radius:12px;border:1px solid var(--line);background:
+  linear-gradient(0deg,transparent 48%,var(--line) 48% 52%,transparent 52%),
+  linear-gradient(90deg,transparent 30%,var(--line) 30% 33%,transparent 33%),
+  linear-gradient(35deg,transparent 60%,var(--line) 60% 62%,transparent 62%),var(--surface-2);display:grid;place-items:center;font-size:26px;position:relative}
+.map small{position:absolute;bottom:6px;inset-inline-start:8px;font-size:11px;color:var(--muted);background:var(--surface);padding:1px 6px;border-radius:6px}
+.daychip{flex-shrink:0;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 10px;text-align:center;min-width:62px;font-size:12px;color:var(--muted)}
+.daychip b{display:block;font-size:17px;color:var(--text)}
+.daychip.on{border-color:var(--brand);background:var(--brand-soft)}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.times .chip{text-align:center}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.success{text-align:center;padding:50px 24px}
+.success .ok{width:88px;height:88px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:44px;margin:0 auto 14px}
+.order{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.order .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.order .meta{font-size:12px;color:var(--muted)}
+.steps{display:flex;gap:4px;margin-top:12px}
+.steps i{flex:1;height:5px;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--brand)}
+.steps-l{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.list-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list-row:last-child{border-bottom:0}
+.list-row .ic{font-size:18px}
+.list-row .end{margin-inline-start:auto;color:var(--muted);font-size:13px}
+
+/* badges */
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-new{background:var(--info-soft);color:var(--info)}
+.s-confirmed{background:var(--violet-soft);color:var(--violet)}
+.s-onway{background:var(--warn-soft);color:var(--warn)}
+.s-progress{background:var(--accent-soft);color:var(--accent)}
+.s-done{background:var(--brand-soft);color:var(--brand)}
+.s-cancelled{background:var(--danger-soft);color:var(--danger)}
+
+/* ---------- Dashboard ---------- */
+.dash{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 61px)}
+.side{background:var(--surface);border-inline-end:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side button{border:0;background:none;text-align:start;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--muted);display:flex;gap:10px;align-items:center}
+.side button.on{background:var(--brand-soft);color:var(--brand)}
+.side .cnt{margin-inline-start:auto;background:var(--info);color:#fff;border-radius:10px;font-size:11px;padding:0 7px}
+.main{padding:24px;min-width:0}
+.main h1{margin:0 0 4px;font-size:22px}
+.main .sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi .l{color:var(--muted);font-size:13px}
+.kpi .v{font-size:28px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;color:var(--muted);font-weight:500}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel-h b{margin-inline-end:auto}
+.panel-h select{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:6px 10px;font-size:13px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-size:12px;color:var(--muted);font-weight:600;padding:10px 16px;background:var(--surface-2);white-space:nowrap}
+td{padding:11px 16px;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+td .mut{color:var(--muted);font-size:12px;display:block}
+td select,td input{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 8px;font-size:13px}
+td input[type=number]{width:90px}
+tr.flash td{animation:flash 2.4s ease}
+@keyframes flash{0%,40%{background:var(--brand-soft)}100%{background:transparent}}
+.toggle{width:40px;height:22px;border-radius:12px;background:var(--line);border:0;position:relative;padding:0}
+.toggle::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on{background:var(--brand)}
+.toggle.on::after{inset-inline-start:21px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:16px}
+.team{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface-2)}
+.team b{display:block}
+.team .meta{color:var(--muted);font-size:13px}
+.team .load{margin-top:10px;font-size:13px}
+.form-row{display:flex;flex-wrap:wrap;gap:8px;padding:16px;border-top:1px solid var(--line)}
+.form-row .in{width:auto;flex:1;min-width:140px}
+.cities{display:flex;flex-wrap:wrap;gap:8px;padding:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.hint{font-size:12px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line)}
+
+@media (max-width:900px){
+  .notes{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .dash{grid-template-columns:1fr}
+  .side{flex-direction:row;overflow-x:auto;border-inline-end:0;border-bottom:1px solid var(--line);padding:8px 16px}
+  .side button{flex-shrink:0}
+  .side .sp{display:none}
+  .main{padding:16px}
+}
+@media (max-width:520px){
+  .topbar{padding:10px 16px;gap:8px}
+  .brand small,.topbar .ghost,.brand-name{display:none}
+  .switch button{white-space:nowrap;padding:6px 12px;font-size:13px}
+  .stage{padding:0}
+  .phone{width:100%;height:calc(100vh - 57px);height:calc(100dvh - 57px);border:0;border-radius:0;box-shadow:none}
+  .statusbar{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">T</div><div class="brand-name">AL TAMAYOZ<small>نموذج أولي · خدمات التنظيف والمكافحة</small></div></div>
+  <div class="switch" role="tablist">
+    <button class="on" data-act="view" data-v="app">تطبيق العميل</button>
+    <button data-act="view" data-v="dash">لوحة التحكم</button>
+  </div>
+  <button class="ghost" data-act="reset" title="إرجاع البيانات التجريبية">↺ إعادة البيانات</button>
+</header>
+
+<section class="view on" id="v-app">
+  <div class="stage">
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●● 5G ▮</span></div>
+      <div class="screen" id="screen"></div>
+      <nav class="tabbar" id="tabbar"></nav>
+    </div>
+    <aside class="notes">
+      <h3>جرّب الرحلة كاملة</h3>
+      <ul>
+        <li>اختار خدمة من الرئيسية</li>
+        <li>حدّد النوع، المدينة، الموعد وطريقة الدفع</li>
+        <li>أكّد الطلب</li>
+        <li>افتح «لوحة التحكم» فوق: هتلاقي الطلب ظهر، وزّعه على فريق وغيّر حالته</li>
+        <li>ارجع لـ «طلباتي» في التطبيق: الحالة اتحدّثت</li>
+      </ul>
+      <h3>ملاحظة</h3>
+      <p>الأسعار والأسماء هنا تجريبية للعرض فقط، وتقدر تعدّل الأسعار من لوحة التحكم.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="v-dash">
+  <div class="dash">
+    <nav class="side" id="side"></nav>
+    <main class="main" id="main"></main>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LOC='ar-SA-u-ca-gregory-nu-latn';
+const KEY='altamayoz-proto-v1';
+const CITIES=['أبها','خميس مشيط','بيشة','النماص','محايل عسير','أحد رفيدة','سراة عبيدة','ظهران الجنوب','رجال ألمع','تثليث','المجاردة','بلقرن','تنومة','طريب','البرك','بارق'];
+const CATS=[{id:'clean',name:'التنظيف',icon:'🧹'},{id:'pest',name:'مكافحة الحشرات',icon:'🐜'},{id:'pigeon',name:'طارد الحمام',icon:'🕊️'}];
+const STATUSES=[
+  {id:'new',label:'جديد'},{id:'confirmed',label:'مؤكد'},{id:'onway',label:'الفريق في الطريق'},
+  {id:'progress',label:'قيد التنفيذ'},{id:'done',label:'مكتمل'},{id:'cancelled',label:'ملغي'}];
+const FLOW=['new','confirmed','onway','progress','done'];
+const TIMES=['8:00 ص','10:00 ص','12:00 م','2:00 م','4:00 م','6:00 م','8:00 م'];
+const PAYS=[{id:'cash',l:'💵 كاش عند الخدمة'},{id:'mada',l:'💳 مدى'},{id:'apple',l:' Apple Pay'},{id:'stc',l:'📱 STC Pay'}];
+
+function seedServices(){return [
+ {id:'home',cat:'clean',icon:'🏠',name:'تنظيف المنازل والفلل',desc:'تنظيف شامل للغرف والمطابخ ودورات المياه والأرضيات والنوافذ بمواد آمنة ومعتمدة.',feat:['مواد آمنة','فريق مدرّب','معدات حديثة'],optLabel:'نوع المنزل',options:[{l:'فيلا دور واحد',p:450},{l:'فيلا دورين',p:750},{l:'دوبلكس',p:650}],active:true},
+ {id:'apt',cat:'clean',icon:'🏢',name:'تنظيف الشقق',desc:'تنظيف كامل للشقة: غرف، مطبخ، حمامات، بلكونات، وتلميع الأرضيات.',feat:['تعقيم الحمامات','تلميع'],optLabel:'حجم الشقة',options:[{l:'غرفتين',p:250},{l:'3 غرف',p:320},{l:'4 غرف أو أكثر',p:400}],active:true},
+ {id:'majlis',cat:'clean',icon:'🛋️',name:'تنظيف المجالس والكنب',desc:'غسيل وتنظيف المجالس العربية والكنب بالبخار وشفط الرطوبة لتجف بسرعة.',feat:['غسيل بالبخار','إزالة البقع','تعطير'],optLabel:'الحجم',options:[{l:'مجلس حتى 8 م',p:150},{l:'مجلس حتى 15 م',p:250},{l:'طقم كنب',p:180}],active:true},
+ {id:'carpet',cat:'clean',icon:'🧶',name:'تنظيف السجاد والموكيت',desc:'غسيل عميق للسجاد والموكيت في الموقع وإزالة الأتربة والروائح.',feat:['غسيل عميق','إزالة روائح'],optLabel:'المساحة',options:[{l:'حتى 20 م²',p:120},{l:'حتى 40 م²',p:200},{l:'أكثر من 40 م²',p:280}],active:true},
+ {id:'tank',cat:'clean',icon:'💧',name:'تنظيف وتعقيم الخزانات',desc:'تفريغ وتنظيف وتعقيم خزانات المياه الأرضية والعلوية وعزلها حسب الحاجة.',feat:['تعقيم معتمد','فحص التسريب'],optLabel:'نوع الخزان',options:[{l:'خزان علوي',p:150},{l:'أرضي حتى 10 م³',p:300},{l:'أرضي أكبر من 10 م³',p:450}],active:true},
+ {id:'deep',cat:'clean',icon:'🧽',name:'تنظيف بعد الترميم',desc:'إزالة مخلفات البناء والدهانات والأسمنت وتجهيز المكان للسكن.',feat:['إزالة مخلفات','جلي'],optLabel:'المساحة',options:[{l:'شقة',p:600},{l:'فيلا',p:900}],active:true},
+ {id:'pest',cat:'pest',icon:'🐜',name:'مكافحة الحشرات',desc:'رش ومكافحة جميع أنواع الحشرات بمبيدات آمنة على الأطفال، مع ضمان على الخدمة.',feat:['مبيدات آمنة','ضمان','زيارة متابعة'],optLabel:'نوع الحشرة',options:[{l:'صراصير',p:200},{l:'نمل / نمل أبيض',p:350},{l:'بق الفراش',p:400},{l:'فئران وقوارض',p:300},{l:'ناموس وذباب',p:180},{l:'رش وقائي عام',p:250}],active:true},
+ {id:'pigeon',cat:'pigeon',icon:'🕊️',name:'تركيب طارد الحمام',desc:'تركيب شبك وأشواك وأسلاك طاردة للحمام على المكيفات والنوافذ والأسطح.',feat:['معاينة مجانية','خامات مقاومة للشمس'],optLabel:'نوع التركيب',options:[{l:'معاينة وتسعير',p:0},{l:'شبك حماية',p:0},{l:'أشواك طاردة',p:0}],active:true}
+];}
+function seedTeams(){return [
+ {id:'t1',name:'فريق تنظيف 1',city:'أبها',cat:'clean'},
+ {id:'t2',name:'فريق تنظيف 2',city:'خميس مشيط',cat:'clean'},
+ {id:'t3',name:'فريق تنظيف 3',city:'بيشة',cat:'clean'},
+ {id:'t4',name:'فريق مكافحة 1',city:'أبها',cat:'pest'},
+ {id:'t5',name:'فريق مكافحة 2',city:'خميس مشيط',cat:'pest'},
+ {id:'t6',name:'فريق طارد الحمام',city:'أبها',cat:'pigeon'}
+];}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+function seedOrders(){
+ const rows=[
+  ['محمد القحطاني','home',1,'أبها','المنسك',0,'10:00 ص','cash','new',null],
+  ['سارة الشهري','pest',0,'خميس مشيط','الراقي',0,'4:00 م','mada','confirmed','t5'],
+  ['فهد العسيري','tank',1,'أبها','السد',1,'8:00 ص','cash','new',null],
+  ['نورة الأحمري','majlis',1,'النماص','الحي الشمالي',1,'12:00 م','stc','confirmed','t1'],
+  ['عبدالرحمن آل مفرح','pigeon',1,'أبها','الخالدية',0,'2:00 م','cash','onway','t6'],
+  ['خالد الغامدي','apt',1,'خميس مشيط','الموسى',0,'10:00 ص','apple','progress','t2'],
+  ['ريم القرني','carpet',0,'بيشة','النخيل',-1,'6:00 م','mada','done','t3'],
+  ['سلطان الشهراني','pest',3,'محايل عسير','الشفاء',2,'4:00 م','cash','new',null],
+  ['هند العمري','home',0,'أحد رفيدة','الحزام',-1,'10:00 ص','cash','cancelled',null]
+ ];
+ const svcs=seedServices();
+ const out=rows.map((r,i)=>{const s=svcs.find(x=>x.id===r[1]);const o=s.options[r[2]];
+  return {id:'TM-'+(1031+i),customer:r[0],phone:'05'+String(50000000+i*7919731).slice(0,8),serviceId:r[1],option:o.l,price:o.p,city:r[3],district:r[4],date:addDays(r[5]),time:r[6],pay:r[7],status:r[8],teamId:r[9],notes:'',mine:false,ts:Date.now()-(9-i)*3600e3}});
+ out.push({id:'TM-1040',customer:'عبدالله (أنت)',phone:'0551234567',serviceId:'tank',option:'خزان علوي',price:150,city:'أبها',district:'المنسك',date:addDays(-3),time:'10:00 ص',pay:'cash',status:'done',teamId:'t1',notes:'',mine:true,ts:Date.now()-72*3600e3});
+ return out;
+}
+function seed(){return {services:seedServices(),teams:seedTeams(),orders:seedOrders(),next:1041,city:'أبها'}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.services&&s.orders)return s}catch(e){}return null}
+let S=load()||seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=p=>p?p.toLocaleString('en-US')+' ر.س':'بعد المعاينة';
+const svcOf=id=>S.services.find(s=>s.id===id);
+const teamOf=id=>S.teams.find(t=>t.id===id);
+const stLabel=id=>(STATUSES.find(s=>s.id===id)||{}).label;
+const badge=id=>`<span class="badge s-${id}">${stLabel(id)}</span>`;
+const fmtDate=d=>new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'});
+const minPrice=s=>{const ps=s.options.map(o=>o.p).filter(Boolean);return ps.length?Math.min(...ps):0};
+
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ================= Customer app ================= */
+const A={screen:'home',cat:'all',q:'',svc:null,opt:0,b:null,last:null};
+function newBooking(){return {city:S.city,district:'',date:addDays(1),time:'',pay:'cash',notes:''}}
+
+function renderApp(){
+ const sc=document.getElementById('screen');
+ const fn={home:scrHome,service:scrService,book:scrBook,success:scrSuccess,orders:scrOrders,account:scrAccount}[A.screen];
+ sc.innerHTML=fn();
+ const tab=['home','service','book','success'].includes(A.screen)?'home':A.screen;
+ const mineNew=S.orders.filter(o=>o.mine&&!['done','cancelled'].includes(o.status)).length;
+ document.getElementById('tabbar').innerHTML=
+  [['home','🏠','الرئيسية'],['orders','📋','طلباتي'+(mineNew?` (${mineNew})`:'')],['account','👤','حسابي']]
+  .map(([id,ic,l])=>`<button class="${tab===id?'on':''}" data-act="go" data-s="${id}"><span class="ic">${ic}</span>${l}</button>`).join('');
+}
+function scrHome(){
+ const q=A.q.trim();
+ const list=S.services.filter(s=>s.active&&(A.cat==='all'||s.cat===A.cat)&&(!q||s.name.includes(q)));
+ return `<div class="app-head">
+   <div class="row"><span class="app-logo">AL TAMAYOZ</span>
+   <label class="city-pill">📍<select data-ch="city">${CITIES.map(c=>`<option ${c===S.city?'selected':''}>${c}</option>`).join('')}</select></label></div>
+   <h2>أهلاً عبدالله 👋</h2><p>بيتك نظيف وآمن… احجز خدمتك في دقيقة</p></div>
+  <div class="search">🔍<input data-in="q" placeholder="ابحث عن خدمة… مثلاً: خزانات" value="${esc(A.q)}"></div>
+  <div class="pad">
+   <div class="banner"><span class="big">✨</span><div><b>خصم 15%</b> على أول طلب تنظيف<br><small style="color:var(--muted)">عرض تجريبي للعرض</small></div></div>
+   <div class="sec-title">الأقسام</div>
+   <div class="chips">${[{id:'all',name:'الكل',icon:'⭐'},...CATS].map(c=>`<button class="chip ${A.cat===c.id?'on':''}" data-act="cat" data-c="${c.id}">${c.icon} ${c.name}</button>`).join('')}</div>
+   <div class="sec-title">الخدمات <small style="color:var(--muted);font-weight:500">${list.length} خدمة</small></div>
+   <div class="svc-grid">${list.map(s=>`<button class="svc" data-act="svc" data-id="${s.id}"><span class="ic">${s.icon}</span><b>${esc(s.name)}</b><span>${minPrice(s)?`يبدأ من <em>${money(minPrice(s))}</em>`:'<em>معاينة مجانية</em>'}</span></button>`).join('')||'<div class="empty" style="grid-column:1/-1">مفيش خدمة بالاسم ده</div>'}</div>
+  </div>`;
+}
+function scrService(){
+ const s=svcOf(A.svc);const o=s.options[A.opt];
+ return `<div class="hero"><button class="back" data-act="go" data-s="home">→</button><span class="ic">${s.icon}</span><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p><div class="feat">${s.feat.map(f=>`<span>✓ ${esc(f)}</span>`).join('')}</div></div>
+  <div class="pad"><div class="sec-title" style="margin-top:4px">${esc(s.optLabel)}</div>
+   ${s.options.map((op,i)=>`<button class="opt ${i===A.opt?'on':''}" data-act="opt" data-i="${i}"><span class="dot"></span>${esc(op.l)}<span class="p">${money(op.p)}</span></button>`).join('')}
+   <div class="card" style="margin-top:12px;font-size:13px;color:var(--muted)">🛡️ ضمان على الخدمة · الدفع بعد التنفيذ متاح · تغطية جميع مدن عسير</div>
+  </div>
+  <div class="cta-bar"><div class="total">الإجمالي التقديري<b>${money(o.p)}</b></div><button class="btn block" data-act="tobook">احجز الآن</button></div>`;
+}
+function scrBook(){
+ const s=svcOf(A.svc);const o=s.options[A.opt];const b=A.b;
+ const days=[...Array(8)].map((_,i)=>addDays(i));
+ const ok=b.district.trim()&&b.time;
+ return `<div class="pad" style="display:flex;align-items:center;gap:10px;background:var(--surface);border-bottom:1px solid var(--line)"><button class="back" data-act="go" data-s="service">→</button><b>تفاصيل الحجز</b></div>
+ <div class="pad">
+  <div class="card" style="display:flex;gap:12px;align-items:center"><span style="font-size:28px">${s.icon}</span><div><b>${esc(s.name)}</b><div style="font-size:13px;color:var(--muted)">${esc(o.l)} · ${money(o.p)}</div></div></div>
+  <label class="f">المدينة</label>
+  <select class="in" data-ch="bcity">${CITIES.map(c=>`<option ${c===b.city?'selected':''}>${c}</option>`).join('')}</select>
+  <label class="f">الحي / العنوان</label>
+  <input class="in" data-in="district" placeholder="مثلاً: حي المنسك، شارع..." value="${esc(b.district)}">
+  <div class="map" style="margin-top:8px">📍<small>تحديد الموقع على الخريطة (في التطبيق الفعلي)</small></div>
+  <label class="f">اليوم</label>
+  <div class="chips">${days.map((d,i)=>{const dt=new Date(d+'T00:00');return `<button class="daychip ${b.date===d?'on':''}" data-act="date" data-d="${d}">${i===0?'اليوم':i===1?'بكرة':dt.toLocaleDateString(LOC,{weekday:'short'})}<b>${dt.getDate()}</b></button>`}).join('')}</div>
+  <label class="f">الوقت</label>
+  <div class="times">${TIMES.map(t=>`<button class="chip ${b.time===t?'on':''}" data-act="time" data-t="${t}">${t}</button>`).join('')}</div>
+  <label class="f">ملاحظات للفريق (اختياري)</label>
+  <textarea class="in" rows="2" data-in="notes" placeholder="مثلاً: يوجد حيوانات أليفة، الدور الثاني...">${esc(b.notes)}</textarea>
+  <label class="f">طريقة الدفع</label>
+  <div class="pay">${PAYS.map(p=>`<button class="opt ${b.pay===p.id?'on':''}" style="margin:0;font-size:13px" data-act="pay" data-p="${p.id}"><span class="dot"></span>${p.l}</button>`).join('')}</div>
+ </div>
+ <div class="cta-bar"><div class="total">الإجمالي<b>${money(o.p)}</b></div><button class="btn block" data-act="confirm" ${ok?'':'disabled'}>${ok?'تأكيد الطلب':'أكمل الحي والوقت'}</button></div>`;
+}
+function scrSuccess(){
+ const o=S.orders.find(x=>x.id===A.last);
+ return `<div class="success"><div class="ok">✓</div><h2 style="margin:0 0 6px">تم استلام طلبك</h2>
+  <p style="color:var(--muted);margin:0 0 18px">رقم الطلب <b style="color:var(--text)">${o.id}</b><br>هنتواصل معاك لتأكيد الموعد</p>
+  <div class="card" style="text-align:start;font-size:14px">
+   <div class="list-row"><span class="ic">${svcOf(o.serviceId).icon}</span>${esc(svcOf(o.serviceId).name)}<span class="end">${esc(o.option)}</span></div>
+   <div class="list-row"><span class="ic">📍</span>${esc(o.city)}<span class="end">${esc(o.district)}</span></div>
+   <div class="list-row"><span class="ic">🗓️</span>${fmtDate(o.date)}<span class="end">${o.time}</span></div>
+   <div class="list-row"><span class="ic">💰</span>الإجمالي<span class="end">${money(o.price)}</span></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn block" data-act="go" data-s="orders">متابعة الطلب</button><button class="btn alt" data-act="go" data-s="home">الرئيسية</button></div></div>`;
+}
+function scrOrders(){
+ const mine=S.orders.filter(o=>o.mine).sort((a,b)=>b.ts-a.ts);
+ return `<div class="pad" style="background:var(--surface);border-bottom:1px solid var(--line)"><b style="font-size:18px">طلباتي</b></div><div class="pad">
+ ${mine.length?mine.map(o=>{const s=svcOf(o.serviceId);const k=FLOW.indexOf(o.status);const t=teamOf(o.teamId);
+  return `<div class="order"><div class="top"><div><b>${s.icon} ${esc(s.name)}</b><div class="meta">${o.id} · ${esc(o.option)}</div></div>${badge(o.status)}</div>
+  <div class="meta" style="margin-top:6px">🗓️ ${fmtDate(o.date)} · ${o.time} &nbsp; 📍 ${esc(o.city)}</div>
+  ${t?`<div class="meta">👷 ${esc(t.name)}</div>`:''}
+  ${o.status==='cancelled'?'':`<div class="steps">${FLOW.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div><div class="steps-l"><span>استلام</span><span>تأكيد</span><span>في الطريق</span><span>تنفيذ</span><span>اكتمل</span></div>`}
+  ${o.status==='new'?`<button class="btn alt" style="margin-top:10px;padding:7px 12px;font-size:13px" data-act="cancel" data-id="${o.id}">إلغاء الطلب</button>`:''}
+  ${o.status==='done'?`<div style="margin-top:10px;font-size:13px">قيّم الخدمة: <span style="color:var(--accent);letter-spacing:2px">★★★★★</span></div>`:''}
+  </div>`}).join(''):'<div class="empty">لسه مفيش طلبات</div>'}</div>`;
+}
+function scrAccount(){
+ return `<div class="app-head" style="padding-bottom:22px"><span class="app-logo">AL TAMAYOZ</span><h2>عبدالله</h2><p dir="ltr" style="text-align:end">055 123 4567</p></div>
+ <div class="pad"><div class="card">
+  <div class="list-row"><span class="ic">📍</span>عناويني<span class="end">2 ›</span></div>
+  <div class="list-row"><span class="ic">💳</span>طرق الدفع<span class="end">›</span></div>
+  <div class="list-row"><span class="ic">🎁</span>العروض والكوبونات<span class="end">›</span></div>
+  <div class="list-row"><span class="ic">🌐</span>اللغة<span class="end">العربية / English</span></div>
+  <div class="list-row"><span class="ic">💬</span>تواصل معنا عبر واتساب<span class="end">›</span></div>
+  <div class="list-row"><span class="ic">🗺️</span>مناطق التغطية<span class="end">جميع مدن عسير</span></div>
+ </div><p style="text-align:center;color:var(--muted);font-size:12px;margin-top:16px">نسخة تجريبية 0.1</p></div>`;
+}
+
+/* ================= Dashboard ================= */
+const D={sec:'orders',st:'all',city:'all',flash:null};
+function renderDash(){
+ const nNew=S.orders.filter(o=>o.status==='new').length;
+ document.getElementById('side').innerHTML=[['orders','📋','الطلبات',nNew],['services','🧾','الخدمات والأسعار'],['teams','👷','الفرق'],['areas','🗺️','مناطق التغطية']]
+  .map(([id,ic,l,c])=>`<button class="${D.sec===id?'on':''}" data-act="sec" data-s="${id}">${ic} ${l}${c?`<span class="cnt">${c}</span>`:''}</button>`).join('');
+ document.getElementById('main').innerHTML={orders:dOrders,services:dServices,teams:dTeams,areas:dAreas}[D.sec]();
+}
+function dOrders(){
+ const O=S.orders;const today=addDays(0);
+ const active=O.filter(o=>['confirmed','onway','progress'].includes(o.status)).length;
+ const done=O.filter(o=>o.status==='done');
+ const pipeline=O.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+(o.price||0),0);
+ const rows=O.filter(o=>(D.st==='all'||o.status===D.st)&&(D.city==='all'||o.city===D.city)).sort((a,b)=>b.ts-a.ts);
+ const usedCities=[...new Set(O.map(o=>o.city))];
+ return `<h1>الطلبات</h1><p class="sub">كل طلبات العملاء من التطبيق، وزّعها على الفرق وتابع حالتها</p>
+ <div class="kpis">
+  <div class="kpi"><div class="l">طلبات جديدة</div><div class="v">${O.filter(o=>o.status==='new').length}</div></div>
+  <div class="kpi"><div class="l">قيد التنفيذ</div><div class="v">${active}</div></div>
+  <div class="kpi"><div class="l">مكتملة</div><div class="v">${done.length}</div></div>
+  <div class="kpi"><div class="l">قيمة الطلبات</div><div class="v">${pipeline.toLocaleString('en-US')} <small>ر.س</small></div></div>
+ </div>
+ <div class="panel"><div class="panel-h"><b>${rows.length} طلب</b>
+  <select data-ch="fst"><option value="all">كل الحالات</option>${STATUSES.map(s=>`<option value="${s.id}" ${D.st===s.id?'selected':''}>${s.label}</option>`).join('')}</select>
+  <select data-ch="fcity"><option value="all">كل المدن</option>${usedCities.map(c=>`<option ${D.city===c?'selected':''}>${c}</option>`).join('')}</select></div>
+ <div class="tbl-wrap"><table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الخدمة</th><th>الموقع</th><th>الموعد</th><th>المبلغ</th><th>الفريق</th><th>الحالة</th></tr></thead><tbody>
+ ${rows.map(o=>{const s=svcOf(o.serviceId);const teams=S.teams.filter(t=>t.cat===s.cat);
+  return `<tr class="${D.flash===o.id?'flash':''}"><td><b>${o.id}</b>${o.date===today?'<span class="mut">اليوم</span>':''}</td>
+  <td>${esc(o.customer)}<span class="mut" dir="ltr" style="text-align:end">${o.phone}</span></td>
+  <td>${s.icon} ${esc(s.name)}<span class="mut">${esc(o.option)}</span></td>
+  <td>${esc(o.city)}<span class="mut">${esc(o.district)}</span></td>
+  <td>${fmtDate(o.date)}<span class="mut">${o.time}</span></td>
+  <td>${money(o.price)}<span class="mut">${(PAYS.find(p=>p.id===o.pay)||{}).l||''}</span></td>
+  <td><select data-ch="team" data-id="${o.id}"><option value="">— اختر فريق —</option>${teams.map(t=>`<option value="${t.id}" ${o.teamId===t.id?'selected':''}>${esc(t.name)} · ${esc(t.city)}</option>`).join('')}</select></td>
+  <td><select data-ch="status" data-id="${o.id}" class="badge s-${o.status}" style="border:0">${STATUSES.map(x=>`<option value="${x.id}" ${o.status===x.id?'selected':''}>${x.label}</option>`).join('')}</select></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">لا توجد طلبات بهذا الفلتر</td></tr>'}
+ </tbody></table></div><div class="hint">💡 لما تختار فريق لطلب «جديد» بيتحول تلقائياً لـ «مؤكد»، والعميل بيشوف التحديث في تطبيقه.</div></div>`;
+}
+function dServices(){
+ return `<h1>الخدمات والأسعار</h1><p class="sub">أي تعديل هنا بيظهر فوراً في تطبيق العميل. السعر 0 = «بعد المعاينة»</p>
+ ${CATS.map(c=>`<div class="panel" style="margin-bottom:16px"><div class="panel-h"><b>${c.icon} ${c.name}</b></div><div class="tbl-wrap"><table><thead><tr><th>الخدمة</th><th>الخيارات والأسعار (ر.س)</th><th>الطلبات</th><th>ظاهرة في التطبيق</th></tr></thead><tbody>
+  ${S.services.filter(s=>s.cat===c.id).map(s=>`<tr><td>${s.icon} <b>${esc(s.name)}</b><span class="mut">${esc(s.optLabel)}</span></td>
+   <td style="white-space:normal"><div style="display:flex;flex-wrap:wrap;gap:8px">${s.options.map((o,i)=>`<label style="display:flex;align-items:center;gap:6px;font-size:13px;background:var(--surface-2);border-radius:8px;padding:4px 8px">${esc(o.l)} <input type="number" min="0" step="10" value="${o.p}" data-ch="price" data-id="${s.id}" data-i="${i}"></label>`).join('')}</div></td>
+   <td>${S.orders.filter(o=>o.serviceId===s.id).length}</td>
+   <td><button class="toggle ${s.active?'on':''}" data-act="svctoggle" data-id="${s.id}" aria-label="تفعيل"></button></td></tr>`).join('')}
+ </tbody></table></div></div>`).join('')}`;
+}
+function dTeams(){
+ return `<h1>الفرق</h1><p class="sub">فرق العمل وتوزيعها على مدن عسير</p>
+ <div class="panel"><div class="teams">${S.teams.map(t=>{const c=CATS.find(x=>x.id===t.cat);const act=S.orders.filter(o=>o.teamId===t.id&&['confirmed','onway','progress'].includes(o.status)).length;const dn=S.orders.filter(o=>o.teamId===t.id&&o.status==='done').length;
+  return `<div class="team"><b>${esc(t.name)}</b><div class="meta">${c.icon} ${c.name} · 📍 ${esc(t.city)}</div><div class="load">طلبات نشطة: <b>${act}</b> · مكتملة: <b>${dn}</b></div></div>`}).join('')}</div>
+ <div class="form-row"><input class="in" id="tName" placeholder="اسم الفريق"><select class="in" id="tCity">${CITIES.map(c=>`<option>${c}</option>`).join('')}</select><select class="in" id="tCat">${CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select><button class="btn" data-act="addteam">+ إضافة فريق</button></div></div>`;
+}
+function dAreas(){
+ const counts={};S.orders.forEach(o=>counts[o.city]=(counts[o.city]||0)+1);
+ return `<h1>مناطق التغطية</h1><p class="sub">الشركة بتغطي جميع مدن ومحافظات منطقة عسير</p>
+ <div class="panel"><div class="cities">${CITIES.map(c=>`<span class="chip on" style="cursor:default">📍 ${c}${counts[c]?` · ${counts[c]} طلب`:''}</span>`).join('')}</div>
+ <div class="hint">في النسخة الفعلية: تحديد رسوم انتقال أو حد أدنى للطلب لكل مدينة.</div></div>`;
+}
+
+/* ================= Events ================= */
+function setView(v){
+ document.querySelectorAll('.switch button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ document.getElementById('v-app').classList.toggle('on',v==='app');
+ document.getElementById('v-dash').classList.toggle('on',v==='dash');
+ try{sessionStorage.setItem(KEY+'-view',v)}catch(e){}
+ v==='app'?renderApp():renderDash();
+ window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;const d=el.dataset;
+ switch(d.act){
+  case 'view':setView(d.v);break;
+  case 'reset':if(confirm('ترجع كل البيانات التجريبية لحالتها الأصلية؟')){S=seed();save();A.screen='home';renderApp();renderDash();toast('تمت إعادة البيانات')}break;
+  case 'go':A.screen=d.s;renderApp();document.getElementById('screen').scrollTop=0;break;
+  case 'cat':A.cat=d.c;renderApp();break;
+  case 'svc':A.svc=d.id;A.opt=0;A.screen='service';renderApp();document.getElementById('screen').scrollTop=0;break;
+  case 'opt':A.opt=+d.i;renderApp();break;
+  case 'tobook':A.b=newBooking();A.screen='book';renderApp();document.getElementById('screen').scrollTop=0;break;
+  case 'date':A.b.date=d.d;keepScroll(renderApp);break;
+  case 'time':A.b.time=d.t;keepScroll(renderApp);break;
+  case 'pay':A.b.pay=d.p;keepScroll(renderApp);break;
+  case 'confirm':{
+   const s=svcOf(A.svc),o=s.options[A.opt],b=A.b;
+   const ord={id:'TM-'+(S.next++),customer:'عبدالله (أنت)',phone:'0551234567',serviceId:s.id,option:o.l,price:o.p,city:b.city,district:b.district.trim(),date:b.date,time:b.time,pay:b.pay,status:'new',teamId:null,notes:b.notes,mine:true,ts:Date.now()};
+   S.orders.push(ord);save();A.last=ord.id;D.flash=ord.id;A.screen='success';renderApp();renderDash();toast('🔔 طلب جديد وصل للوحة التحكم');break;}
+  case 'cancel':{const o=S.orders.find(x=>x.id===d.id);o.status='cancelled';save();renderApp();break;}
+  case 'sec':D.sec=d.s;D.flash=null;renderDash();break;
+  case 'svctoggle':{const s=svcOf(d.id);s.active=!s.active;save();renderDash();toast(s.active?'الخدمة ظاهرة في التطبيق':'الخدمة اتخفت من التطبيق');break;}
+  case 'addteam':{const n=document.getElementById('tName').value.trim();if(!n){toast('اكتب اسم الفريق');break;}
+   S.teams.push({id:'t'+Date.now(),name:n,city:document.getElementById('tCity').value,cat:document.getElementById('tCat').value});save();renderDash();toast('تمت إضافة الفريق');break;}
+ }
+});
+function keepScroll(fn){const sc=document.getElementById('screen');const y=sc.scrollTop;fn();sc.scrollTop=y}
+document.addEventListener('change',e=>{
+ const el=e.target;const c=el.dataset.ch;if(!c)return;
+ if(c==='city'){S.city=el.value;save();toast('📍 '+el.value)}
+ else if(c==='bcity'){A.b.city=el.value}
+ else if(c==='fst'){D.st=el.value;D.flash=null;renderDash()}
+ else if(c==='fcity'){D.city=el.value;D.flash=null;renderDash()}
+ else if(c==='team'){const o=S.orders.find(x=>x.id===el.dataset.id);o.teamId=el.value||null;if(o.teamId&&o.status==='new')o.status='confirmed';save();D.flash=null;renderDash();toast(o.teamId?'تم إسناد الطلب '+o.id:'تم إلغاء الإسناد')}
+ else if(c==='status'){const o=S.orders.find(x=>x.id===el.dataset.id);o.status=el.value;save();D.flash=null;renderDash();toast(o.id+': '+stLabel(o.status))}
+ else if(c==='price'){const s=svcOf(el.dataset.id);s.options[+el.dataset.i].p=Math.max(0,+el.value||0);save();toast('تم تحديث السعر')}
+});
+document.addEventListener('input',e=>{
+ const el=e.target;const k=el.dataset.in;if(!k)return;
+ if(k==='q'){A.q=el.value;const pos=el.selectionStart;renderApp();const n=document.querySelector('[data-in="q"]');n.focus();n.setSelectionRange(pos,pos)}
+ else if(k==='district'){const had=!!(A.b.district.trim());A.b.district=el.value;const has=!!el.value.trim();
+   const btn=document.querySelector('[data-act="confirm"]');const ok=has&&A.b.time;btn.disabled=!ok;btn.textContent=ok?'تأكيد الطلب':'أكمل الحي والوقت'}
+ else if(k==='notes'){A.b.notes=el.value}
+});
+window.addEventListener('storage',e=>{if(e.key===KEY){const n=load();if(n){S=n;renderApp();renderDash()}}});
+
+renderApp();renderDash();
+try{const v=sessionStorage.getItem(KEY+'-view');if(v==='dash')setView('dash')}catch(e){}
+</script>
+</body>
+</html>

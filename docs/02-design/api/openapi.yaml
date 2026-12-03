@@ -1,0 +1,1306 @@
+openapi: 3.1.0
+info:
+  title: AL TAMAYOZ API
+  version: 0.1.0
+  summary: Booking and operations API for home services in the Asir region.
+  description: |
+    Contract-first API for the AL TAMAYOZ customer app (Flutter) and admin dashboard (Next.js).
+    Conventions are described in `docs/02-design/api-design.md`.
+
+    - Money amounts are integers in **halalas** (1 SAR = 100 halalas).
+    - Dates are `YYYY-MM-DD`, time slots are `HH:mm` in Asia/Riyadh, timestamps are ISO 8601 UTC.
+    - Errors use RFC 9457 Problem Details (`application/problem+json`).
+  license:
+    name: TBD
+    identifier: UNLICENSED
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development
+tags:
+  - name: Auth
+  - name: Profile
+  - name: Catalog
+  - name: Orders
+  - name: Admin Orders
+  - name: Admin Catalog
+  - name: Admin Teams
+  - name: Admin Reports
+  - name: Health
+
+security:
+  - bearerAuth: []
+
+paths:
+  # ---------------------------------------------------------------- Auth
+  /auth/otp/request:
+    post:
+      tags: [Auth]
+      operationId: requestOtp
+      summary: Send a one-time login code by SMS
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  $ref: '#/components/schemas/SaudiPhone'
+      responses:
+        '204':
+          description: Code sent (or silently ignored if rate-limited per phone, to avoid enumeration).
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /auth/otp/verify:
+    post:
+      tags: [Auth]
+      operationId: verifyOtp
+      summary: Verify the code and log in (creates the account on first login)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              properties:
+                phone:
+                  $ref: '#/components/schemas/SaudiPhone'
+                code:
+                  type: string
+                  pattern: '^[0-9]{6}$'
+                  examples: ['123456']
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AuthTokens'
+                  - type: object
+                    required: [user, isNewUser]
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+                      isNewUser: { type: boolean }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshTokens
+      summary: Exchange a refresh token for a new token pair (rotation)
+      description: The old refresh token is revoked. Reusing a revoked token revokes the whole session family.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: New tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthTokens' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Revoke the current session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '204': { description: Logged out }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/auth/login:
+    post:
+      tags: [Auth]
+      operationId: adminLogin
+      summary: Admin login with email and password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AuthTokens'
+                  - type: object
+                    required: [user]
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  # ---------------------------------------------------------------- Profile
+  /me:
+    get:
+      tags: [Profile]
+      operationId: getMe
+      summary: Get the current user
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Profile]
+      operationId: updateMe
+      summary: Update name or preferred language
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                fullName: { type: string, minLength: 2, maxLength: 100 }
+                preferredLocale: { $ref: '#/components/schemas/Locale' }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/devices:
+    post:
+      tags: [Profile]
+      operationId: registerDevice
+      summary: Register a device token for push notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: { type: string, maxLength: 4096 }
+                platform: { type: string, enum: [IOS, ANDROID] }
+      responses:
+        '204': { description: Registered (idempotent) }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ---------------------------------------------------------------- Catalog
+  /cities:
+    get:
+      tags: [Catalog]
+      operationId: listCities
+      summary: List active cities in the coverage area
+      security: []
+      responses:
+        '200':
+          description: Cities
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/City' }
+
+  /services:
+    get:
+      tags: [Catalog]
+      operationId: listServices
+      summary: List visible services with their options
+      security: []
+      parameters:
+        - name: category
+          in: query
+          schema: { $ref: '#/components/schemas/ServiceCategory' }
+        - name: q
+          in: query
+          description: Search in Arabic or English names
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: Services
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Service' }
+
+  /services/{serviceId}:
+    get:
+      tags: [Catalog]
+      operationId: getService
+      summary: Get one visible service with its options
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ServiceId'
+      responses:
+        '200':
+          description: Service
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Service' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /time-slots:
+    get:
+      tags: [Catalog]
+      operationId: listTimeSlots
+      summary: Time slots for a date, with availability according to BR-01 and BR-02
+      security: []
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Slots
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, slots]
+                properties:
+                  date: { type: string, format: date }
+                  slots:
+                    type: array
+                    items:
+                      type: object
+                      required: [time, available]
+                      properties:
+                        time: { $ref: '#/components/schemas/TimeSlot' }
+                        available: { type: boolean }
+        '422': { $ref: '#/components/responses/BusinessRuleViolation' }
+
+  # ---------------------------------------------------------------- Orders (customer)
+  /orders:
+    post:
+      tags: [Orders]
+      operationId: createOrder
+      summary: Book a service option
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Client-generated UUID per booking attempt. Retries with the same key return the original order.
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrderRequest' }
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '200':
+          description: Same Idempotency-Key already used; original order returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/BusinessRuleViolation' }
+    get:
+      tags: [Orders]
+      operationId: listMyOrders
+      summary: List the current customer's orders, newest first
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Order' }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /orders/{orderId}:
+    get:
+      tags: [Orders]
+      operationId: getMyOrder
+      summary: Get one of my orders with its status timeline
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /orders/{orderId}/cancel:
+    post:
+      tags: [Orders]
+      operationId: cancelMyOrder
+      summary: Cancel my order (only while NEW — BR-05)
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Cancelled order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /orders/{orderId}/rating:
+    post:
+      tags: [Orders]
+      operationId: rateMyOrder
+      summary: Rate a completed order (once)
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stars]
+              properties:
+                stars: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: string, maxLength: 1000 }
+      responses:
+        '201':
+          description: Rating saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rating' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # ---------------------------------------------------------------- Admin orders
+  /admin/orders:
+    get:
+      tags: [Admin Orders]
+      operationId: adminListOrders
+      summary: List and filter all orders
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/OrderStatus' }
+        - name: category
+          in: query
+          schema: { $ref: '#/components/schemas/ServiceCategory' }
+        - name: cityId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: teamId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: dateFrom
+          in: query
+          schema: { type: string, format: date }
+        - name: dateTo
+          in: query
+          schema: { type: string, format: date }
+        - name: q
+          in: query
+          description: Order number (e.g. TM-1041) or customer phone
+          schema: { type: string, maxLength: 50 }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [createdAt, -createdAt, scheduledDate, -scheduledDate]
+            default: -createdAt
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/AdminOrder' }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/orders/{orderId}:
+    get:
+      tags: [Admin Orders]
+      operationId: adminGetOrder
+      summary: Full order details with history
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOrderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/orders/{orderId}/assign:
+    post:
+      tags: [Admin Orders]
+      operationId: adminAssignTeam
+      summary: Assign a team (NEW → CONFIRMED, or re-assign while CONFIRMED)
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [teamId, version]
+              properties:
+                teamId: { type: string, format: uuid }
+                version: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200':
+          description: Updated order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOrderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRuleViolation' }
+
+  /admin/orders/{orderId}/status:
+    post:
+      tags: [Admin Orders]
+      operationId: adminChangeStatus
+      summary: Move an order to its next status (validated by the state machine)
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, version]
+              properties:
+                status:
+                  type: string
+                  enum: [ON_THE_WAY, IN_PROGRESS, COMPLETED, CANCELLED]
+                reason:
+                  type: string
+                  maxLength: 500
+                  description: Required when status is CANCELLED
+                version: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200':
+          description: Updated order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOrderDetail' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRuleViolation' }
+
+  /admin/orders/{orderId}/price:
+    patch:
+      tags: [Admin Orders]
+      operationId: adminSetFinalPrice
+      summary: Set the final price (required for inspection-priced options — BR-07)
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount, version]
+              properties:
+                amount: { type: integer, minimum: 0, description: Halalas }
+                version: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200':
+          description: Updated order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOrderDetail' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # ---------------------------------------------------------------- Admin catalog
+  /admin/services:
+    get:
+      tags: [Admin Catalog]
+      operationId: adminListServices
+      summary: List all services (including hidden) with options
+      responses:
+        '200':
+          description: Services
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/AdminService' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin Catalog]
+      operationId: adminCreateService
+      summary: Create a service with its options
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ServiceInput'
+                - type: object
+                  required: [category, slug, name, description, options]
+                  properties:
+                    options:
+                      type: array
+                      minItems: 1
+                      items: { $ref: '#/components/schemas/ServiceOptionInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminService' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/services/{serviceId}:
+    patch:
+      tags: [Admin Catalog]
+      operationId: adminUpdateService
+      summary: Update a service (including visibility — US-18)
+      parameters:
+        - $ref: '#/components/parameters/ServiceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ServiceInput'
+                - type: object
+                  minProperties: 1
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminService' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Admin Catalog]
+      operationId: adminDeleteService
+      summary: Soft-delete a service
+      parameters:
+        - $ref: '#/components/parameters/ServiceId'
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/services/{serviceId}/options:
+    post:
+      tags: [Admin Catalog]
+      operationId: adminCreateOption
+      summary: Add an option to a service
+      parameters:
+        - $ref: '#/components/parameters/ServiceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServiceOptionInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceOption' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/services/{serviceId}/options/{optionId}:
+    parameters:
+      - $ref: '#/components/parameters/ServiceId'
+      - $ref: '#/components/parameters/OptionId'
+    patch:
+      tags: [Admin Catalog]
+      operationId: adminUpdateOption
+      summary: Update an option (price changes do not affect existing orders — BR-03)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ServiceOptionInput'
+                - type: object
+                  minProperties: 1
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceOption' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Admin Catalog]
+      operationId: adminDeleteOption
+      summary: Soft-delete an option
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # ---------------------------------------------------------------- Admin teams
+  /admin/teams:
+    get:
+      tags: [Admin Teams]
+      operationId: adminListTeams
+      summary: List teams with workload counts
+      parameters:
+        - name: category
+          in: query
+          schema: { $ref: '#/components/schemas/ServiceCategory' }
+        - name: cityId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: active
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Teams
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Team' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin Teams]
+      operationId: adminCreateTeam
+      summary: Create a team
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TeamInput'
+                - type: object
+                  required: [name, category, cityId]
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Team' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/teams/{teamId}:
+    patch:
+      tags: [Admin Teams]
+      operationId: adminUpdateTeam
+      summary: Update or deactivate a team
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TeamInput'
+                - type: object
+                  minProperties: 1
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Team' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- Admin reports
+  /admin/stats:
+    get:
+      tags: [Admin Reports]
+      operationId: adminGetStats
+      summary: KPIs and breakdowns for a period
+      parameters:
+        - name: dateFrom
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: dateTo
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Stats
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- Health
+  /health:
+    get:
+      tags: [Health]
+      operationId: health
+      summary: Liveness and readiness
+      security: []
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+                  database: { type: string, enum: [up, down] }
+        '503':
+          description: A dependency is down
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ServiceId:
+      name: serviceId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    OptionId:
+      name: optionId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    ValidationError:
+      description: Validation failed
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ValidationProblem' }
+    Unauthorized:
+      description: Missing, invalid or expired credentials
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Not allowed for this role
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Not found
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Conflicts with current state (invalid transition, version mismatch, duplicate)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    BusinessRuleViolation:
+      description: Request breaks a business rule
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    RateLimited:
+      description: Too many requests
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema: { type: integer }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    # ---------- primitives
+    SaudiPhone:
+      type: string
+      description: Saudi mobile number, local (05XXXXXXXX) or E.164 (+9665XXXXXXXX). Stored as E.164.
+      pattern: '^(\+9665|05)[0-9]{8}$'
+      examples: ['0551234567']
+    Locale:
+      type: string
+      enum: [ar, en]
+    TimeSlot:
+      type: string
+      pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+      examples: ['10:00']
+    Version:
+      type: integer
+      minimum: 0
+      description: Optimistic-lock version from the last read. A mismatch returns 409 ORDER_VERSION_CONFLICT.
+    LocalizedText:
+      type: object
+      required: [ar, en]
+      properties:
+        ar: { type: string }
+        en: { type: string }
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: integer, minimum: 0, description: Halalas (1 SAR = 100) }
+        currency: { type: string, const: SAR }
+    NullableMoney:
+      description: '`null` means priced after inspection.'
+      oneOf:
+        - $ref: '#/components/schemas/Money'
+        - type: 'null'
+    PageMeta:
+      type: object
+      required: [page, pageSize, totalItems, totalPages]
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        totalItems: { type: integer }
+        totalPages: { type: integer }
+
+    # ---------- errors
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          description: Stable machine-readable code (see api-design.md §5)
+          examples: [ORDER_INVALID_TRANSITION]
+        detail: { type: string }
+        instance: { type: string }
+        requestId: { type: string }
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                required: [field, code]
+                properties:
+                  field: { type: string }
+                  code: { type: string }
+                  message: { type: string }
+
+    # ---------- auth & users
+    AuthTokens:
+      type: object
+      required: [accessToken, refreshToken, expiresIn]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer, description: Access token lifetime in seconds, examples: [900] }
+    User:
+      type: object
+      required: [id, role, fullName, preferredLocale, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        role: { type: string, enum: [CUSTOMER, ADMIN] }
+        phone: { type: ['string', 'null'] }
+        email: { type: ['string', 'null'], format: email }
+        fullName: { type: ['string', 'null'] }
+        preferredLocale: { $ref: '#/components/schemas/Locale' }
+        createdAt: { type: string, format: date-time }
+
+    # ---------- catalog
+    ServiceCategory:
+      type: string
+      enum: [CLEANING, PEST_CONTROL, PIGEON_CONTROL]
+    City:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+    ServiceOption:
+      type: object
+      required: [id, label, price]
+      properties:
+        id: { type: string, format: uuid }
+        label: { $ref: '#/components/schemas/LocalizedText' }
+        price: { $ref: '#/components/schemas/NullableMoney' }
+        sortOrder: { type: integer }
+    Service:
+      type: object
+      required: [id, category, slug, name, description, options]
+      properties:
+        id: { type: string, format: uuid }
+        category: { $ref: '#/components/schemas/ServiceCategory' }
+        slug: { type: string, examples: [water-tank-cleaning] }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        icon: { type: ['string', 'null'] }
+        startingPrice: { $ref: '#/components/schemas/NullableMoney' }
+        options:
+          type: array
+          items: { $ref: '#/components/schemas/ServiceOption' }
+    AdminService:
+      allOf:
+        - $ref: '#/components/schemas/Service'
+        - type: object
+          required: [isVisible, sortOrder, orderCount]
+          properties:
+            isVisible: { type: boolean }
+            sortOrder: { type: integer }
+            orderCount: { type: integer }
+    ServiceInput:
+      type: object
+      properties:
+        category: { $ref: '#/components/schemas/ServiceCategory' }
+        slug: { type: string, pattern: '^[a-z0-9-]+$', maxLength: 80 }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        icon: { type: ['string', 'null'], maxLength: 200 }
+        isVisible: { type: boolean }
+        sortOrder: { type: integer, minimum: 0 }
+    ServiceOptionInput:
+      type: object
+      required: [label]
+      properties:
+        label: { $ref: '#/components/schemas/LocalizedText' }
+        priceAmount:
+          type: ['integer', 'null']
+          minimum: 0
+          description: Halalas; `null` = priced after inspection
+        sortOrder: { type: integer, minimum: 0 }
+
+    # ---------- teams
+    Team:
+      type: object
+      required: [id, name, category, city, isActive]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        category: { $ref: '#/components/schemas/ServiceCategory' }
+        city: { $ref: '#/components/schemas/City' }
+        isActive: { type: boolean }
+        activeOrders: { type: integer }
+        completedOrders: { type: integer }
+        averageRating: { type: ['number', 'null'] }
+    TeamInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        category: { $ref: '#/components/schemas/ServiceCategory' }
+        cityId: { type: string, format: uuid }
+        isActive: { type: boolean }
+
+    # ---------- orders
+    OrderStatus:
+      type: string
+      enum: [NEW, CONFIRMED, ON_THE_WAY, IN_PROGRESS, COMPLETED, CANCELLED]
+    PaymentMethod:
+      type: string
+      enum: [CASH, ONLINE]
+    PaymentStatus:
+      type: string
+      enum: [UNPAID, PAID, REFUNDED]
+    Address:
+      type: object
+      required: [cityId, district]
+      properties:
+        cityId: { type: string, format: uuid }
+        district: { type: string, minLength: 2, maxLength: 100 }
+        details: { type: string, maxLength: 500 }
+        latitude: { type: ['number', 'null'], minimum: -90, maximum: 90 }
+        longitude: { type: ['number', 'null'], minimum: -180, maximum: 180 }
+    CreateOrderRequest:
+      type: object
+      required: [serviceOptionId, address, scheduledDate, timeSlot, paymentMethod]
+      properties:
+        serviceOptionId: { type: string, format: uuid }
+        address: { $ref: '#/components/schemas/Address' }
+        scheduledDate: { type: string, format: date }
+        timeSlot: { $ref: '#/components/schemas/TimeSlot' }
+        paymentMethod: { $ref: '#/components/schemas/PaymentMethod' }
+        notes: { type: string, maxLength: 1000 }
+    OrderServiceSummary:
+      type: object
+      required: [serviceId, category, serviceName, optionId, optionLabel]
+      properties:
+        serviceId: { type: string, format: uuid }
+        category: { $ref: '#/components/schemas/ServiceCategory' }
+        serviceName: { $ref: '#/components/schemas/LocalizedText' }
+        icon: { type: ['string', 'null'] }
+        optionId: { type: string, format: uuid }
+        optionLabel: { $ref: '#/components/schemas/LocalizedText' }
+    Order:
+      type: object
+      required: [id, orderNumber, status, service, city, district, scheduledDate, timeSlot, quotedPrice, paymentMethod, paymentStatus, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        orderNumber: { type: string, examples: [TM-1041] }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        service: { $ref: '#/components/schemas/OrderServiceSummary' }
+        city: { $ref: '#/components/schemas/City' }
+        district: { type: string }
+        addressDetails: { type: ['string', 'null'] }
+        latitude: { type: ['number', 'null'] }
+        longitude: { type: ['number', 'null'] }
+        scheduledDate: { type: string, format: date }
+        timeSlot: { $ref: '#/components/schemas/TimeSlot' }
+        quotedPrice: { $ref: '#/components/schemas/NullableMoney' }
+        finalPrice: { $ref: '#/components/schemas/NullableMoney' }
+        paymentMethod: { $ref: '#/components/schemas/PaymentMethod' }
+        paymentStatus: { $ref: '#/components/schemas/PaymentStatus' }
+        notes: { type: ['string', 'null'] }
+        team:
+          oneOf:
+            - type: object
+              required: [id, name]
+              properties:
+                id: { type: string, format: uuid }
+                name: { type: string }
+            - type: 'null'
+        cancellationReason: { type: ['string', 'null'] }
+        rating:
+          oneOf:
+            - $ref: '#/components/schemas/Rating'
+            - type: 'null'
+        createdAt: { type: string, format: date-time }
+    StatusHistoryEntry:
+      type: object
+      required: [toStatus, changedAt]
+      properties:
+        fromStatus:
+          oneOf:
+            - $ref: '#/components/schemas/OrderStatus'
+            - type: 'null'
+        toStatus: { $ref: '#/components/schemas/OrderStatus' }
+        reason: { type: ['string', 'null'] }
+        changedAt: { type: string, format: date-time }
+    OrderDetail:
+      allOf:
+        - $ref: '#/components/schemas/Order'
+        - type: object
+          required: [history]
+          properties:
+            history:
+              type: array
+              items: { $ref: '#/components/schemas/StatusHistoryEntry' }
+    AdminOrder:
+      allOf:
+        - $ref: '#/components/schemas/Order'
+        - type: object
+          required: [customer, version]
+          properties:
+            customer:
+              type: object
+              required: [id, phone]
+              properties:
+                id: { type: string, format: uuid }
+                fullName: { type: ['string', 'null'] }
+                phone: { type: string }
+            version: { $ref: '#/components/schemas/Version' }
+    AdminOrderDetail:
+      allOf:
+        - $ref: '#/components/schemas/AdminOrder'
+        - type: object
+          required: [history]
+          properties:
+            history:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/StatusHistoryEntry'
+                  - type: object
+                    properties:
+                      changedBy:
+                        type: object
+                        properties:
+                          id: { type: string, format: uuid }
+                          fullName: { type: ['string', 'null'] }
+                          role: { type: string, enum: [CUSTOMER, ADMIN] }
+            allowedTransitions:
+              type: array
+              description: Statuses this order can move to next (drives the dashboard UI)
+              items: { $ref: '#/components/schemas/OrderStatus' }
+    Rating:
+      type: object
+      required: [stars, createdAt]
+      properties:
+        stars: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: ['string', 'null'] }
+        createdAt: { type: string, format: date-time }
+
+    # ---------- reports
+    Stats:
+      type: object
+      required: [period, totals, byCity, byService]
+      properties:
+        period:
+          type: object
+          required: [dateFrom, dateTo]
+          properties:
+            dateFrom: { type: string, format: date }
+            dateTo: { type: string, format: date }
+        totals:
+          type: object
+          required: [new, inProgress, completed, cancelled, revenue]
+          properties:
+            new: { type: integer }
+            inProgress: { type: integer }
+            completed: { type: integer }
+            cancelled: { type: integer }
+            revenue: { $ref: '#/components/schemas/Money' }
+        byCity:
+          type: array
+          items:
+            type: object
+            required: [city, orders]
+            properties:
+              city: { $ref: '#/components/schemas/City' }
+              orders: { type: integer }
+        byService:
+          type: array
+          items:
+            type: object
+            required: [serviceId, name, orders]
+            properties:
+              serviceId: { type: string, format: uuid }
+              name: { $ref: '#/components/schemas/LocalizedText' }
+              orders: { type: integer }

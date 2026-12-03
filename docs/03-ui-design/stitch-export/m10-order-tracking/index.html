@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Tracking — متابعة الطلب | AL TAMAYOZ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B7A63',
+        'on-primary': '#FFFFFF',
+        'primary-light': '#10957A',
+        'on-primary-light': '#002018',
+        'primary-soft': '#E2F3EE',
+        'on-primary-soft': '#0B7A63',
+        'accent': '#B9862A',
+        'on-accent': '#13201B',
+        'accent-soft': '#FDF6E9',
+        'on-accent-soft': '#7A5512',
+        'background': '#F6F8F7',
+        'on-background': '#13201B',
+        'surface': '#FFFFFF',
+        'on-surface': '#13201B',
+        'surface-variant': '#EEF2EE',
+        'on-surface-variant': '#5D6D67',
+        'muted': '#5D6D67',
+        'outline': '#E1E7E4',
+        'outline-strong': '#BDC9C3',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#0B7A63',
+        'on-success': '#FFFFFF',
+        'status-new-soft': '#EFF6FF',
+        'on-status-new-soft': '#1E40AF',
+        'status-confirmed-soft': '#F5F3FF',
+        'on-status-confirmed-soft': '#5B21B6',
+        'status-onway-soft': '#FEF3C7',
+        'on-status-onway-soft': '#92400E',
+        'status-progress-soft': '#FDF6E9',
+        'on-status-progress-soft': '#7A5512',
+        'status-completed-soft': '#E2F3EE',
+        'on-status-completed-soft': '#0B7A63',
+        'status-cancelled-soft': '#FFF7ED',
+        'on-status-cancelled-soft': '#9A3412',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['34px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-background flex flex-col gap-5 pb-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="bg-surface border-b border-outline px-page-margin py-4 flex items-center justify-between gap-2 sticky top-0 z-20">
+      <!-- COMPONENT: button-icon -->
+      <a href="../my-orders/MyOrders.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="رجوع" class="w-10 h-10 rounded-md bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:bg-surface-variant transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+      </a>
+
+      <div class="flex flex-col items-center">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">رقم الطلب</span>
+        <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums" dir="ltr">TM-1041</h1>
+      </div>
+
+      <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-status-onway-soft text-on-status-onway-soft font-label text-label-sm shrink-0">الفريق في الطريق</span>
+    </header>
+
+    <main class="flex flex-col gap-4 px-page-margin">
+
+      <!-- Vertical Timeline -->
+      <section class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.04)] flex flex-col gap-4">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">حالة الطلب</h2>
+
+        <ol class="flex flex-col gap-4">
+          <!-- Step 1: Done -->
+          <li class="flex items-start gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]">check</span>
+              </span>
+              <span class="w-0.5 h-6 bg-primary mt-1"></span>
+            </div>
+            <div class="flex-1 flex items-center justify-between pt-0.5">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تم استلام الطلب</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums">9:15 ص</span>
+            </div>
+          </li>
+
+          <!-- Step 2: Done -->
+          <li class="flex items-start gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]">check</span>
+              </span>
+              <span class="w-0.5 h-6 bg-primary mt-1"></span>
+            </div>
+            <div class="flex-1 flex items-center justify-between pt-0.5">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تم التأكيد</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums">9:22 ص</span>
+            </div>
+          </li>
+
+          <!-- Step 3: Current -->
+          <li class="flex items-start gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-7 h-7 rounded-full bg-status-onway-soft text-on-status-onway-soft border-2 border-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]">local_shipping</span>
+              </span>
+              <span class="w-0.5 h-6 bg-outline mt-1"></span>
+            </div>
+            <div class="flex-1 flex items-center justify-between pt-0.5">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-primary">الفريق في الطريق</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary tabular-nums">9:45 ص</span>
+            </div>
+          </li>
+
+          <!-- Step 4: Upcoming -->
+          <li class="flex items-start gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-7 h-7 rounded-full bg-surface-variant text-muted flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]">cleaning_services</span>
+              </span>
+              <span class="w-0.5 h-6 bg-outline mt-1"></span>
+            </div>
+            <div class="flex-1 flex items-center justify-between pt-0.5">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-muted">جاري التنفيذ</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">قريباً</span>
+            </div>
+          </li>
+
+          <!-- Step 5: Upcoming -->
+          <li class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-full bg-surface-variant text-muted flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]">task_alt</span>
+            </span>
+            <div class="flex-1 flex items-center justify-between pt-0.5">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-muted">مكتمل</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">—</span>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Assigned Team Card -->
+      <section class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.04)] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]">engineering</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">فريق مكافحة 1</h3>
+            <div class="inline-flex items-center gap-1 text-accent">
+              <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">4.9</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">فريق معتمد</span>
+            </div>
+          </div>
+        </div>
+
+        <a href="tel:+966551234567" class="px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-md inline-flex items-center gap-1.5 hover:bg-primary-light transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+          <span data-design-text-token="label-md">اتصال</span>
+        </a>
+      </section>
+
+      <!-- Service & Option -->
+      <section class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.04)] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">water_drop</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">تنظيف وتعقيم الخزانات</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">خزان علوي</span>
+          </div>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums">اليوم، 10:00 ص</span>
+      </section>
+
+      <!-- Address with Small Map -->
+      <section class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.04)] flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">العنوان</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-muted">أبها — حي المنسك</span>
+        </div>
+
+        <div class="relative w-full h-24 rounded-md bg-primary-soft border border-outline overflow-hidden flex items-center justify-center">
+          <svg class="absolute inset-0 w-full h-full opacity-40" viewBox="0 0 360 96" fill="none" aria-hidden="true">
+            <path d="M0 24H360M0 64H360M80 0V96M200 0V96M300 0V96" stroke="#0B7A63" stroke-width="1.5"></path>
+          </svg>
+          <div class="relative z-10 w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+            <span class="material-symbols-outlined text-[18px]">location_on</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Price & Payment Method -->
+      <section class="bg-surface border border-outline rounded-lg p-4 shadow-[0_4px_16px_rgba(19,32,27,0.04)] flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-muted">طريقة الدفع</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">كاش عند الخدمة</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-muted">الإجمالي</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">172.50 ر.س</span>
+        </div>
+      </section>
+
+      <!-- Disabled Cancel Button + Hint -->
+      <section class="flex flex-col items-center gap-2 pt-2">
+        <button type="button" disabled class="w-full min-h-12 px-6 py-3 rounded-md bg-surface-variant text-muted font-label text-label-lg inline-flex items-center justify-center cursor-not-allowed">
+          <span data-design-text-token="label-lg">إلغاء الطلب</span>
+        </button>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted text-center">
+          يمكن الإلغاء فقط قبل تأكيد الطلب
+        </p>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

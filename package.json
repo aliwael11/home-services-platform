@@ -1,0 +1,27 @@
+{
+  "name": "altamayoz",
+  "private": true,
+  "description": "AL TAMAYOZ home services platform: NestJS API, Next.js dashboard, Flutter app.",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/dashboard"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev -w apps/api",
+    "dev:dashboard": "npm run dev -w apps/dashboard",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.1.0",
+    "@commitlint/config-conventional": "^20.0.0",
+    "husky": "^9.1.7"
+  }
+}
