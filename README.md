@@ -72,6 +72,7 @@ npm install
 npm run db:up                             # PostgreSQL in Docker (port 5433)
 npm run db:generate -w apps/api           # Prisma client
 npm run db:deploy -w apps/api             # apply migrations
+npm run db:seed -w apps/api               # first admin (ADMIN_EMAIL / ADMIN_PASSWORD)
 npm run dev:api                           # http://localhost:3000/api/v1/health
 npm run dev:dashboard                     # http://localhost:3001
 ```

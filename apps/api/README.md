@@ -9,6 +9,7 @@ cp .env.example .env          # from apps/api
 npm run db:up                 # from the repo root: PostgreSQL in Docker
 npm run db:generate           # Prisma client -> src/generated/prisma (git-ignored)
 npm run db:deploy             # apply migrations
+npm run db:seed               # first admin account
 npm run start:dev             # http://localhost:3000/api/v1/health
 ```
 
@@ -23,6 +24,7 @@ npm run start:dev             # http://localhost:3000/api/v1/health
 | `db:generate` | Generate the Prisma client |
 | `db:migrate` | Create and apply a new migration (development) |
 | `db:deploy` | Apply existing migrations (CI, production) |
+| `db:seed` | Create seed data (first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`); safe to re-run |
 | `db:studio` | Browse the database in Prisma Studio |
 
 ## Structure
