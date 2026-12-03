@@ -50,7 +50,7 @@
   "errorNetwork": "No connection. Check your internet and try again.",
   "errorUnknown": "Something went wrong. Please try again.",
   "completeProfileTitle": "What's your name?",
-  "completeProfileSubtitle": "حتى يعرف فريقنا كيف يخاطبك",
+  "completeProfileSubtitle": "So our team knows how to address you",
   "fullNameLabel": "Full name",
   "fullNameInvalid": "Enter your name (2 to 100 characters)",
   "continueAction": "Continue",
@@ -76,6 +76,36 @@
   "logoutConfirmTitle": "Log out?",
   "logoutConfirmBody": "You'll need a new code to log in again on this device.",
   "retry": "Try again",
-  "homeSubtitle": "Booking services starts in the next update.",
-  "ordersEmpty": "Your orders will appear here."
+  "homeSubtitle": "Choose the right service for your home today",
+  "ordersEmpty": "Your orders will appear here.",
+  "homeWelcome": "Welcome",
+  "searchHint": "Search cleaning, pest control...",
+  "categoryAll": "All",
+  "categoryCleaning": "Cleaning",
+  "categoryPestControl": "Pest control",
+  "categoryPigeonControl": "Pigeon control",
+  "priceSar": "SAR {amount}",
+  "@priceSar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "priceFrom": "From {price}",
+  "@priceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricedAfterInspection": "Priced after inspection",
+  "noServicesFound": "No matching services",
+  "serviceDetailsTitle": "Service details",
+  "chooseOption": "Choose an option",
+  "payCashAfterService": "Pay in cash after the service",
+  "estimatedTotal": "Estimated total",
+  "bookNow": "Book now",
+  "bookingComingSoon": "Booking opens in the next update"
 }

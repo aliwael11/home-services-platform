@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,12 @@ class AlTamayozApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: ref.watch(routerProvider),
+      // Dark status bar by default; screens with a green header (home, account) switch
+      // to light with their own AnnotatedRegion, which wins because it is deeper.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: child!,
+      ),
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       // material_ui's delegates (not flutter_localizations'), so Material widgets find them.

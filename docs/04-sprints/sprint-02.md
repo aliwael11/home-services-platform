@@ -42,11 +42,11 @@ Plus the technical actions agreed in the [Sprint 1 retrospective](sprint-01.md#a
 - [x] API: `cities`, `services`, `service_options` tables (migration, CHECK `price_halalas >= 0`, soft delete)
 - [x] API: seed all Asir cities and the full catalog (PRD §5.1) with sample prices
 - [x] API: `GET /cities`, `GET /services?category=&q=` (public; only visible, not deleted; search in Arabic and English)
-- [ ] MOB: home (M4) with category chips, search box and service cards; works without login
+- [x] MOB: home (M4) with category chips, search box and service cards; works without login
 
 ### US-05 · Service details
 - [x] API: `GET /services/{id}` (404 for hidden or deleted)
-- [ ] MOB: service details (M5): description, options, price or "Priced after inspection", estimated total
+- [x] MOB: service details (M5): description, options, price or "Priced after inspection", estimated total
 
 ### US-06 · Book a service
 - [ ] API: `orders` and `order_status_history` tables, order numbers from a sequence starting at 1001
