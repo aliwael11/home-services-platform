@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppError, ErrorCode } from '../common/errors/app-error';
+import { isUuid } from '../common/uuid';
 import { CatalogRepository } from './catalog.repository';
 import {
   CityResponse,
@@ -8,8 +9,6 @@ import {
   toServiceResponse,
 } from './catalog.responses';
 import { ListServicesQuery } from './dto/list-services.query';
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export class ServiceNotFoundError extends AppError {
   constructor() {
@@ -31,9 +30,7 @@ export class CatalogService {
 
   /** Hidden, deleted, unknown and malformed ids all look the same: 404. */
   async getService(id: string): Promise<ServiceResponse> {
-    const service = UUID.test(id)
-      ? await this.repo.findVisibleService(id)
-      : null;
+    const service = isUuid(id) ? await this.repo.findVisibleService(id) : null;
     if (!service) throw new ServiceNotFoundError();
     return toServiceResponse(service);
   }

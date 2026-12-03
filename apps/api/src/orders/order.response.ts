@@ -2,6 +2,7 @@ import type {
   City,
   Order,
   OrderStatus,
+  OrderStatusHistory,
   PaymentMethod,
   PaymentStatus,
   Service,
@@ -60,6 +61,23 @@ export const fromTimeColumn = (d: Date) => d.toISOString().slice(11, 16);
 
 export const formatOrderNumber = (n: bigint) => `TM-${n}`;
 
+export type OrderWithHistory = OrderWithRelations & {
+  history: OrderStatusHistory[];
+};
+
+/** OpenAPI `StatusHistoryEntry`. */
+export interface StatusHistoryEntry {
+  fromStatus: OrderStatus | null;
+  toStatus: OrderStatus;
+  reason: string | null;
+  changedAt: string;
+}
+
+/** OpenAPI `OrderDetail`: the order and its timeline, oldest first. */
+export interface OrderDetailResponse extends OrderResponse {
+  history: StatusHistoryEntry[];
+}
+
 export function toOrderResponse(o: OrderWithRelations): OrderResponse {
   const { service } = o.serviceOption;
   return {
@@ -90,5 +108,19 @@ export function toOrderResponse(o: OrderWithRelations): OrderResponse {
     cancellationReason: o.cancellationReason,
     rating: null,
     createdAt: o.createdAt.toISOString(),
+  };
+}
+
+export function toOrderDetailResponse(
+  o: OrderWithHistory,
+): OrderDetailResponse {
+  return {
+    ...toOrderResponse(o),
+    history: o.history.map((h) => ({
+      fromStatus: h.fromStatus,
+      toStatus: h.toStatus,
+      reason: h.reason,
+      changedAt: h.createdAt.toISOString(),
+    })),
   };
 }

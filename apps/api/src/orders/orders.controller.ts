@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   Headers,
+  HttpCode,
+  Param,
   Post,
   Query,
   Res,
@@ -10,12 +12,15 @@ import {
 import type { Response } from 'express';
 import type { AuthUser } from '../auth/current-user.decorator';
 import { CurrentUser } from '../auth/current-user.decorator';
+import type { Page } from '../common/pagination/page';
+import { PageQuery } from '../common/pagination/page.query';
 import { Public } from '../auth/public.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { Slot } from './domain/booking-rules';
+import { CancelOrderDto } from './dto/cancel-order.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { TimeSlotsQuery } from './dto/time-slots.query';
-import { OrderResponse } from './order.response';
+import { OrderDetailResponse, OrderResponse } from './order.response';
 import { OrdersService } from './orders.service';
 
 @Controller()
@@ -45,5 +50,34 @@ export class OrdersController {
     );
     res.status(created ? 201 : 200);
     return order;
+  }
+
+  @Roles('CUSTOMER')
+  @Get('orders')
+  listMine(
+    @CurrentUser() user: AuthUser,
+    @Query() query: PageQuery,
+  ): Promise<Page<OrderResponse>> {
+    return this.orders.listMine(user.id, query);
+  }
+
+  @Roles('CUSTOMER')
+  @Get('orders/:orderId')
+  getMine(
+    @CurrentUser() user: AuthUser,
+    @Param('orderId') orderId: string,
+  ): Promise<OrderDetailResponse> {
+    return this.orders.getMine(user.id, orderId);
+  }
+
+  @Roles('CUSTOMER')
+  @Post('orders/:orderId/cancel')
+  @HttpCode(200)
+  cancelMine(
+    @CurrentUser() user: AuthUser,
+    @Param('orderId') orderId: string,
+    @Body() body: CancelOrderDto,
+  ): Promise<OrderResponse> {
+    return this.orders.cancelMine(user.id, orderId, body.reason);
   }
 }
