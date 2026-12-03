@@ -43,17 +43,28 @@ class ApiClient {
   /// Fires when the refresh token is rejected: the user must log in again.
   Stream<void> get sessionExpired => _sessionExpired.stream;
 
-  Future<T> get<T>(String path, {bool auth = true}) =>
-      _send(() => _dio.get<T>(path, options: _options(auth)));
+  Future<T> get<T>(
+    String path, {
+    bool auth = true,
+    Map<String, Object?>? query,
+  }) => _send(
+    () => _dio.get<T>(path, queryParameters: query, options: _options(auth)),
+  );
 
-  Future<T> post<T>(String path, {Object? data, bool auth = true}) =>
-      _send(() => _dio.post<T>(path, data: data, options: _options(auth)));
+  Future<T> post<T>(
+    String path, {
+    Object? data,
+    bool auth = true,
+    Map<String, String>? headers,
+  }) => _send(
+    () => _dio.post<T>(path, data: data, options: _options(auth, headers)),
+  );
 
   Future<T> patch<T>(String path, {Object? data}) =>
       _send(() => _dio.patch<T>(path, data: data));
 
-  Options _options(bool auth) =>
-      Options(extra: {AuthInterceptor.skipAuth: !auth});
+  Options _options(bool auth, [Map<String, String>? headers]) =>
+      Options(extra: {AuthInterceptor.skipAuth: !auth}, headers: headers);
 
   Future<T> _send<T>(Future<Response<T>> Function() request) async {
     try {

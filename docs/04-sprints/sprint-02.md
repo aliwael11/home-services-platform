@@ -52,10 +52,10 @@ Plus the technical actions agreed in the [Sprint 1 retrospective](sprint-01.md#a
 - [x] API: `orders` and `order_status_history` tables, order numbers from a sequence starting at 1001
 - [x] API: `GET /time-slots?date=` applying BR-01 (today + 14 days) and BR-02 (2 hours ahead), in `Asia/Riyadh`
 - [x] API: `POST /orders` with `Idempotency-Key`: price copied from the option (BR-03), `null` for "after inspection" (BR-07), first history row, cash only
-- [ ] MOB: booking details (M6): city, district, address, date (15 days), slot, notes; validation
-- [ ] MOB: review (M7, cash) and success (M8) with the order number
-- [ ] MOB: "Book" while logged out → login → back to the same booking
-- [ ] MOB: one idempotency key per booking attempt, reused on retry after a network error
+- [x] MOB: booking details (M6): city, district, address, date (15 days), slot, notes; validation
+- [x] MOB: review (M7, cash) and success (M8) with the order number
+- [x] MOB: "Book" while logged out → login → back to the same booking
+- [x] MOB: one idempotency key per booking attempt, reused on retry after a network error
 
 ### US-07 · Map pin (stretch)
 - [ ] MOB: pick a pin on an OpenStreetMap map (`flutter_map`, no API key); typing the address still works without location permission
