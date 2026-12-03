@@ -1,7 +1,6 @@
 import 'package:altamayoz_app/app.dart';
 import 'package:altamayoz_app/core/network/api_exception.dart';
 import 'package:altamayoz_app/core/providers.dart';
-import 'package:altamayoz_app/features/auth/domain/app_user.dart';
 import 'package:altamayoz_app/features/catalog/presentation/service_details_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,25 +132,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('phoneField')), findsOneWidget);
-    });
-
-    testWidgets('a logged-in customer is told booking opens next update', (
-      tester,
-    ) async {
-      backend
-        ..user = const AppUser(
-          id: 'u1',
-          role: 'CUSTOMER',
-          fullName: 'Sara',
-          preferredLocale: 'en',
-        )
-        ..loggedIn = true;
-      await start(tester);
-      await openTank(tester);
-      await tester.tap(find.byKey(const Key('bookNowButton')));
-      await tester.pump();
-
-      expect(find.text('Booking opens in the next update'), findsOneWidget);
     });
 
     testWidgets('a service removed meanwhile shows a message, not a crash', (

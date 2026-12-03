@@ -107,5 +107,54 @@
   "payCashAfterService": "Pay in cash after the service",
   "estimatedTotal": "Estimated total",
   "bookNow": "Book now",
-  "bookingComingSoon": "Booking opens in the next update"
+  "bookingTitle": "Booking details",
+  "stepSchedule": "Date & place",
+  "stepPayment": "Payment",
+  "stepConfirm": "Confirmation",
+  "locationTitle": "Location",
+  "cityLabel": "City",
+  "cityHint": "Choose a city",
+  "districtLabel": "District",
+  "districtHint": "e.g. Al Mansak",
+  "addressDetailsLabel": "Address details (optional)",
+  "addressDetailsHint": "Building, street, landmark",
+  "dateTimeTitle": "Choose the day and time",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "timeAm": "AM",
+  "timePm": "PM",
+  "noSlotsLeft": "No times left on this day. Please choose another day.",
+  "notesLabel": "Notes for the team (optional)",
+  "errorChooseCity": "Choose a city",
+  "errorDistrict": "Enter the district (2 to 100 characters)",
+  "errorChooseDateTime": "Choose a day and time",
+  "reviewTitle": "Payment & review",
+  "orderSummary": "Order summary",
+  "summaryService": "Service",
+  "summaryOption": "Option",
+  "summaryLocation": "Location",
+  "summaryTime": "Time",
+  "summaryDateTime": "{date}, {time}",
+  "@summaryDateTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMethodTitle": "Payment method",
+  "payCash": "Cash on service",
+  "payOnline": "Online payment (mada, Apple Pay, STC Pay)",
+  "confirmOrder": "Confirm order",
+  "totalInclVat": "Total (VAT included)",
+  "successTitle": "We've received your order",
+  "successBody": "Thank you for choosing AL TAMAYOZ. Our team will contact you to confirm the visit.",
+  "orderNumberLabel": "Order number",
+  "backToHome": "Back to home",
+  "errorSlotUnavailable": "This time is no longer available. Go back and choose another.",
+  "errorServiceUnavailable": "This service is not available right now",
+  "errorCityUnavailable": "We don't serve this city right now"
 }

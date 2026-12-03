@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../auth/application/auth_controller.dart';
 import '../application/catalog_providers.dart';
 import '../domain/catalog.dart';
 import 'catalog_widgets.dart';
@@ -48,7 +47,10 @@ class _ServiceDetailsScreenState extends ConsumerState<ServiceDetailsScreen> {
       ),
       bottomNavigationBar: service.value == null
           ? null
-          : _BookingBar(option: _selected(service.value!)),
+          : _BookingBar(
+              serviceId: widget.serviceId,
+              option: _selected(service.value!),
+            ),
     );
   }
 
@@ -200,16 +202,16 @@ class _OptionTile extends StatelessWidget {
 }
 
 /// Bottom bar: the estimated total of the selected option and "Book now".
-class _BookingBar extends ConsumerWidget {
-  const _BookingBar({required this.option});
+class _BookingBar extends StatelessWidget {
+  const _BookingBar({required this.serviceId, required this.option});
 
+  final String serviceId;
   final ServiceOption? option;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final loggedIn = ref.watch(authControllerProvider).value != null;
 
     return Container(
       decoration: const BoxDecoration(
@@ -244,15 +246,12 @@ class _BookingBar extends ConsumerWidget {
               Expanded(
                 child: FilledButton(
                   key: const Key('bookNowButton'),
+                  // Guests are sent to login by the router and brought back here.
                   onPressed: option == null
                       ? null
-                      : () {
-                          // Guests log in first; booking itself arrives with US-06.
-                          if (!loggedIn) return context.go('/login');
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(l10n.bookingComingSoon)),
-                          );
-                        },
+                      : () => context.push(
+                          '/services/$serviceId/book?option=${option!.id}',
+                        ),
                   child: Text(l10n.bookNow),
                 ),
               ),

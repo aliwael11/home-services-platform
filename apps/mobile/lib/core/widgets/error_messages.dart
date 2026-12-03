@@ -11,6 +11,9 @@ String errorMessage(AppLocalizations l10n, Object error) {
       ((wait?.inSeconds ?? 900) / 60).ceil(),
     ),
     'RATE_LIMITED' => l10n.errorRateLimited(wait?.inSeconds ?? 60),
+    'ORDER_SLOT_UNAVAILABLE' => l10n.errorSlotUnavailable,
+    'SERVICE_UNAVAILABLE' || 'NOT_FOUND' => l10n.errorServiceUnavailable,
+    'CITY_UNAVAILABLE' => l10n.errorCityUnavailable,
     ApiException.networkError => l10n.errorNetwork,
     _ => l10n.errorUnknown,
   };

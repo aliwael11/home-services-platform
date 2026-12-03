@@ -4,6 +4,8 @@ import 'package:altamayoz_app/core/storage/token_storage.dart';
 import 'package:altamayoz_app/features/account/data/profile_repository.dart';
 import 'package:altamayoz_app/features/auth/data/auth_repository.dart';
 import 'package:altamayoz_app/features/auth/domain/app_user.dart';
+import 'package:altamayoz_app/features/booking/data/booking_repository.dart';
+import 'package:altamayoz_app/features/booking/domain/booking.dart';
 import 'package:altamayoz_app/features/catalog/data/catalog_repository.dart';
 import 'package:altamayoz_app/features/catalog/domain/catalog.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -25,6 +27,13 @@ class FakeBackend {
   /// Thrown by the next catalog call (kept apart from [nextError], which auth calls use).
   ApiException? nextCatalogError;
   List<CatalogService> services = sampleServices;
+
+  /// Booking: errors for the next `POST /orders` calls, in order.
+  final bookingErrors = <ApiException>[];
+  final orderRequests = <({Map<String, Object?> body, String key})>[];
+
+  /// Slot times reported as unavailable, for any date.
+  Set<String> fullSlots = {};
 
   AppUser _customer(String phone) => user ??= AppUser(
     id: 'u1',
@@ -120,6 +129,58 @@ class FakeCatalogRepository implements CatalogRepository {
   }
 }
 
+const sampleCities = [
+  City(
+    id: 'c-abha',
+    name: LocalizedText(ar: 'أبها', en: 'Abha'),
+  ),
+  City(
+    id: 'c-khamis',
+    name: LocalizedText(ar: 'خميس مشيط', en: 'Khamis Mushait'),
+  ),
+];
+
+class FakeBookingRepository implements BookingRepository {
+  FakeBookingRepository(this.backend);
+  final FakeBackend backend;
+
+  @override
+  Future<List<City>> listCities() async => sampleCities;
+
+  @override
+  Future<List<TimeSlot>> timeSlots(DateTime date) async => [
+    for (final t in ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'])
+      TimeSlot(time: t, available: !backend.fullSlots.contains(t)),
+  ];
+
+  @override
+  Future<PlacedOrder> createOrder(
+    Map<String, Object?> request,
+    String idempotencyKey,
+  ) async {
+    backend.orderRequests.add((body: request, key: idempotencyKey));
+    if (backend.bookingErrors.isNotEmpty) {
+      throw backend.bookingErrors.removeAt(0);
+    }
+    final option = backend.services
+        .expand((s) => s.options.map((o) => (s, o)))
+        .firstWhere((p) => p.$2.id == request['serviceOptionId']);
+    final address = request['address']! as Map<String, Object?>;
+    final city = sampleCities.firstWhere((c) => c.id == address['cityId']);
+    return PlacedOrder(
+      id: 'order-1',
+      orderNumber: 'TM-1001',
+      serviceName: option.$1.name,
+      optionLabel: option.$2.label,
+      cityName: city.name,
+      district: address['district']! as String,
+      scheduledDate: DateTime.parse('${request['scheduledDate']}T00:00:00Z'),
+      timeSlot: request['timeSlot']! as String,
+      quotedPrice: option.$2.price,
+    );
+  }
+}
+
 const _desc = LocalizedText(ar: 'وصف', en: 'Description');
 
 /// Three services, one per category, as the API would send them.
@@ -188,4 +249,5 @@ List<Override> fakeOverrides(FakeBackend backend) => [
   authRepositoryProvider.overrideWithValue(FakeAuthRepository(backend)),
   profileRepositoryProvider.overrideWithValue(FakeProfileRepository(backend)),
   catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository(backend)),
+  bookingRepositoryProvider.overrideWithValue(FakeBookingRepository(backend)),
 ];
