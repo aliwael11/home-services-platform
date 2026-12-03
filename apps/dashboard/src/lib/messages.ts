@@ -1,0 +1,13 @@
+/** Arabic messages for API error codes (docs/02-design/api-design.md §5). */
+const messages: Record<string, string> = {
+  AUTH_INVALID_CREDENTIALS: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+  AUTH_ACCOUNT_LOCKED: "تم إيقاف الدخول مؤقتاً بعد محاولات خاطئة متكررة. حاول بعد 15 دقيقة.",
+  AUTH_ACCOUNT_DISABLED: "هذا الحساب موقوف. تواصل مع مدير النظام.",
+  RATE_LIMITED: "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.",
+  VALIDATION_FAILED: "تحقق من البريد الإلكتروني وكلمة المرور",
+  NETWORK_ERROR: "تعذر الاتصال بالخادم. حاول مرة أخرى.",
+};
+
+export function errorMessage(code: string): string {
+  return messages[code] ?? "حدث خطأ غير متوقع. حاول مرة أخرى.";
+}

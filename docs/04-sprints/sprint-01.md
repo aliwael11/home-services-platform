@@ -54,7 +54,7 @@ Stories are split into tasks per app. The API goes first so the clients build ag
 - [x] API: argon2id hashing, `POST /admin/auth/login`, lock after 5 failures
 - [x] API: `RolesGuard`: customer tokens get `403` on `/admin/*`
 - [x] API: seed script creates the first admin from env variables
-- [ ] WEB: login page (D1), refresh token in an `HttpOnly` cookie
+- [x] WEB: login page (D1), refresh token in an `HttpOnly` cookie
 
 ## Risks
 | Risk | Mitigation |

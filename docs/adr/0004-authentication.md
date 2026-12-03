@@ -26,7 +26,7 @@ Both clients call the same stateless API. Requirements: NFR-SEC-02, -03, -04, -0
 - **Access token:** JWT signed with HS256 (secret from env), **15 minutes**, contains `sub` (user id) and `role`.
 - **Refresh token:** random opaque string (not a JWT), **30 days**, stored hashed in `refresh_tokens`.
 - **Rotation:** every refresh revokes the old token and issues a new one in the same `family_id`. If a revoked token is reused, we assume theft and **revoke the whole family**, forcing re-login.
-- **Storage on clients:** Flutter uses `flutter_secure_storage` (Keychain / Keystore). The dashboard keeps the refresh token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie set by a Next.js route handler, so JavaScript can't read it.
+- **Storage on clients:** Flutter uses `flutter_secure_storage` (Keychain / Keystore). The dashboard keeps both tokens in `HttpOnly`, `Secure`, `SameSite=Strict` cookies set on the Next.js server (a server action for login, middleware for refresh), so JavaScript can't read them. The browser never calls the API directly.
 - **Authorization:** a global guard validates the JWT. `@Roles('ADMIN')` protects `/admin/*`. Ownership checks happen in services.
 
 ## Alternatives considered

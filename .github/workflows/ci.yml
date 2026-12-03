@@ -98,6 +98,7 @@ jobs:
       - run: npm ci
       - run: npm run lint -w apps/dashboard
       - run: npm run typecheck -w apps/dashboard
+      - run: npm run test -w apps/dashboard
       - run: npm run build -w apps/dashboard
 
   mobile:
