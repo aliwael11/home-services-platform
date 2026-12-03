@@ -7,17 +7,14 @@ import 'core/theme/app_theme.dart';
 import 'l10n/gen/app_localizations.dart';
 
 class AlTamayozApp extends ConsumerWidget {
-  const AlTamayozApp({super.key, this.applyFont});
-
-  /// Brand font; null in tests (no network).
-  final FontApplier? applyFont;
+  const AlTamayozApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(applyFont: applyFont),
+      theme: buildAppTheme(),
       routerConfig: ref.watch(routerProvider),
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
