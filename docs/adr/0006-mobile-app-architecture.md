@@ -17,7 +17,7 @@ The customer app ([ADR-0002](0002-technology-stack.md)) is Arabic-first (RTL) wi
 | Token storage | **flutter_secure_storage** | Keychain (iOS) / Keystore (Android), as required by NFR-SEC-02. Never `SharedPreferences`. |
 | Errors | `ApiException` built from RFC 9457 Problem Details | UI decides what to show by the stable `code`, never by parsing English text. |
 | Localization | `gen-l10n` with ARB files (`ar`, `en`) | Arabic is the default locale; layout direction follows the locale automatically. |
-| Font | IBM Plex Sans Arabic via `google_fonts` | Fetched at runtime and cached. To be bundled as an asset before release (offline first launch). |
+| Font | IBM Plex Sans Arabic, **bundled** in `assets/fonts` | Declared in `pubspec.yaml`; works offline on first launch. (Sprint 1 fetched it at runtime with `google_fonts`; replaced in Sprint 2.) |
 | Config | `--dart-define=API_BASE_URL=…` | Default `http://localhost:3000/api/v1` for the iOS simulator. |
 
 ### Folder structure (feature-first)
@@ -53,5 +53,4 @@ Dependencies point inward, like the API ([architecture §3.1](../02-design/archi
 ## Consequences
 - ✅ Every feature has the same shape; tests override providers (fake repositories, in-memory token storage).
 - ✅ Token refresh is in one place and invisible to screens.
-- ⚠️ First launch needs network for the font until it is bundled.
 - 🔁 Revisit the API client generation in Sprint 2.

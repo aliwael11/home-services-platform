@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Applies the brand font to a text theme. The app passes IBM Plex Sans Arabic (google_fonts);
-/// tests pass nothing, so they don't need network access.
-typedef FontApplier = TextTheme Function(TextTheme base);
+/// Bundled brand font (pubspec.yaml `fonts:`), so no network is needed.
+const brandFontFamily = 'IBMPlexSansArabic';
 
-ThemeData buildAppTheme({FontApplier? applyFont}) {
+ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.primary,
     primary: AppColors.primary,
@@ -14,9 +13,15 @@ ThemeData buildAppTheme({FontApplier? applyFont}) {
     surface: AppColors.surface,
     error: AppColors.error,
   );
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme);
-  final textTheme = (applyFont ?? (t) => t)(base.textTheme)
-      .apply(bodyColor: AppColors.text, displayColor: AppColors.text);
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    fontFamily: brandFontFamily,
+  );
+  final textTheme = base.textTheme.apply(
+    bodyColor: AppColors.text,
+    displayColor: AppColors.text,
+  );
 
   final fieldBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(AppRadius.field),
