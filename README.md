@@ -48,7 +48,7 @@ See the full scope in the [PRD](docs/01-requirements/PRD.md).
 | | [API Design Guidelines](docs/02-design/api-design.md) · [OpenAPI spec](docs/02-design/api/openapi.yaml) |
 | UI/UX | [UI Design & tokens](docs/03-ui-design/README.md) · [Stitch prompts](docs/03-ui-design/stitch-prompts.md) |
 | | [Low-fidelity wireframe prototype](docs/wireframes/low-fi-prototype.html) |
-| Sprints | [Sprint 1 — Authentication](docs/04-sprints/sprint-01.md) |
+| Sprints | [Sprint 1 — Authentication](docs/04-sprints/sprint-01.md) · [Sprint 2 — Catalog & Booking](docs/04-sprints/sprint-02.md) |
 | Decisions | [ADR-0001 Record decisions](docs/adr/0001-record-architecture-decisions.md) · [ADR-0002 Tech stack](docs/adr/0002-technology-stack.md) · [ADR-0003 Modular monolith](docs/adr/0003-modular-monolith.md) · [ADR-0004 Authentication](docs/adr/0004-authentication.md) · [ADR-0005 Monorepo & workflow](docs/adr/0005-monorepo-and-workflow.md) · [ADR-0006 Mobile architecture](docs/adr/0006-mobile-app-architecture.md) |
 
 ## Architecture at a glance
@@ -87,6 +87,7 @@ Workflow, branching and commit conventions: [CONTRIBUTING.md](CONTRIBUTING.md).
 - [x] **Phase 2** — Setup: monorepo, Docker, CI/CD, branch protection, [project board](https://github.com/users/aliwael11/projects/2)
 - [ ] **Phase 3** — Sprints: API → mobile app → dashboard
   - [x] [Sprint 1](docs/04-sprints/sprint-01.md) — Authentication: OTP login, profile, logout, admin login
+  - [ ] [Sprint 2](docs/04-sprints/sprint-02.md) — Catalog & booking: browse services, details, book with cash
 - [ ] **Phase 4** — Release 1.0: testing, deployment, demo
 
 ## License
