@@ -36,7 +36,7 @@ Plus the technical actions agreed in the [Sprint 1 retrospective](sprint-01.md#a
 - [x] e2e tests run on a separate `altamayoz_test` database, never the dev one
 - [x] Per-IP rate limit has an e2e test; API trusts the proxy header from the dashboard (`trust proxy`)
 - [x] Mobile: bundle IBM Plex Sans Arabic as an asset (works offline on first launch)
-- [ ] Dependabot: one major-version group upgraded and green (the rest stay open)
+- [x] Dependabot: the open major PR handled: #34 (`cupertino_icons` 2.0) superseded by removing the unused package. The grouped NestJS 12 / Next 16 / ESLint 10 PRs have not been opened by Dependabot yet; handle them one group at a time when they arrive.
 
 ### US-04 · Browse services
 - [ ] API: `cities`, `services`, `service_options` tables (migration, CHECK `price_halalas >= 0`, soft delete)
