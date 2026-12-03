@@ -2,7 +2,7 @@
   "@@locale": "ar",
   "appName": "التميز",
   "loginTitle": "تسجيل الدخول",
-  "loginSubtitle": "أدخل رقم جوالك وهنرسل لك رمز تحقق",
+  "loginSubtitle": "أدخل رقم جوالك وسنرسل لك رمز تحقق",
   "phoneLabel": "رقم الجوال",
   "phoneHint": "5X XXX XXXX",
   "phoneExample": "مثال: 551234567",
@@ -22,7 +22,7 @@
   "errorNetwork": "لا يوجد اتصال. تأكد من الإنترنت وحاول مرة أخرى.",
   "errorUnknown": "حدث خطأ ما. حاول مرة أخرى.",
   "completeProfileTitle": "ما اسمك؟",
-  "completeProfileSubtitle": "عشان يعرف فريقنا مين يتواصل معه",
+  "completeProfileSubtitle": "حتى يعرف فريقنا كيف يخاطبك",
   "fullNameLabel": "الاسم الكامل",
   "fullNameInvalid": "أدخل اسمك (من 2 إلى 100 حرف)",
   "continueAction": "متابعة",
@@ -39,5 +39,8 @@
   "cancel": "إلغاء",
   "logout": "تسجيل الخروج",
   "logoutConfirmTitle": "تسجيل الخروج؟",
-  "logoutConfirmBody": "ستحتاج رمزاً جديداً للدخول مرة أخرى على هذا الجهاز."
+  "logoutConfirmBody": "ستحتاج رمزاً جديداً للدخول مرة أخرى على هذا الجهاز.",
+  "retry": "إعادة المحاولة",
+  "homeSubtitle": "حجز الخدمات قادم في التحديث القادم.",
+  "ordersEmpty": "ستظهر طلباتك هنا."
 }

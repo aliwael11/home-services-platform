@@ -11,22 +11,46 @@
   "termsNotice": "By logging in, you agree to the Terms of Use and the Privacy Policy",
   "otpTitle": "Verify your number",
   "otpSentTo": "We sent a code to {phone}",
-  "@otpSentTo": { "placeholders": { "phone": { "type": "String" } } },
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "resendIn": "Resend in {time}",
-  "@resendIn": { "placeholders": { "time": { "type": "String" } } },
+  "@resendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "resendCode": "Resend code",
   "confirm": "Confirm",
   "changeNumber": "Change number",
   "otpHelp": "Didn't get the code? Check your network or try again when the timer ends.",
   "errorInvalidOtp": "The code is wrong or has expired",
   "errorLocked": "Too many attempts. Try again in {minutes} minutes.",
-  "@errorLocked": { "placeholders": { "minutes": { "type": "int" } } },
+  "@errorLocked": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimited": "Please wait {seconds} seconds and try again",
-  "@errorRateLimited": { "placeholders": { "seconds": { "type": "int" } } },
+  "@errorRateLimited": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "errorNetwork": "No connection. Check your internet and try again.",
   "errorUnknown": "Something went wrong. Please try again.",
   "completeProfileTitle": "What's your name?",
-  "completeProfileSubtitle": "So our team knows who to contact",
+  "completeProfileSubtitle": "حتى يعرف فريقنا كيف يخاطبك",
   "fullNameLabel": "Full name",
   "fullNameInvalid": "Enter your name (2 to 100 characters)",
   "continueAction": "Continue",
@@ -34,7 +58,13 @@
   "navOrders": "My orders",
   "navAccount": "Account",
   "homeGreeting": "Hello, {name}",
-  "@homeGreeting": { "placeholders": { "name": { "type": "String" } } },
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "comingSoon": "Coming soon",
   "accountEditName": "Edit name",
   "accountLanguage": "Language",
@@ -44,5 +74,8 @@
   "cancel": "Cancel",
   "logout": "Log out",
   "logoutConfirmTitle": "Log out?",
-  "logoutConfirmBody": "You'll need a new code to log in again on this device."
+  "logoutConfirmBody": "You'll need a new code to log in again on this device.",
+  "retry": "Try again",
+  "homeSubtitle": "Booking services starts in the next update.",
+  "ordersEmpty": "Your orders will appear here."
 }

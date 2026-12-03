@@ -40,15 +40,15 @@ Stories are split into tasks per app. The API goes first so the clients build ag
 - [x] API: `POST /auth/otp/request` (validation, 60 s cooldown, per-IP limit)
 - [x] API: `POST /auth/otp/verify` (5 min expiry, 5 attempts → 15 min block, auto-create account)
 - [x] API: JWT access token + rotating refresh token, `POST /auth/refresh` with reuse detection
-- [ ] MOB: phone screen (M2) and OTP screen (M3)
+- [x] MOB: phone screen (M2) and OTP screen (M3)
 
 ### US-02 · Profile
 - [x] API: `GET /me`, `PATCH /me`
-- [ ] MOB: name entry after first login, "My Account" screen
+- [x] MOB: name entry after first login, "My Account" screen
 
 ### US-03 · Logout
 - [x] API: `POST /auth/logout` revokes the refresh token family
-- [ ] MOB: logout button, clear secure storage
+- [x] MOB: logout button, clear secure storage
 
 ### US-12 · Admin login
 - [x] API: argon2id hashing, `POST /admin/auth/login`, lock after 5 failures
