@@ -5,6 +5,7 @@ import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { SMS_SENDER, SmsSender } from '../src/auth/sms/sms-sender';
+import { CLOCK, Clock } from '../src/orders/clock';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 /** Captures SMS instead of sending them, so tests can read the code. */
@@ -27,18 +28,25 @@ export interface TestApp {
   sms: FakeSmsSender;
 }
 
-/** The real app with the same global setup as production, plus a fake SMS sender. */
+/**
+ * The real app with the same global setup as production, plus a fake SMS sender.
+ * `clock` fixes "now" for the booking rules.
+ */
 export async function createTestApp(
   extraControllers: Type[] = [],
+  options: { clock?: Clock } = {},
 ): Promise<TestApp> {
   const sms = new FakeSmsSender();
-  const moduleRef = await Test.createTestingModule({
+  let builder = Test.createTestingModule({
     imports: [AppModule],
     controllers: extraControllers,
   })
     .overrideProvider(SMS_SENDER)
-    .useValue(sms)
-    .compile();
+    .useValue(sms);
+  if (options.clock) {
+    builder = builder.overrideProvider(CLOCK).useValue(options.clock);
+  }
+  const moduleRef = await builder.compile();
   const app = configureApp(
     moduleRef.createNestApplication({ bufferLogs: true }),
   ) as INestApplication<App>;
@@ -56,7 +64,7 @@ export async function resetDatabase(prisma: PrismaService): Promise<void> {
       `Refusing to wipe database "${name}": not a *_test database`,
     );
   }
-  await prisma.$executeRaw`TRUNCATE refresh_tokens, otp_codes, users, service_options, services, cities CASCADE`;
+  await prisma.$executeRaw`TRUNCATE order_status_history, orders, refresh_tokens, otp_codes, users, service_options, services, cities CASCADE`;
 }
 
 export interface LoginResult {

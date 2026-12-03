@@ -114,6 +114,9 @@ Clients translate using `code`, never by parsing `detail`.
 | `ORDER_PRICE_REQUIRED` | 422 | Final price needed before completion (BR-07) |
 | `TEAM_CATEGORY_MISMATCH` | 422 | Team can't serve this category (BR-04) |
 | `SERVICE_UNAVAILABLE` | 422 | Option hidden or deleted |
+| `CITY_UNAVAILABLE` | 422 | City unknown or not served (inactive) |
+| `PAYMENT_METHOD_UNAVAILABLE` | 422 | Payment method not offered yet (online payment waits for a gateway, PRD Q2) |
+| `IDEMPOTENCY_KEY_REUSED` | 422 | The `Idempotency-Key` was already used for a different booking |
 | `RATE_LIMITED` | 429 | Too many requests: per-IP limit, or OTP resend cooldown / hourly cap (`Retry-After`) |
 
 ## 6. Endpoint Overview

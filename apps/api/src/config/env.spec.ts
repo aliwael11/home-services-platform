@@ -15,8 +15,17 @@ describe('validateEnv', () => {
       SMS_PROVIDER: 'console',
       AUTH_RATE_LIMIT_PER_IP: 20,
       TRUST_PROXY: false,
+      SLOTS_START_HOUR: 8,
+      SLOTS_END_HOUR: 20,
+      SLOT_LENGTH_HOURS: 2,
       ...valid,
     });
+  });
+
+  it('refuses working hours too short for one slot', () => {
+    expect(() =>
+      validateEnv({ ...valid, SLOTS_START_HOUR: '19', SLOTS_END_HOUR: '20' }),
+    ).toThrow(/at least one slot/);
   });
 
   it.each([

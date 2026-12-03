@@ -49,9 +49,9 @@ Plus the technical actions agreed in the [Sprint 1 retrospective](sprint-01.md#a
 - [x] MOB: service details (M5): description, options, price or "Priced after inspection", estimated total
 
 ### US-06 · Book a service
-- [ ] API: `orders` and `order_status_history` tables, order numbers from a sequence starting at 1001
-- [ ] API: `GET /time-slots?date=` applying BR-01 (today + 14 days) and BR-02 (2 hours ahead), in `Asia/Riyadh`
-- [ ] API: `POST /orders` with `Idempotency-Key`: price copied from the option (BR-03), `null` for "after inspection" (BR-07), first history row, cash only
+- [x] API: `orders` and `order_status_history` tables, order numbers from a sequence starting at 1001
+- [x] API: `GET /time-slots?date=` applying BR-01 (today + 14 days) and BR-02 (2 hours ahead), in `Asia/Riyadh`
+- [x] API: `POST /orders` with `Idempotency-Key`: price copied from the option (BR-03), `null` for "after inspection" (BR-07), first history row, cash only
 - [ ] MOB: booking details (M6): city, district, address, date (15 days), slot, notes; validation
 - [ ] MOB: review (M7, cash) and success (M8) with the order number
 - [ ] MOB: "Book" while logged out → login → back to the same booking
