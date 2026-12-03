@@ -26,7 +26,7 @@ export interface AdminUser {
 /** Calls the API from the server. Throws [ApiError] with the Problem Details `code`. */
 export async function api<T>(
   path: string,
-  init: { method?: string; body?: unknown; accessToken?: string } = {},
+  init: { method?: string; body?: unknown; accessToken?: string; clientIp?: string | null } = {},
 ): Promise<T> {
   let res: Response;
   try {
@@ -35,6 +35,8 @@ export async function api<T>(
       headers: {
         "content-type": "application/json",
         ...(init.accessToken && { authorization: `Bearer ${init.accessToken}` }),
+        // The browser's IP chain, so the API's per-IP limits apply per admin, not to this server.
+        ...(init.clientIp && { "x-forwarded-for": init.clientIp }),
       },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       cache: "no-store",

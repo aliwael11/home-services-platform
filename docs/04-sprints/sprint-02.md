@@ -33,8 +33,8 @@ Plus the technical actions agreed in the [Sprint 1 retrospective](sprint-01.md#a
 ## Task breakdown
 
 ### Sprint 1 follow-ups (technical tasks)
-- [ ] e2e tests run on a separate `altamayoz_test` database, never the dev one
-- [ ] Per-IP rate limit has an e2e test; API trusts the proxy header from the dashboard (`trust proxy`)
+- [x] e2e tests run on a separate `altamayoz_test` database, never the dev one
+- [x] Per-IP rate limit has an e2e test; API trusts the proxy header from the dashboard (`trust proxy`)
 - [ ] Mobile: bundle IBM Plex Sans Arabic as an asset (works offline on first launch)
 - [ ] Dependabot: one major-version group upgraded and green (the rest stay open)
 

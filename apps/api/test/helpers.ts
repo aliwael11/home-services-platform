@@ -46,7 +46,16 @@ export async function createTestApp(
   return { app, prisma: app.get(PrismaService), sms };
 }
 
+/** Empties the tables. Refuses to run on anything but a `*_test` database. */
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
+  const [{ name }] = await prisma.$queryRaw<
+    { name: string }[]
+  >`SELECT current_database() AS name`;
+  if (!name.endsWith('_test')) {
+    throw new Error(
+      `Refusing to wipe database "${name}": not a *_test database`,
+    );
+  }
   await prisma.$executeRaw`TRUNCATE refresh_tokens, otp_codes, users CASCADE`;
 }
 

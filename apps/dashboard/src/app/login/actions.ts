@@ -1,9 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { api, ApiError, type AdminUser, type AuthTokens } from "@/lib/api";
+import { clientIpFrom } from "@/lib/client-ip";
+import { config } from "@/lib/config";
 import { errorMessage } from "@/lib/messages";
 import { safeRedirectPath } from "@/lib/redirect";
 import { sessionCookies } from "@/lib/session";
@@ -26,7 +28,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   let result: AuthTokens & { user: AdminUser };
   try {
-    result = await api("/admin/auth/login", { method: "POST", body: parsed.data });
+    result = await api("/admin/auth/login", {
+      method: "POST",
+      body: parsed.data,
+      clientIp: clientIpFrom((await headers()).get("x-forwarded-for"), config.TRUSTED_PROXY_HOPS),
+    });
   } catch (e) {
     return { email, error: errorMessage(e instanceof ApiError ? e.code : "UNKNOWN_ERROR") };
   }
