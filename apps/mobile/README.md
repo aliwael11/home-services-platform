@@ -1,13 +1,13 @@
 # AL TAMAYOZ — Customer App (Flutter)
 
-> Not scaffolded yet: requires the Flutter SDK (stable).
-
-Create the project in this folder:
+Scaffolded with Flutter 3.50 (stable):
+`flutter create --org com.altamayoz --project-name altamayoz_app --platforms ios,android .`
 
 ```bash
 cd apps/mobile
-flutter create --org com.altamayoz --project-name altamayoz_app --platforms ios,android .
-flutter test
+flutter pub get
+flutter run          # on a simulator or device
+flutter analyze && flutter test
 ```
 
 Planned structure (feature-first):
