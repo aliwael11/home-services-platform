@@ -26,18 +26,25 @@ jobs:
       - uses: dorny/paths-filter@v3
         id: filter
         with:
+          # A change to this file runs every job, so CI changes are tested too.
           filters: |
+            workflow: &workflow
+              - '.github/workflows/ci.yml'
             api:
               - 'apps/api/**'
+              - *workflow
               - 'package-lock.json'
             dashboard:
               - 'apps/dashboard/**'
+              - *workflow
               - 'package-lock.json'
             mobile:
               - 'apps/mobile/pubspec.*'
+              - *workflow
               - 'apps/mobile/**/*.dart'
             openapi:
               - 'docs/02-design/api/**'
+              - *workflow
 
   api:
     name: API (NestJS)
