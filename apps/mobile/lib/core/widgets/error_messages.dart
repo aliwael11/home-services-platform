@@ -1,0 +1,17 @@
+import '../../l10n/gen/app_localizations.dart';
+import '../network/api_exception.dart';
+
+/// Turns an [ApiException] into a message for the user, chosen by its stable code.
+String errorMessage(AppLocalizations l10n, Object error) {
+  if (error is! ApiException) return l10n.errorUnknown;
+  final wait = error.retryAfter;
+  return switch (error.code) {
+    'AUTH_INVALID_OTP' => l10n.errorInvalidOtp,
+    'AUTH_ACCOUNT_LOCKED' => l10n.errorLocked(
+      ((wait?.inSeconds ?? 900) / 60).ceil(),
+    ),
+    'RATE_LIMITED' => l10n.errorRateLimited(wait?.inSeconds ?? 60),
+    ApiException.networkError => l10n.errorNetwork,
+    _ => l10n.errorUnknown,
+  };
+}

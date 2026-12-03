@@ -2,26 +2,88 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/gen/app_localizations.dart';
+import '../../features/account/presentation/account_screen.dart';
+import '../../features/auth/application/auth_controller.dart';
+import '../../features/auth/presentation/complete_profile_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/otp_screen.dart';
+import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/home/presentation/home_shell.dart';
+import '../../features/home/presentation/home_screen.dart';
+import '../../features/home/presentation/orders_screen.dart';
 
-/// Routes of the app. Auth screens and the redirect rules are added with US-01.
+const _authPages = {'/login', '/otp'};
+
+/// The single place that decides which screen fits the auth state:
+/// unknown → splash, logged out → login, no name yet → complete profile, else home.
 final routerProvider = Provider<GoRouter>((ref) {
+  // go_router re-runs `redirect` whenever this notifier fires.
+  final authChanged = ValueNotifier(0);
+  ref.listen(authControllerProvider, (_, _) => authChanged.value++);
+
   final router = GoRouter(
-    initialLocation: '/',
+    initialLocation: '/splash',
+    refreshListenable: authChanged,
+    redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
+      final here = state.matchedLocation;
+
+      if (auth.isLoading || auth.hasError) {
+        return here == '/splash' ? null : '/splash';
+      }
+
+      final user = auth.value;
+      if (user == null) return _authPages.contains(here) ? null : '/login';
+      if (user.needsProfile) {
+        return here == '/complete-profile' ? null : '/complete-profile';
+      }
+      if (_authPages.contains(here) ||
+          here == '/splash' ||
+          here == '/complete-profile') {
+        return '/home';
+      }
+      return null;
+    },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const _PlaceholderHome()),
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: '/otp',
+        redirect: (_, state) => state.extra is String ? null : '/login',
+        builder: (_, state) => OtpScreen(phone: state.extra! as String),
+      ),
+      GoRoute(
+        path: '/complete-profile',
+        builder: (_, _) => const CompleteProfileScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => HomeShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/orders', builder: (_, _) => const OrdersScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/account',
+                builder: (_, _) => const AccountScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
     ],
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    authChanged.dispose();
+  });
   return router;
 });
-
-class _PlaceholderHome extends StatelessWidget {
-  const _PlaceholderHome();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(body: Center(child: Text(l10n.appName)));
-  }
-}
