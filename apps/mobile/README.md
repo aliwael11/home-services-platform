@@ -10,18 +10,20 @@ flutter run          # on a simulator or device
 flutter analyze && flutter test
 ```
 
-Planned structure (feature-first):
+Architecture: [ADR-0006](../../docs/adr/0006-mobile-app-architecture.md) (Riverpod, go_router, dio, secure storage, gen-l10n).
 
 ```
 lib/
-├── core/          # theme (design tokens), router, http client, l10n
-├── features/
-│   ├── auth/      # login, OTP
-│   ├── catalog/   # home, service details
-│   ├── booking/   # booking flow, payment, success
-│   ├── orders/    # my orders, tracking, rating
-│   └── account/
-└── main.dart
+├── core/          # config, network (ApiClient, token refresh), storage, theme, router
+├── l10n/          # app_ar.arb, app_en.arb (code generated into l10n/gen on pub get)
+└── features/
+    ├── auth/      # login, OTP
+    ├── catalog/   # home, service details
+    ├── booking/   # booking flow, payment, success
+    ├── orders/    # my orders, tracking, rating
+    └── account/
 ```
 
-The API client is generated from [`docs/02-design/api/openapi.yaml`](../../docs/02-design/api/openapi.yaml).
+Point the app at another API with `flutter run --dart-define=API_BASE_URL=https://…/api/v1`.
+
+API contract: [`docs/02-design/api/openapi.yaml`](../../docs/02-design/api/openapi.yaml).
