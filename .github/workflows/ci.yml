@@ -51,6 +51,19 @@ jobs:
     needs: changes
     if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: altamayoz
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: altamayoz
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U altamayoz"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://altamayoz:ci-only-password@localhost:5432/altamayoz
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -58,9 +71,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run db:generate -w apps/api
       - run: npm run lint -w apps/api
       - run: npm run typecheck -w apps/api
       - run: npm run test -w apps/api -- --ci --coverage
+      - run: npm run db:deploy -w apps/api
+      - run: npm run test:e2e -w apps/api -- --ci
       - run: npm run build -w apps/api
 
   dashboard:

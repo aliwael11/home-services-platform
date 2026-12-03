@@ -66,11 +66,14 @@ flowchart LR
 Prerequisites: Node.js 24, Docker Desktop, Flutter SDK.
 
 ```bash
-cp .env.example .env     # set a local DB password
+cp .env.example .env                      # local DB password and port
+cp apps/api/.env.example apps/api/.env    # API settings (DATABASE_URL)
 npm install
-npm run db:up            # PostgreSQL in Docker
-npm run dev:api          # http://localhost:3000
-npm run dev:dashboard    # http://localhost:3001
+npm run db:up                             # PostgreSQL in Docker (port 5433)
+npm run db:generate -w apps/api           # Prisma client
+npm run db:deploy -w apps/api             # apply migrations
+npm run dev:api                           # http://localhost:3000/api/v1/health
+npm run dev:dashboard                     # http://localhost:3001
 ```
 
 Workflow, branching and commit conventions: [CONTRIBUTING.md](CONTRIBUTING.md).
