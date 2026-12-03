@@ -23,7 +23,7 @@ jobs:
       openapi: ${{ steps.filter.outputs.openapi }}
     steps:
       - uses: actions/checkout@v5
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           # A change to this file runs every job, so CI changes are tested too.
