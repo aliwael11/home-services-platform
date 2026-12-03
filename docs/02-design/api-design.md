@@ -100,6 +100,11 @@ Clients translate using `code`, never by parsing `detail`.
 | `AUTH_INVALID_OTP` | 401 | Wrong or expired OTP |
 | `AUTH_INVALID_CREDENTIALS` | 401 | Wrong email or password |
 | `AUTH_TOKEN_EXPIRED` | 401 | Access token expired → refresh |
+| `AUTH_INVALID_REFRESH_TOKEN` | 401 | Refresh token unknown, expired or revoked (reuse revokes the whole session) → log in again |
+| `AUTH_ACCOUNT_DISABLED` | 403 | The account exists but is deactivated |
+| `UNAUTHORIZED` | 401 | Missing or invalid access token |
+| `MALFORMED_REQUEST` | 400 | Body is not valid JSON |
+| `INTERNAL_ERROR` | 500 | Unexpected error (details are only in server logs) |
 | `AUTH_ACCOUNT_LOCKED` | 429 | Too many failed attempts; locked temporarily (`Retry-After`) |
 | `FORBIDDEN` | 403 | Role not allowed |
 | `NOT_FOUND` | 404 | Resource not found |
@@ -109,7 +114,7 @@ Clients translate using `code`, never by parsing `detail`.
 | `ORDER_PRICE_REQUIRED` | 422 | Final price needed before completion (BR-07) |
 | `TEAM_CATEGORY_MISMATCH` | 422 | Team can't serve this category (BR-04) |
 | `SERVICE_UNAVAILABLE` | 422 | Option hidden or deleted |
-| `RATE_LIMITED` | 429 | Too many requests |
+| `RATE_LIMITED` | 429 | Too many requests: per-IP limit, or OTP resend cooldown / hourly cap (`Retry-After`) |
 
 ## 6. Endpoint Overview
 

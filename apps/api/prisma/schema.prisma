@@ -10,3 +10,73 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ---------------------------------------------------------------- enums
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum Locale {
+  ar
+  en
+
+  @@map("locale")
+}
+
+// ---------------------------------------------------------------- users & auth
+// CHECK constraints (customer needs a phone, admin needs credentials) are added
+// by hand in the migration SQL, because Prisma's schema language has no CHECK.
+
+model User {
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  role                UserRole
+  phone               String?   @unique @db.VarChar(16) // E.164, customers
+  email               String?   @unique @db.VarChar(254) // admins
+  passwordHash        String?   @map("password_hash") // admins only (argon2id)
+  fullName            String?   @map("full_name") @db.VarChar(100)
+  preferredLocale     Locale    @default(ar) @map("preferred_locale")
+  isActive            Boolean   @default(true) @map("is_active")
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until") @db.Timestamptz
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt           DateTime? @map("deleted_at") @db.Timestamptz
+
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model OtpCode {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  phone       String    @db.VarChar(16)
+  codeHash    String    @map("code_hash") @db.VarChar(64) // HMAC-SHA256, hex
+  attempts    Int       @default(0)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz
+  consumedAt  DateTime? @map("consumed_at") @db.Timestamptz
+  lockedUntil DateTime? @map("locked_until") @db.Timestamptz // set after too many wrong codes
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([phone, createdAt(sort: Desc)])
+  @@map("otp_codes")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64) // SHA-256, hex
+  familyId  String    @map("family_id") @db.Uuid
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([familyId])
+  @@index([userId])
+  @@map("refresh_tokens")
+}

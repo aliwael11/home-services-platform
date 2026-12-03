@@ -45,6 +45,7 @@ erDiagram
         int attempts
         timestamptz expires_at
         timestamptz consumed_at
+        timestamptz locked_until "after 5 wrong codes"
         timestamptz created_at
     }
     refresh_tokens {
@@ -190,7 +191,8 @@ All foreign keys use `ON DELETE RESTRICT`: nothing that orders depend on can be 
 | D6 | **Soft delete** (`deleted_at`) on services, options, users | Old orders must still show what was booked. Hidden ≠ deleted: `is_visible` hides from customers, `deleted_at` removes from admin lists too. |
 | D7 | **Status history table** (append-only) | Full audit trail (NFR-REL-04) and the source for the customer's progress tracker. |
 | D8 | **Optimistic locking** (`orders.version`) | Two admins editing the same order: the second write fails with `409` instead of silently overwriting. |
-| D9 | **Hash OTP codes and refresh tokens** | If the database leaks, codes and tokens can't be used directly. Same idea as password hashing. |
+| D9 | **Hash OTP codes and refresh tokens** | If the database leaks, codes and tokens can't be used directly. Same idea as password hashing. OTP codes use **HMAC-SHA256 with a server secret** (`OTP_PEPPER`): a plain hash of 6 digits could be reversed by trying all 1,000,000 codes. Refresh tokens are 256 random bits, so plain SHA-256 is enough. |
+| D12 | **OTP lock stored on the code row** (`otp_codes.locked_until`) | The 15-minute lock after 5 wrong codes (US-01) needs a time; the latest code row for the number already exists, so no extra table is needed. Attempts are counted with one atomic `UPDATE` so parallel guesses can't bypass the limit. |
 | D10 | **Address stored on the order** (not only a reference to a saved address) | The order must keep the address used at that time, even if the customer edits or deletes a saved address later. Saved addresses (US-07) come later as a separate table. |
 | D11 | **`timestamptz` everywhere; `date` + `time` for the appointment** | Audit times are absolute moments (UTC). The appointment is a local calendar slot in Asia/Riyadh. |
 
