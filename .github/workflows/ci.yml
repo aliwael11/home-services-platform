@@ -102,7 +102,8 @@ jobs:
 
   commitlint:
     name: Commit messages
-    if: github.event_name == 'pull_request'
+    # Dependabot writes "Bump x from a to b" (capital B), which breaks subject-case.
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
