@@ -14,8 +14,27 @@ describe('validateEnv', () => {
       LOG_LEVEL: 'info',
       SMS_PROVIDER: 'console',
       AUTH_RATE_LIMIT_PER_IP: 20,
+      TRUST_PROXY: false,
       ...valid,
     });
+  });
+
+  it.each([
+    ['1', 1],
+    ['loopback', 'loopback'],
+    ['10.0.0.0/8', '10.0.0.0/8'],
+    ['false', false],
+    ['0', false],
+  ])('reads TRUST_PROXY=%s', (raw, parsed) => {
+    expect(validateEnv({ ...valid, TRUST_PROXY: raw }).TRUST_PROXY).toBe(
+      parsed,
+    );
+  });
+
+  it('refuses TRUST_PROXY=true (any client could fake its IP)', () => {
+    expect(() => validateEnv({ ...valid, TRUST_PROXY: 'true' })).toThrow(
+      /TRUST_PROXY/,
+    );
   });
 
   it('coerces PORT from a string', () => {

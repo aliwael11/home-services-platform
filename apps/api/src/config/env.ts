@@ -24,6 +24,20 @@ export const envSchema = z.object({
   SMS_PROVIDER: z.enum(['console']).default('console'),
   /** Per-IP limit for each auth endpoint, per 15 minutes (NFR-SEC-06). */
   AUTH_RATE_LIMIT_PER_IP: z.coerce.number().int().positive().default(20),
+  /**
+   * Which proxies may tell us the client IP in `X-Forwarded-For` (Express `trust proxy`).
+   * Unset = trust nobody (direct connections). `loopback` = the dashboard on the same host.
+   * A number = hops in front of the API (e.g. `1` behind one load balancer).
+   * `true` is refused: it would let any client fake its IP and skip the rate limit.
+   */
+  TRUST_PROXY: z
+    .string()
+    .optional()
+    .refine((v) => v !== 'true', 'use a hop count or an address, not true')
+    .transform((v): number | string | false => {
+      if (!v || v === 'false' || v === '0') return false;
+      return /^\d+$/.test(v) ? Number(v) : v;
+    }),
 });
 
 export type Env = z.infer<typeof envSchema>;

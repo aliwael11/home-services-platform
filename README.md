@@ -77,6 +77,8 @@ npm run dev:api                           # http://localhost:3000/api/v1/health
 npm run dev:dashboard                     # http://localhost:3001
 ```
 
+Tests: `npm test -w apps/api` (unit), `npm run test:e2e -w apps/api` (uses its own `altamayoz_test` database, created and migrated automatically, so your dev data is never wiped), `npm test -w apps/dashboard`, `flutter test` in `apps/mobile`.
+
 Workflow, branching and commit conventions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap

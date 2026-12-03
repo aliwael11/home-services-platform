@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { config as appConfig } from "@/lib/config";
+import { clientIpFrom } from "@/lib/client-ip";
 import { isUsableAdminToken } from "@/lib/jwt";
 import { ACCESS_COOKIE, REFRESH_COOKIE, sessionCookies } from "@/lib/session";
 
@@ -21,7 +22,8 @@ export async function middleware(req: NextRequest) {
   }
 
   if (refresh) {
-    const tokens = await rotate(refresh);
+    const clientIp = clientIpFrom(req.headers.get("x-forwarded-for"), appConfig.TRUSTED_PROXY_HOPS);
+    const tokens = await rotate(refresh, clientIp);
     if (tokens && isUsableAdminToken(tokens.accessToken)) {
       const cookies = sessionCookies(tokens);
       // Pass the new tokens to this request's server components too, not only to the browser.
@@ -40,11 +42,14 @@ export async function middleware(req: NextRequest) {
   return clear(NextResponse.redirect(login));
 }
 
-async function rotate(refreshToken: string) {
+async function rotate(refreshToken: string, clientIp: string | null) {
   try {
     const res = await fetch(`${appConfig.API_URL}/auth/refresh`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(clientIp && { "x-forwarded-for": clientIp }),
+      },
       body: JSON.stringify({ refreshToken }),
       cache: "no-store",
     });

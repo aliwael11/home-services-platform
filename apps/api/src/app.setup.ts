@@ -1,7 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from 'nestjs-pino';
 import { ProblemDetailsFilter } from './common/errors/problem-details.filter';
 import { createValidationPipe } from './common/errors/validation';
+import type { Env } from './config/env';
 
 export const API_PREFIX = 'api/v1';
 
@@ -11,6 +14,11 @@ export const API_PREFIX = 'api/v1';
  */
 export function configureApp(app: INestApplication): INestApplication {
   app.useLogger(app.get(Logger));
+  const trustProxy = app
+    .get<ConfigService<Env, true>>(ConfigService)
+    .get('TRUST_PROXY', { infer: true });
+  // Makes req.ip the real client IP behind a trusted proxy, so per-IP limits work.
+  (app as NestExpressApplication).set('trust proxy', trustProxy);
   app.setGlobalPrefix(API_PREFIX);
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new ProblemDetailsFilter());
