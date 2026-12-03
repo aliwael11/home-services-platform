@@ -30,6 +30,10 @@ export const envSchema = z.object({
    * A number = hops in front of the API (e.g. `1` behind one load balancer).
    * `true` is refused: it would let any client fake its IP and skip the rate limit.
    */
+  /** Working hours for booking slots, Asia/Riyadh (PRD Q5: 8 AM – 8 PM, 2-hour slots). */
+  SLOTS_START_HOUR: z.coerce.number().int().min(0).max(23).default(8),
+  SLOTS_END_HOUR: z.coerce.number().int().min(1).max(24).default(20),
+  SLOT_LENGTH_HOURS: z.coerce.number().int().min(1).max(12).default(2),
   TRUST_PROXY: z
     .string()
     .optional()
@@ -49,6 +53,14 @@ export function validateEnv(raw: Record<string, unknown>): Env {
       {
         message: 'SMS_PROVIDER=console is not allowed in production',
         path: ['SMS_PROVIDER'],
+      },
+    )
+    .refine(
+      (env) =>
+        env.SLOTS_START_HOUR + env.SLOT_LENGTH_HOURS <= env.SLOTS_END_HOUR,
+      {
+        message: 'working hours must fit at least one slot',
+        path: ['SLOTS_END_HOUR'],
       },
     )
     .safeParse(raw);

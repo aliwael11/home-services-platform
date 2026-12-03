@@ -110,7 +110,7 @@ erDiagram
         uuid customer_id FK
         uuid service_option_id FK
         uuid city_id FK
-        uuid team_id FK "nullable"
+        uuid team_id FK "nullable, added with teams (Sprint 3)"
         order_status status
         int quoted_price_halalas "copied at booking"
         int final_price_halalas "set by admin if needed"
