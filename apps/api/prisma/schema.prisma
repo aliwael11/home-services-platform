@@ -1,0 +1,12 @@
+// Database schema. Design and decisions: docs/02-design/database.md
+// The connection URL lives in prisma.config.ts (DATABASE_URL).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
