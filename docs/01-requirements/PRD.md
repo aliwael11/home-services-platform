@@ -135,7 +135,7 @@ Only the transitions above are allowed. The backend enforces them; clients canno
 | BR-05 | A customer can cancel only while the order is *New*. Admins can cancel *New* or *Confirmed* orders, with a reason. |
 | BR-06 | Services marked hidden are not shown to customers but remain on existing orders. |
 | BR-07 | Options priced "after inspection" create an order with price = null; the admin sets the final price before completion. |
-| BR-08 | All prices are in SAR. Whether displayed prices include 15% VAT is an open question (see §9). |
+| BR-08 | All prices are in SAR and **include 15% VAT** (decided, see §9 Q1). |
 
 ## 8. Release Plan (high level)
 
@@ -151,11 +151,11 @@ Only the transitions above are allowed. The backend enforces them; clients canno
 
 | # | Question | Owner | Status |
 |---|---|---|---|
-| Q1 | Do displayed prices include VAT (15%)? | Business | Open |
+| Q1 | Do displayed prices include VAT (15%)? | Business | **Decided 2026-12-03:** yes, displayed prices include VAT |
 | Q2 | Is there a transport fee for distant cities (e.g. Tathlith, Al-Birk)? | Business | Open |
 | Q3 | Which SMS provider for OTP (e.g. Unifonic, Twilio)? A mock provider is used in development. | Engineering | Open |
 | Q4 | Which payment gateway for online payment (e.g. Moyasar, Tap, HyperPay)? | Engineering | Open |
-| Q5 | Working hours and available time slots per day? (Draft: 8 AM – 8 PM, 2-hour slots) | Business | Open |
+| Q5 | Working hours and available time slots per day? | Business | **Decided 2026-12-03:** 8 AM – 8 PM, 2-hour slots, every day (configurable) |
 | Q6 | Maximum orders per team per day (capacity)? | Business | Open |
 
 ## 10. Assumptions & Constraints
