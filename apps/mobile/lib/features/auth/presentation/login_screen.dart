@@ -62,7 +62,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BrandHeader(),
+              // Back to browsing: the catalog works without logging in.
+              BrandHeader(onBack: () => context.go('/home')),
               const Spacer(),
               Text(
                 l10n.loginTitle,

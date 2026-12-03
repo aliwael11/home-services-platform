@@ -8,14 +8,22 @@ import '../../features/auth/presentation/complete_profile_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/catalog/presentation/service_details_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/orders_screen.dart';
 
 const _authPages = {'/login', '/otp'};
 
+/// Guests may browse the catalog (US-04): home and service details need no login.
+bool _guestAllowed(String location) =>
+    _authPages.contains(location) ||
+    location == '/home' ||
+    location.startsWith('/services/');
+
 /// The single place that decides which screen fits the auth state:
-/// unknown → splash, logged out → login, no name yet → complete profile, else home.
+/// unknown → splash, logged out → home as a guest (other tabs → login),
+/// no name yet → complete profile, else home.
 final routerProvider = Provider<GoRouter>((ref) {
   // go_router re-runs `redirect` whenever this notifier fires.
   final authChanged = ValueNotifier(0);
@@ -33,7 +41,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       final user = auth.value;
-      if (user == null) return _authPages.contains(here) ? null : '/login';
+      if (user == null) {
+        if (here == '/splash') return '/home';
+        return _guestAllowed(here) ? null : '/login';
+      }
       if (user.needsProfile) {
         return here == '/complete-profile' ? null : '/complete-profile';
       }
@@ -55,6 +66,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/complete-profile',
         builder: (_, _) => const CompleteProfileScreen(),
+      ),
+      GoRoute(
+        path: '/services/:id',
+        builder: (_, state) =>
+            ServiceDetailsScreen(serviceId: state.pathParameters['id']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(shell: shell),

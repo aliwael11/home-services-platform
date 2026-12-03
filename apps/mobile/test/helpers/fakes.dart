@@ -4,6 +4,8 @@ import 'package:altamayoz_app/core/storage/token_storage.dart';
 import 'package:altamayoz_app/features/account/data/profile_repository.dart';
 import 'package:altamayoz_app/features/auth/data/auth_repository.dart';
 import 'package:altamayoz_app/features/auth/domain/app_user.dart';
+import 'package:altamayoz_app/features/catalog/data/catalog_repository.dart';
+import 'package:altamayoz_app/features/catalog/domain/catalog.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 const testCode = '123456';
@@ -19,6 +21,10 @@ class FakeBackend {
   final requestedOtps = <String>[];
   int logoutCalls = 0;
   ApiException? nextError;
+
+  /// Thrown by the next catalog call (kept apart from [nextError], which auth calls use).
+  ApiException? nextCatalogError;
+  List<CatalogService> services = sampleServices;
 
   AppUser _customer(String phone) => user ??= AppUser(
     id: 'u1',
@@ -88,8 +94,98 @@ class FakeProfileRepository implements ProfileRepository {
   }
 }
 
+class FakeCatalogRepository implements CatalogRepository {
+  FakeCatalogRepository(this.backend);
+  final FakeBackend backend;
+
+  void _throwIfQueued() {
+    final e = backend.nextCatalogError;
+    backend.nextCatalogError = null;
+    if (e != null) throw e;
+  }
+
+  @override
+  Future<List<CatalogService>> listServices() async {
+    _throwIfQueued();
+    return backend.services;
+  }
+
+  @override
+  Future<CatalogService> getService(String id) async {
+    _throwIfQueued();
+    return backend.services.firstWhere(
+      (s) => s.id == id,
+      orElse: () => throw const ApiException(code: 'NOT_FOUND', status: 404),
+    );
+  }
+}
+
+const _desc = LocalizedText(ar: 'وصف', en: 'Description');
+
+/// Three services, one per category, as the API would send them.
+const sampleServices = [
+  CatalogService(
+    id: 's-tank',
+    category: ServiceCategory.cleaning,
+    slug: 'water-tank-cleaning',
+    name: LocalizedText(ar: 'تنظيف وتعقيم الخزانات', en: 'Water tank cleaning'),
+    description: LocalizedText(
+      ar: 'تفريغ الخزان وتنظيفه وتعقيمه',
+      en: 'Draining, cleaning and sterilizing the tank',
+    ),
+    icon: 'water_drop',
+    startingPrice: Money(20000),
+    options: [
+      ServiceOption(
+        id: 'o-roof',
+        label: LocalizedText(ar: 'خزان علوي', en: 'Rooftop tank'),
+        price: Money(20000),
+      ),
+      ServiceOption(
+        id: 'o-ground',
+        label: LocalizedText(ar: 'خزان أرضي', en: 'Underground tank'),
+        price: Money(35050),
+      ),
+    ],
+  ),
+  CatalogService(
+    id: 's-roach',
+    category: ServiceCategory.pestControl,
+    slug: 'cockroach-control',
+    name: LocalizedText(ar: 'مكافحة الصراصير', en: 'Cockroach control'),
+    description: _desc,
+    icon: 'pest_control',
+    startingPrice: Money(20000),
+    options: [
+      ServiceOption(
+        id: 'o-apt',
+        label: LocalizedText(ar: 'شقة', en: 'Apartment'),
+        price: Money(20000),
+      ),
+    ],
+  ),
+  CatalogService(
+    id: 's-pigeon',
+    category: ServiceCategory.pigeonControl,
+    slug: 'pigeon-control',
+    name: LocalizedText(
+      ar: 'تركيب طارد الحمام',
+      en: 'Pigeon-repellent installation',
+    ),
+    description: _desc,
+    icon: 'roofing',
+    options: [
+      ServiceOption(
+        id: 'o-nets',
+        label: LocalizedText(ar: 'شبك', en: 'Nets'),
+      ),
+    ],
+  ),
+];
+
 List<Override> fakeOverrides(FakeBackend backend) => [
   tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
   authRepositoryProvider.overrideWithValue(FakeAuthRepository(backend)),
   profileRepositoryProvider.overrideWithValue(FakeProfileRepository(backend)),
+  catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository(backend)),
 ];

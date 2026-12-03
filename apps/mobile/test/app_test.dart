@@ -43,6 +43,8 @@ void main() {
   }
 
   Future<void> enterPhoneAndCode(WidgetTester tester, String code) async {
+    await tester.tap(find.byKey(const Key('homeLoginButton')));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('phoneField')), '0551234567');
     await tester.tap(find.byKey(const Key('sendCodeButton')));
     await tester.pumpAndSettle();
@@ -53,22 +55,44 @@ void main() {
   setUp(() => backend = FakeBackend(newUserLocale: 'en'));
 
   group('logged out', () {
-    testWidgets('starts on the login screen, in Arabic and right-to-left', (
+    testWidgets('starts on home as a guest, in Arabic and right-to-left', (
       tester,
     ) async {
       await start(tester);
 
-      expect(find.text('تسجيل الدخول'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text('أهلاً بك'), findsOneWidget);
+      expect(find.text('تنظيف وتعقيم الخزانات'), findsOneWidget);
       final direction = Directionality.of(
-        tester.element(find.text('تسجيل الدخول')),
+        tester.element(find.text('أهلاً بك')),
       );
       expect(direction, TextDirection.rtl);
+    });
+
+    testWidgets('orders and account tabs ask a guest to log in', (
+      tester,
+    ) async {
+      await start(tester, locale: const Locale('en'));
+      await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('phoneField')), findsOneWidget);
+
+      // The back arrow returns to browsing.
+      await tester.tap(find.byType(BackButtonIcon));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('phoneField')), findsOneWidget);
     });
 
     testWidgets('rejects an invalid number without calling the API', (
       tester,
     ) async {
       await start(tester, locale: const Locale('en'));
+      await tester.tap(find.byKey(const Key('homeLoginButton')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('phoneField')), '0112345678');
       await tester.tap(find.byKey(const Key('sendCodeButton')));
       await tester.pumpAndSettle();
@@ -204,7 +228,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(backend.logoutCalls, 1);
-      expect(find.text('Log in'), findsOneWidget);
+      expect(find.byKey(const Key('phoneField')), findsOneWidget);
     });
   });
 }
