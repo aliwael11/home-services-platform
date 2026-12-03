@@ -1,30 +1,12 @@
 import { Controller, Get, INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
-import { configureApp } from '../src/app.setup';
 import { CurrentUser } from '../src/auth/current-user.decorator';
 import type { AuthUser } from '../src/auth/current-user.decorator';
-import { SMS_SENDER, SmsSender } from '../src/auth/sms/sms-sender';
 import type { ProblemDetails } from '../src/common/errors/problem-details.filter';
 import { PrismaService } from '../src/prisma/prisma.service';
-
-/** Captures SMS instead of sending them, so tests can read the code. */
-class FakeSmsSender implements SmsSender {
-  readonly sent: { to: string; message: string }[] = [];
-  send(to: string, message: string): Promise<void> {
-    this.sent.push({ to, message });
-    return Promise.resolve();
-  }
-  lastCode(): string {
-    const last = this.sent.at(-1);
-    const match = last?.message.match(/\d{6}/);
-    if (!match) throw new Error('No SMS with a code was sent');
-    return match[0];
-  }
-}
+import { createTestApp, FakeSmsSender, resetDatabase } from './helpers';
 
 /** Test-only protected route: no @Public(), so the global JWT guard applies. */
 @Controller('test-whoami')
@@ -50,7 +32,7 @@ describe('US-01 OTP login (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let jwt: JwtService;
-  const sms = new FakeSmsSender();
+  let sms: FakeSmsSender;
 
   const http = () => request(app.getHttpServer());
   const problem = (res: request.Response) => res.body as ProblemDetails;
@@ -64,24 +46,13 @@ describe('US-01 OTP login (e2e)', () => {
   const wrongCode = () => (sms.lastCode() === '000000' ? '111111' : '000000');
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-      controllers: [WhoAmIController],
-    })
-      .overrideProvider(SMS_SENDER)
-      .useValue(sms)
-      .compile();
-    app = configureApp(
-      moduleRef.createNestApplication({ bufferLogs: true }),
-    ) as INestApplication<App>;
-    await app.init();
-    prisma = app.get(PrismaService);
+    ({ app, prisma, sms } = await createTestApp([WhoAmIController]));
     jwt = app.get(JwtService);
   });
 
   beforeEach(async () => {
     sms.sent.length = 0;
-    await prisma.$executeRaw`TRUNCATE refresh_tokens, otp_codes, users CASCADE`;
+    await resetDatabase(prisma);
   });
 
   afterAll(async () => {

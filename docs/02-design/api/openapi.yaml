@@ -131,6 +131,10 @@ paths:
       tags: [Auth]
       operationId: logout
       summary: Revoke the current session
+      description: |
+        Revokes every refresh token of this session (this device). Other devices stay logged in.
+        Idempotent: unknown tokens, or tokens of another user, are ignored and still return 204.
+        The access token is not revoked; it expires on its own within 15 minutes (ADR-0004).
       requestBody:
         required: true
         content:

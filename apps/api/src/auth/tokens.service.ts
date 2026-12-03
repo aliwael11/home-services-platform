@@ -73,6 +73,16 @@ export class TokensService {
     return this.issue(user, stored.familyId);
   }
 
+  /**
+   * Logout: revokes every token of this session (family).
+   * Idempotent, and it ignores tokens of other users, so it never reveals whether a token exists.
+   */
+  async revokeSession(userId: string, refreshToken: string): Promise<void> {
+    const stored = await this.refreshTokens.findByHash(sha256(refreshToken));
+    if (!stored || stored.userId !== userId) return;
+    await this.refreshTokens.revokeFamily(stored.familyId, new Date());
+  }
+
   private async issue(user: User, familyId: string): Promise<AuthTokens> {
     const payload: AccessTokenPayload = { sub: user.id, role: user.role };
     const accessToken = await this.jwt.signAsync(payload);
