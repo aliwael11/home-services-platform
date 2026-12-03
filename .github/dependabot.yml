@@ -3,7 +3,17 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    # Packages that must be upgraded together get their own group (any update type).
+    # Dependabot uses the first group that matches, so these come before minor-and-patch.
     groups:
+      nestjs:
+        patterns: ["@nestjs/*"]
+      next:
+        patterns: ["next", "eslint-config-next"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      eslint:
+        patterns: ["eslint", "@eslint/*", "typescript-eslint", "eslint-config-prettier", "eslint-plugin-*"]
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
