@@ -26,20 +26,20 @@ Plus one technical task with no story points: **API foundation** (config, databa
 Stories are split into tasks per app. The API goes first so the clients build against a working, tested contract.
 
 ### API foundation (technical task)
-- [ ] Config from environment variables, validated at startup
-- [ ] Prisma + PostgreSQL connection, migrations folder
-- [ ] Global prefix `/api/v1`, `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`)
-- [ ] Errors as RFC 9457 Problem Details with stable `code`s
-- [ ] Structured JSON logs (pino) with request ID; phone numbers masked
-- [ ] `GET /health` (checks the database)
-- [ ] CI: PostgreSQL service + e2e tests
+- [x] Config from environment variables, validated at startup
+- [x] Prisma + PostgreSQL connection, migrations folder
+- [x] Global prefix `/api/v1`, `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`)
+- [x] Errors as RFC 9457 Problem Details with stable `code`s
+- [x] Structured JSON logs (pino) with request ID; phone numbers masked
+- [x] `GET /health` (checks the database)
+- [x] CI: PostgreSQL service + e2e tests
 
 ### US-01 · OTP login
-- [ ] API: `users`, `otp_codes`, `refresh_tokens` tables (migration)
-- [ ] API: `SmsSender` port + `ConsoleSmsSender` adapter
-- [ ] API: `POST /auth/otp/request` (validation, 60 s cooldown, per-IP limit)
-- [ ] API: `POST /auth/otp/verify` (5 min expiry, 5 attempts → 15 min block, auto-create account)
-- [ ] API: JWT access token + rotating refresh token, `POST /auth/refresh` with reuse detection
+- [x] API: `users`, `otp_codes`, `refresh_tokens` tables (migration)
+- [x] API: `SmsSender` port + `ConsoleSmsSender` adapter
+- [x] API: `POST /auth/otp/request` (validation, 60 s cooldown, per-IP limit)
+- [x] API: `POST /auth/otp/verify` (5 min expiry, 5 attempts → 15 min block, auto-create account)
+- [x] API: JWT access token + rotating refresh token, `POST /auth/refresh` with reuse detection
 - [ ] MOB: phone screen (M2) and OTP screen (M3)
 
 ### US-02 · Profile

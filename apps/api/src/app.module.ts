@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AuthModule } from './auth/auth.module';
 import { LoggingModule } from './common/logging/logging.module';
 import { validateEnv } from './config/env';
 import { HealthController } from './health/health.controller';
@@ -10,6 +11,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     LoggingModule,
     PrismaModule,
+    AuthModule,
   ],
   controllers: [HealthController],
 })

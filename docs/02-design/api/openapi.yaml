@@ -50,9 +50,20 @@ paths:
                   $ref: '#/components/schemas/SaudiPhone'
       responses:
         '204':
-          description: Code sent (or silently ignored if rate-limited per phone, to avoid enumeration).
+          description: Code sent. Codes are valid for 5 minutes.
         '400': { $ref: '#/components/responses/ValidationError' }
-        '429': { $ref: '#/components/responses/RateLimited' }
+        '429':
+          description: |
+            `RATE_LIMITED`: wait 60 s between codes, max 5 codes per hour per number, or the per-IP limit.
+            `AUTH_ACCOUNT_LOCKED`: the number is locked for 15 minutes after 5 wrong codes.
+            Limits apply to every number the same way, so they don't reveal whether an account exists.
+          headers:
+            Retry-After:
+              description: Seconds to wait
+              schema: { type: integer }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /auth/otp/verify:
     post:

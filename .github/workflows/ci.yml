@@ -64,6 +64,8 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       DATABASE_URL: postgresql://altamayoz:ci-only-password@localhost:5432/altamayoz
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0001
+      OTP_PEPPER: ci-only-otp-pepper-not-used-anywhere-else-0001
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6

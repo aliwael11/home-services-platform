@@ -5,6 +5,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { Public } from '../src/auth/public.decorator';
 import type { ProblemDetails } from '../src/common/errors/problem-details.filter';
 
 const problem = (res: request.Response) => res.body as ProblemDetails;
@@ -18,6 +19,7 @@ class EchoDto {
 }
 
 /** Test-only route to exercise the global validation pipe and error format. */
+@Public()
 @Controller('test-echo')
 class EchoController {
   @Post()

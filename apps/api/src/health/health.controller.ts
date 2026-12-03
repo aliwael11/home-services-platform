@@ -1,5 +1,6 @@
 import { Controller, Get, HttpStatus, Logger, Res } from '@nestjs/common';
 import type { Response } from 'express';
+import { Public } from '../auth/public.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 
 export interface HealthStatus {
@@ -8,6 +9,7 @@ export interface HealthStatus {
 }
 
 /** Liveness/readiness check for deployment and monitoring (NFR-OBS-02). */
+@Public()
 @Controller('health')
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);
