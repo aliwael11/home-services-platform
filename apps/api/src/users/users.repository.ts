@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, User } from '../generated/prisma/client';
+import { Locale, Prisma, User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -8,6 +8,18 @@ export class UsersRepository {
 
   findById(id: string): Promise<User | null> {
     return this.prisma.user.findFirst({ where: { id, deletedAt: null } });
+  }
+
+  /** Updates only the given fields. Returns null if the user no longer exists. */
+  async updateProfile(
+    id: string,
+    data: { fullName?: string; preferredLocale?: Locale },
+  ): Promise<User | null> {
+    const { count } = await this.prisma.user.updateMany({
+      where: { id, deletedAt: null },
+      data,
+    });
+    return count === 1 ? this.findById(id) : null;
   }
 
   findByPhone(phone: string): Promise<User | null> {

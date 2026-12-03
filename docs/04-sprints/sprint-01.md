@@ -43,11 +43,11 @@ Stories are split into tasks per app. The API goes first so the clients build ag
 - [ ] MOB: phone screen (M2) and OTP screen (M3)
 
 ### US-02 · Profile
-- [ ] API: `GET /me`, `PATCH /me`
+- [x] API: `GET /me`, `PATCH /me`
 - [ ] MOB: name entry after first login, "My Account" screen
 
 ### US-03 · Logout
-- [ ] API: `POST /auth/logout` revokes the refresh token family
+- [x] API: `POST /auth/logout` revokes the refresh token family
 - [ ] MOB: logout button, clear secure storage
 
 ### US-12 · Admin login
