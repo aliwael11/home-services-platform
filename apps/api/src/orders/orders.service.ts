@@ -1,9 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ValidationFailedError } from '../common/errors/app-error';
+import { Page, skipTake, toPage } from '../common/pagination/page';
+import { PageQuery } from '../common/pagination/page.query';
+import { isUuid } from '../common/uuid';
+import type { OrderStatus } from '../generated/prisma/enums';
 import type { Env } from '../config/env';
 import { CLOCK } from './clock';
 import type { Clock } from './clock';
+import { Actor, canTransition } from './domain/order-lifecycle';
 import {
   isBookable,
   isCalendarDate,
@@ -15,6 +20,8 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import {
   CityUnavailableError,
   IdempotencyKeyReusedError,
+  InvalidTransitionError,
+  OrderNotFoundError,
   PaymentMethodUnavailableError,
   ServiceUnavailableError,
   SlotUnavailableError,
@@ -23,14 +30,15 @@ import {
   dateColumn,
   fromDateColumn,
   fromTimeColumn,
+  OrderDetailResponse,
   OrderResponse,
+  OrderWithHistory,
   OrderWithRelations,
   timeColumn,
+  toOrderDetailResponse,
   toOrderResponse,
 } from './order.response';
 import { OrdersRepository } from './orders.repository';
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface CreateOrderResult {
   order: OrderResponse;
@@ -117,13 +125,82 @@ export class OrdersService {
     return this.replay(winner, dto);
   }
 
+  /** GET /orders (US-09): only the caller's orders, newest first. */
+  async listMine(
+    customerId: string,
+    query: PageQuery,
+  ): Promise<Page<OrderResponse>> {
+    const [orders, total] = await this.repo.listForCustomer(
+      customerId,
+      skipTake(query),
+    );
+    return toPage(orders.map(toOrderResponse), total, query);
+  }
+
+  /** GET /orders/{id} (US-10): the order with its timeline. */
+  async getMine(customerId: string, id: string): Promise<OrderDetailResponse> {
+    return toOrderDetailResponse(await this.findMine(customerId, id));
+  }
+
+  /** POST /orders/{id}/cancel (US-11): only while NEW (BR-05). */
+  async cancelMine(
+    customerId: string,
+    id: string,
+    reason: string | undefined,
+  ): Promise<OrderResponse> {
+    const order = await this.findMine(customerId, id);
+    const updated = await this.changeStatus(order, 'CANCELLED', {
+      actor: 'CUSTOMER',
+      userId: customerId,
+      reason: reason ?? null,
+    });
+    return toOrderResponse(updated);
+  }
+
+  private async findMine(
+    customerId: string,
+    id: string,
+  ): Promise<OrderWithHistory> {
+    const order = isUuid(id)
+      ? await this.repo.findForCustomer(customerId, id)
+      : null;
+    if (!order) throw new OrderNotFoundError();
+    return order;
+  }
+
+  /**
+   * The one way an order changes status: checks the state machine, then moves it
+   * only if nobody else moved it first. Admin status changes (US-15) reuse this.
+   */
+  private async changeStatus(
+    order: OrderWithRelations,
+    to: OrderStatus,
+    by: { actor: Actor; userId: string; reason: string | null },
+  ): Promise<OrderWithHistory> {
+    if (!canTransition(order.status, to, by.actor)) {
+      throw new InvalidTransitionError(order.status, to);
+    }
+    const moved = await this.repo.changeStatus({
+      orderId: order.id,
+      from: order.status,
+      to,
+      changedById: by.userId,
+      reason: by.reason,
+    });
+    const current = await this.repo.findWithHistory(order.id);
+    if (!current) throw new Error('Order vanished during a status change');
+    // Lost a race: report the change against the status the order really has now.
+    if (!moved) throw new InvalidTransitionError(current.status, to);
+    return current;
+  }
+
   private checkIdempotencyKey(key: string | undefined): string {
     if (!key) {
       throw new ValidationFailedError([
         { field: 'Idempotency-Key', code: 'REQUIRED' },
       ]);
     }
-    if (!UUID.test(key)) {
+    if (!isUuid(key)) {
       throw new ValidationFailedError([
         { field: 'Idempotency-Key', code: 'INVALID_FORMAT' },
       ]);

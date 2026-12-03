@@ -33,19 +33,19 @@
 ## Task breakdown
 
 ### Shared: order lifecycle
-- [ ] API: state machine from [PRD §6.3](../01-requirements/PRD.md#63-order-lifecycle-state-machine) as a pure function (`canTransition(from, to, actor)`), unit-tested for every pair
-- [ ] API: one `changeStatus` use case that checks the transition, updates the order and writes `order_status_history` in one transaction; `409 ORDER_INVALID_TRANSITION` otherwise
+- [x] API: state machine from [PRD §6.3](../01-requirements/PRD.md#63-order-lifecycle-state-machine) as a pure function (`canTransition(from, to, actor)`), unit-tested for every pair
+- [x] API: one `changeStatus` use case that checks the transition, updates the order and writes `order_status_history` in one transaction; `409 ORDER_INVALID_TRANSITION` otherwise
 
 ### US-09 · See my orders
-- [ ] API: `GET /orders` for the logged-in customer, newest first, paginated; never another customer's orders
+- [x] API: `GET /orders` for the logged-in customer, newest first, paginated; never another customer's orders
 - [ ] MOB: "My Orders" (M9) replaces the placeholder: service, date, time, city, status chip; empty state; pull to refresh
 
 ### US-10 · Track order status
-- [ ] API: `GET /orders/{id}` with status history (`404` for someone else's order, not `403`, so IDs are not leaked)
+- [x] API: `GET /orders/{id}` with status history (`404` for someone else's order, not `403`, so IDs are not leaked)
 - [ ] MOB: order tracking (M10): progress tracker New → Confirmed → On the way → In progress → Completed; "Cancelled" with the reason
 
 ### US-11 · Cancel my order
-- [ ] API: `POST /orders/{id}/cancel` with an optional reason; only `NEW` (BR-05), otherwise `409`
+- [x] API: `POST /orders/{id}/cancel` with an optional reason; only `NEW` (BR-05), otherwise `409`
 - [ ] MOB: cancel button only on `NEW` orders, with a confirmation dialog; list and details refresh after cancel
 
 ### US-13 · View and filter orders (admin)

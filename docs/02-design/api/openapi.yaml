@@ -390,13 +390,15 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Order' }
                   meta: { $ref: '#/components/schemas/PageMeta' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /orders/{orderId}:
     get:
       tags: [Orders]
       operationId: getMyOrder
-      summary: Get one of my orders with its status timeline
+      summary: Get one of my orders with its status timeline (oldest first)
       parameters:
         - $ref: '#/components/parameters/OrderId'
       responses:
@@ -406,7 +408,12 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/OrderDetail' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: Unknown order, or another customer's order (never 403, so ids cannot be probed)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /orders/{orderId}/cancel:
     post:
@@ -429,9 +436,17 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Order' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409':
+          description: |
+            `ORDER_INVALID_TRANSITION`: the order is not `NEW` (BR-05), including when
+            another request changed it first.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /orders/{orderId}/rating:
     post:

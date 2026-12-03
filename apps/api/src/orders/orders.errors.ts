@@ -1,5 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
-import { AppError } from '../common/errors/app-error';
+import { AppError, ErrorCode } from '../common/errors/app-error';
+import type { OrderStatus } from '../generated/prisma/enums';
 
 /** Stable codes for clients (docs/02-design/api-design.md §5). */
 export const OrderErrorCode = {
@@ -8,6 +9,7 @@ export const OrderErrorCode = {
   CITY_UNAVAILABLE: 'CITY_UNAVAILABLE',
   PAYMENT_METHOD_UNAVAILABLE: 'PAYMENT_METHOD_UNAVAILABLE',
   IDEMPOTENCY_KEY_REUSED: 'IDEMPOTENCY_KEY_REUSED',
+  INVALID_TRANSITION: 'ORDER_INVALID_TRANSITION',
 } as const;
 
 const rule = (code: string, title: string, detail?: string) =>
@@ -41,3 +43,22 @@ export const IdempotencyKeyReusedError = rule(
   'This Idempotency-Key was already used for a different booking',
   'Generate a new key for each new booking attempt.',
 );
+
+/** Unknown order, or someone else's: both 404, so order ids cannot be probed. */
+export class OrderNotFoundError extends AppError {
+  constructor() {
+    super(ErrorCode.NOT_FOUND, HttpStatus.NOT_FOUND, 'Order not found');
+  }
+}
+
+/** PRD §6.3 / BR-05: the state machine forbids this change (or the order moved meanwhile). */
+export class InvalidTransitionError extends AppError {
+  constructor(from: OrderStatus, to: OrderStatus) {
+    super(
+      OrderErrorCode.INVALID_TRANSITION,
+      HttpStatus.CONFLICT,
+      'This status change is not allowed',
+      `Cannot move order from ${from} to ${to}.`,
+    );
+  }
+}
