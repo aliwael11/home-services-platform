@@ -71,5 +71,51 @@ Same as Sprint 1: the [Definition of Done](../01-requirements/user-stories.md#de
 | Duplicate orders on flaky networks | `UNIQUE(customer_id, idempotency_key)` in the database, not only a check in code; e2e test that sends the same key twice. |
 | Sample prices look real | Seed data is clearly marked as sample in the README and seed file. |
 
-## Review & retrospective
-*Filled in at the end of the sprint.*
+## Sprint review
+
+**Goal met.** All 3 committed stories (13 points) and the 4 Sprint 1 follow-ups are done, merged to `main` and closed. The stretch story US-07 (map pin, 5 points) was not started and goes back to the backlog. As in Sprint 1, the work finished on 2026-12-04, before the planned window, so the dates above show the plan.
+
+### What was delivered
+| Area | Pull requests | Tests |
+|---|---|---|
+| Sprint 1 follow-ups | [#48](https://github.com/aliwael11/home-services-platform/pull/48) (test DB, per-IP limit, trust proxy), [#49](https://github.com/aliwael11/home-services-platform/pull/49) (bundled font), [#50](https://github.com/aliwael11/home-services-platform/pull/50) (unused `cupertino_icons`) | |
+| API: catalog and cities (US-04, US-05) | [#51](https://github.com/aliwael11/home-services-platform/pull/51) | |
+| Mobile: home and service details (M4, M5) | [#52](https://github.com/aliwael11/home-services-platform/pull/52) | |
+| API: time slots and orders (US-06) | [#53](https://github.com/aliwael11/home-services-platform/pull/53) | API total: 51 unit + 91 e2e (was 28 + 48) |
+| Mobile: booking (M6, M7, M8) | [#54](https://github.com/aliwael11/home-services-platform/pull/54) | Mobile total: 50 (was 20) |
+
+### Demo (done by hand against the local API)
+- **Guest browsing:** the app opens on the home screen without login; category chips and Arabic/English search filter the 13 sample services; "priced after inspection" shows for pigeon control.
+- **Booking:** guest taps "Book now" → login with phone + OTP → back on the same booking screen → Abha, tomorrow 10:00 → review (cash, 200 SAR incl. VAT) → success with order number `TM-1002`.
+- **Safety checks:** sending the same `Idempotency-Key` twice returns the first order (200) instead of a new one; a full slot is disabled in the app and refused by the API; slots today start at least 2 hours from now (Riyadh time).
+
+### Not done / moved
+- **US-07 map pin (stretch, 5 pts):** not started. Back to the backlog for Sprint 3 planning.
+- **Dependabot majors (NestJS 12, Next 16, ESLint 10):** Dependabot has not opened the grouped PRs yet. Still handled one group at a time when they arrive.
+
+### Velocity
+| Sprint | Committed | Done |
+|---|---|---|
+| 1 | 11 | 11 |
+| 2 | 13 | 13 |
+
+## Retrospective
+
+### What went well
+- **Sprint 1 actions paid off.** The separate `altamayoz_test` database meant e2e runs never wiped the dev data used for the simulator demos.
+- **Rules as pure functions with an injectable clock.** Time-slot rules (BR-01, BR-02) are tested at fixed times around midnight and the 2-hour limit, with no flaky "now".
+- **Duplicates blocked in the database, not only in code.** The unique constraint on `(customer_id, idempotency_key)` also covers two parallel requests with the same key.
+- **Manual runs still find what tests miss**, again: the booking error hidden at the bottom of a long list, the success screen redirecting away, and the guest not returned to the booking after login. Each one got a widget test after the fix.
+
+### What didn't go well
+- **go_router redirect after login.** The redirect after OTP runs for the base page under the pushed login screens (`/home`), not for `/otp`, so the remembered booking page was never used. It took a few attempts to find; a widget test now covers it.
+- **Riverpod "modify a provider during build"** when starting the booking from a listener with `fireImmediately`. Fixed by deferring the start to a microtask.
+- **Small surprises in libraries:** Prisma `contains` does not escape `%` and `_` in search, and the validation error code is `IS_LENGTH`, not `LENGTH`. Both found by tests, but only after the first try.
+
+### Actions for Sprint 3
+| Action | Why |
+|---|---|
+| Write the widget test for each navigation flow (login → back, deep links) before wiring the router | Router bugs were the slowest to find this sprint |
+| Keep business rules (order lifecycle, BR-xx) as pure functions with a fixed clock in tests | Worked well for slots; the order lifecycle is next |
+| Decide on US-07 (map) at Sprint 3 planning, together with order tracking and the dashboard order list | Stretch work should be planned, not squeezed in |
+| Handle the Dependabot majors one group at a time when they arrive | Still open from Sprint 1 |
