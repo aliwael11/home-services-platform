@@ -7,7 +7,7 @@ import { UsersRepository } from '../users/users.repository';
 import {
   AccountDisabledError,
   InvalidOtpError,
-  OtpLockedError,
+  AccountLockedError,
   OtpRateLimitedError,
 } from './auth.errors';
 import {
@@ -50,7 +50,9 @@ export class OtpService {
 
     const latest = await this.otpCodes.findLatest(phone);
     if (latest?.lockedUntil && latest.lockedUntil > now) {
-      throw new OtpLockedError(latest.lockedUntil.getTime() - now.getTime());
+      throw new AccountLockedError(
+        latest.lockedUntil.getTime() - now.getTime(),
+      );
     }
 
     const wait = resendWaitMs(latest?.createdAt ?? null, now);
@@ -85,7 +87,7 @@ export class OtpService {
     const otp = await this.otpCodes.findLatest(phone);
     if (!otp) throw new InvalidOtpError();
     if (otp.lockedUntil && otp.lockedUntil > now) {
-      throw new OtpLockedError(otp.lockedUntil.getTime() - now.getTime());
+      throw new AccountLockedError(otp.lockedUntil.getTime() - now.getTime());
     }
     if (otp.consumedAt || otp.expiresAt <= now) throw new InvalidOtpError();
 
@@ -100,7 +102,7 @@ export class OtpService {
           { phone: maskPhone(phone) },
           'OTP locked after too many attempts',
         );
-        throw new OtpLockedError(OTP_POLICY.lockMs);
+        throw new AccountLockedError(OTP_POLICY.lockMs);
       }
       throw new InvalidOtpError();
     }

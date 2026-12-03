@@ -5,11 +5,14 @@ import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
 import type { Env } from '../config/env';
 import { UsersModule } from '../users/users.module';
+import { AdminAuthController } from './admin-auth.controller';
+import { AdminAuthService } from './admin-auth.service';
 import { AuthController } from './auth.controller';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { OtpCodesRepository } from './otp-codes.repository';
 import { OtpService } from './otp.service';
 import { RefreshTokensRepository } from './refresh-tokens.repository';
+import { RolesGuard } from './roles.guard';
 import { ConsoleSmsSender } from './sms/console-sms-sender';
 import { SMS_SENDER } from './sms/sms-sender';
 import { ACCESS_TOKEN_TTL_SECONDS, TokensService } from './tokens.service';
@@ -38,14 +41,17 @@ import { ACCESS_TOKEN_TTL_SECONDS, TokensService } from './tokens.service';
       ],
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, AdminAuthController],
   providers: [
     OtpService,
+    AdminAuthService,
     TokensService,
     OtpCodesRepository,
     RefreshTokensRepository,
     { provide: SMS_SENDER, useClass: ConsoleSmsSender },
+    // Order matters: authenticate first (401), then check the role (403).
     { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
   exports: [TokensService],
 })

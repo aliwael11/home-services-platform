@@ -15,13 +15,14 @@ export class InvalidOtpError extends AppError {
   }
 }
 
-export class OtpLockedError extends AppError {
+/** Too many failed login attempts (OTP codes or admin passwords). */
+export class AccountLockedError extends AppError {
   constructor(waitMs: number) {
     super(
       'AUTH_ACCOUNT_LOCKED',
       HttpStatus.TOO_MANY_REQUESTS,
       'Too many failed attempts',
-      'This number is temporarily locked. Try again later.',
+      'Temporarily locked after too many failed attempts. Try again later.',
       retryAfter(waitMs),
     );
   }
@@ -69,5 +70,16 @@ export class AccessTokenExpiredError extends AppError {
 export class UnauthenticatedError extends AppError {
   constructor() {
     super(ErrorCode.UNAUTHORIZED, HttpStatus.UNAUTHORIZED, 'Unauthorized');
+  }
+}
+
+/** Same message for unknown email and wrong password, so attackers can't tell which was wrong (US-12). */
+export class InvalidCredentialsError extends AppError {
+  constructor() {
+    super(
+      'AUTH_INVALID_CREDENTIALS',
+      HttpStatus.UNAUTHORIZED,
+      'Invalid email or password',
+    );
   }
 }

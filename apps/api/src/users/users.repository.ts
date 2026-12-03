@@ -22,6 +22,39 @@ export class UsersRepository {
     return count === 1 ? this.findById(id) : null;
   }
 
+  findAdminByEmail(email: string): Promise<User | null> {
+    return this.prisma.user.findFirst({
+      where: { email, role: 'ADMIN', deletedAt: null },
+    });
+  }
+
+  /**
+   * Counts a failed admin login in one atomic UPDATE. When the limit is reached the account
+   * is locked and the counter restarts, so after the lock the admin gets 5 new attempts.
+   */
+  async registerFailedLogin(
+    id: string,
+    maxAttempts: number,
+    lockUntil: Date,
+  ): Promise<{ locked: boolean }> {
+    const rows = await this.prisma.$queryRaw<{ locked_until: Date | null }[]>`
+      UPDATE users
+      SET failed_login_attempts = CASE WHEN failed_login_attempts + 1 >= ${maxAttempts} THEN 0 ELSE failed_login_attempts + 1 END,
+          locked_until = CASE WHEN failed_login_attempts + 1 >= ${maxAttempts} THEN ${lockUntil} ELSE locked_until END,
+          updated_at = now()
+      WHERE id = ${id}::uuid
+      RETURNING locked_until`;
+    const lockedUntil = rows[0]?.locked_until;
+    return { locked: !!lockedUntil && lockedUntil >= lockUntil };
+  }
+
+  async clearFailedLogins(id: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id },
+      data: { failedLoginAttempts: 0, lockedUntil: null },
+    });
+  }
+
   findByPhone(phone: string): Promise<User | null> {
     return this.prisma.user.findUnique({ where: { phone } });
   }
