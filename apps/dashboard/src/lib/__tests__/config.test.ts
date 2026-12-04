@@ -9,10 +9,10 @@ describe("dashboard config (staging on Vercel, ADR-0008)", () => {
   it("accepts an https API in production", () => {
     const c = parseConfig({
       NODE_ENV: "production",
-      API_URL: "https://altamayoz-api-staging.onrender.com/api/v1",
+      API_URL: "https://altamayoz-api-staging.vercel.app/api/v1",
       TRUSTED_PROXY_HOPS: "1",
     });
-    expect(c).toEqual({ API_URL: "https://altamayoz-api-staging.onrender.com/api/v1", TRUSTED_PROXY_HOPS: 1 });
+    expect(c).toEqual({ API_URL: "https://altamayoz-api-staging.vercel.app/api/v1", TRUSTED_PROXY_HOPS: 1 });
   });
 
   it("refuses a plain http API in production: passwords and tokens would travel unencrypted", () => {

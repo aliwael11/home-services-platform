@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd ../.. && npm ci --ignore-scripts -w apps/api && npm rebuild prisma @prisma/engines",
+  "buildCommand": "sh vercel-build.sh",
+  "regions": [
+    "fra1"
+  ]
+}

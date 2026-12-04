@@ -12,10 +12,10 @@ The automated tests (API unit and e2e, dashboard Vitest, mobile widget tests) ru
 
 | | Local | Staging |
 |---|---|---|
-| API | `npm run dev:api` on `http://localhost:3000` with Docker Postgres | Render free web service, Neon Postgres |
+| API | `npm run dev:api` on `http://localhost:3000` with Docker Postgres | Vercel function (Hobby), Neon Postgres |
 | Dashboard | `npm run dev:dashboard` on `http://localhost:3001` | Vercel |
-| Mobile | iOS simulator (iPhone 17 Pro), `flutter run` | iOS simulator, release build with `--dart-define=API_BASE_URL=<Render URL>/api/v1` |
-| SMS | Console sender: the code is in the API log | Demo OTP: fixed code for `DEMO_OTP_PHONES` only; other numbers get a random code in the Render log |
+| Mobile | iOS simulator (iPhone 17 Pro), `flutter run` | iOS simulator, release build with `--dart-define=API_BASE_URL=<API URL>/api/v1` |
+| SMS | Console sender: the code is in the API log | Demo OTP: fixed code for `DEMO_OTP_PHONES` only; other numbers get a random code in the Vercel function log |
 | Push | `xcrun simctl push` with `apps/mobile/tool/push-demo.json` (the API's sender is no-op) | Same |
 | Data | `npm run db:seed -w apps/api`, then `npm run db:seed:demo -w apps/api` | Both seeds run on each container start |
 
@@ -153,7 +153,7 @@ One run, as in the screen recording:
 
 | ID | NFR | Check | Expected |
 |---|---|---|---|
-| TP-80 | SEC-01 | Staging URLs over `http://` | Render and Vercel redirect to HTTPS; the dashboard build refuses an `http` `API_URL` |
+| TP-80 | SEC-01 | Staging URLs over `http://` | Vercel redirects to HTTPS; the dashboard build refuses an `http` `API_URL` |
 | TP-81 | SEC-03 | `SELECT password_hash FROM users WHERE role = 'ADMIN'` | Starts with `$argon2id$`; the password is in no log |
 | TP-82 | SEC-06 | 21 OTP requests from one IP in 15 minutes (different numbers) | The 21st returns `429` (`AUTH_RATE_LIMIT_PER_IP=20`) |
 | TP-83 | SEC-06 | Staging: same with `TRUST_PROXY=1` | The limit counts the real client IP, so a second machine is not blocked |

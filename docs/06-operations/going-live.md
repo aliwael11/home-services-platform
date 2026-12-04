@@ -48,6 +48,7 @@ Each item says **why** and **how we know it is done**. The API already refuses t
 | ☐ | Logs kept and searchable (JSON already, with `X-Request-Id`) | One request can be followed across log lines |
 | ☐ | **Load test** for p95 under load (NFR-PERF-01) | Numbers recorded against the target |
 | ☐ | HTTP caching for the catalog (NFR-PERF-04) | Catalog responses carry cache headers |
+| ☐ | Rate limits in a shared store (for example Redis) when the API runs on more than one instance ([ADR-0009](../adr/0009-api-on-vercel.md)) | Two instances count one OTP limit together |
 | ☐ | CD to production only from a tag or a manual approval (staging stays automatic) | A release is a deliberate step |
 
 ## 5. Security and privacy

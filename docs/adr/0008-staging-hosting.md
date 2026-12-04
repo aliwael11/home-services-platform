@@ -1,6 +1,6 @@
 # ADR-0008: Free hosting for the staging environment
 
-- **Status:** Accepted
+- **Status:** Accepted; the API part is superseded by [ADR-0009](0009-api-on-vercel.md)
 - **Date:** 2026-12-04
 
 ## Context

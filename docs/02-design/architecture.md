@@ -219,7 +219,7 @@ sequenceDiagram
 | `staging` | Testing before release; deployed automatically from `main` | Seed / test data |
 | `production` | Real users; deployed from a tagged release | Real data |
 
-Hosting for `staging`: [ADR-0008](../adr/0008-staging-hosting.md) (API on Render, PostgreSQL on Neon, dashboard on Vercel, all free plans). `production` is not deployed in Release 1.0.
+Hosting for `staging`: [ADR-0008](../adr/0008-staging-hosting.md) and [ADR-0009](../adr/0009-api-on-vercel.md) (API and dashboard on Vercel, PostgreSQL on Neon, all free plans). `production` is not deployed in Release 1.0.
 
 ## 7. Future Evolution
 - **Technician app:** a third client of the same API with a `TECHNICIAN` role.
