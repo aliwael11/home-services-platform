@@ -12,9 +12,14 @@ import { adminOrdersOrderBy, adminOrdersWhere } from './admin-orders.filters';
 import { isCalendarDate } from './domain/booking-rules';
 import { AdminOrdersQuery } from './dto/admin-orders.query';
 import { AssignTeamDto } from './dto/assign-team.dto';
+import { ChangeStatusDto } from './dto/change-status.dto';
+import { SetPriceDto } from './dto/set-price.dto';
+import { canTransition } from './domain/order-lifecycle';
 import {
   InvalidTransitionError,
+  OrderClosedError,
   OrderNotFoundError,
+  PriceRequiredError,
   TeamCategoryMismatchError,
   TeamUnavailableError,
   VersionConflictError,
@@ -73,6 +78,70 @@ export class AdminOrdersService {
     });
     // Someone changed the order between our read and our write.
     if (!assigned) throw new VersionConflictError();
+    return this.get(order.id);
+  }
+
+  /**
+   * US-15: move the order one step along the lifecycle (PRD §6.3). Cancelling needs a reason;
+   * completing needs a price (BR-07). Conditional on status and version, like assigning.
+   */
+  async changeStatus(
+    id: string,
+    dto: ChangeStatusDto,
+    adminId: string,
+  ): Promise<AdminOrderDetailResponse> {
+    if (dto.status === 'CANCELLED' && !dto.reason) {
+      throw new ValidationFailedError([
+        {
+          field: 'reason',
+          code: 'REQUIRED',
+          message: 'A reason is required to cancel',
+        },
+      ]);
+    }
+    const order = isUuid(id) ? await this.repo.findForAdmin(id) : null;
+    if (!order) throw new OrderNotFoundError();
+    if (!canTransition(order.status, dto.status, 'ADMIN')) {
+      throw new InvalidTransitionError(order.status, dto.status);
+    }
+    if (order.version !== dto.version) throw new VersionConflictError();
+    if (
+      dto.status === 'COMPLETED' &&
+      order.quotedPriceHalalas === null &&
+      order.finalPriceHalalas === null
+    ) {
+      throw new PriceRequiredError();
+    }
+
+    const moved = await this.repo.changeStatus({
+      orderId: order.id,
+      from: order.status,
+      to: dto.status,
+      version: dto.version,
+      changedById: adminId,
+      reason: dto.reason ?? null,
+    });
+    if (!moved) throw new VersionConflictError();
+    return this.get(order.id);
+  }
+
+  /** US-15 / BR-07: set the final price while the order is open. */
+  async setFinalPrice(
+    id: string,
+    dto: SetPriceDto,
+  ): Promise<AdminOrderDetailResponse> {
+    const order = isUuid(id) ? await this.repo.findForAdmin(id) : null;
+    if (!order) throw new OrderNotFoundError();
+    if (order.status === 'COMPLETED' || order.status === 'CANCELLED') {
+      throw new OrderClosedError();
+    }
+    if (order.version !== dto.version) throw new VersionConflictError();
+    const saved = await this.repo.setFinalPrice(
+      order.id,
+      dto.version,
+      dto.amount,
+    );
+    if (!saved) throw new VersionConflictError();
     return this.get(order.id);
   }
 

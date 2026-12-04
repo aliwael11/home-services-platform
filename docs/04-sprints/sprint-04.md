@@ -48,8 +48,8 @@
 - [x] MOB: tracking screen shows the team name once confirmed
 
 ### US-15 · Update order status
-- [ ] API: `POST /admin/orders/{id}/status` with `status`, `version` and `reason`. Uses the same `changeStatus` and the lifecycle (`409 ORDER_INVALID_TRANSITION`). A reason is required to cancel
-- [ ] API: `PATCH /admin/orders/{id}/price` (final price). `COMPLETED` refused with `422 ORDER_PRICE_REQUIRED` while the price is `null` (BR-07)
+- [x] API: `POST /admin/orders/{id}/status` with `status`, `version` and `reason`. Uses the same `changeStatus` and the lifecycle (`409 ORDER_INVALID_TRANSITION`). A reason is required to cancel
+- [x] API: `PATCH /admin/orders/{id}/price` (final price). `COMPLETED` refused with `422 ORDER_PRICE_REQUIRED` while the price is `null` (BR-07)
 - [ ] WEB: on D3, buttons for the allowed next states only; cancel with a reason; a final-price field when needed; a clear message when someone else changed the order first
 
 ### US-17 · Manage services and options
