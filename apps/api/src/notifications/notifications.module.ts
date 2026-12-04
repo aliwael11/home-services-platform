@@ -27,6 +27,6 @@ import { PUSH_SENDER } from './push-sender';
           : new NoopPushSender(),
     },
   ],
-  exports: [NotificationsService],
+  exports: [NotificationsService, DevicesRepository],
 })
 export class NotificationsModule {}

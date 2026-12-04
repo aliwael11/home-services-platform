@@ -135,6 +135,8 @@ paths:
         Revokes every refresh token of this session (this device). Other devices stay logged in.
         Idempotent: unknown tokens, or tokens of another user, are ignored and still return 204.
         The access token is not revoked; it expires on its own within 15 minutes (ADR-0004).
+        When `deviceToken` is sent, that push token is removed from the caller's devices, so the
+        signed-out phone gets no more pushes. A token of another user is never removed.
       requestBody:
         required: true
         content:
@@ -144,6 +146,11 @@ paths:
               required: [refreshToken]
               properties:
                 refreshToken: { type: string }
+                deviceToken:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                  description: This phone's push token, as sent to `POST /me/devices`. Optional.
       responses:
         '204': { description: Logged out }
         '401': { $ref: '#/components/responses/Unauthorized' }

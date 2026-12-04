@@ -17,7 +17,7 @@ npm run start:dev             # http://localhost:3000/api/v1/health
 
 | Script | What it does |
 |---|---|
-| `start:dev` | Run with watch mode |
+| `start:dev` | Run with watch mode (see [below](#watch-mode-when-the-dev-server-runs-old-code)) |
 | `lint` / `typecheck` | ESLint / TypeScript checks |
 | `test` | Unit tests (no database) |
 | `test:e2e` | HTTP tests against a real PostgreSQL (`DATABASE_URL`) |
@@ -26,6 +26,23 @@ npm run start:dev             # http://localhost:3000/api/v1/health
 | `db:deploy` | Apply existing migrations (CI, production) |
 | `db:seed` | Create seed data (first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`); safe to re-run |
 | `db:studio` | Browse the database in Prisma Studio |
+
+## Watch mode: when the dev server runs old code
+
+`start:dev` compiles with the TypeScript watcher and restarts the app **only after a build with
+0 errors**. Checked in Sprint 6 (1-hour time box):
+
+- A new file, also in a new folder, is picked up: it is compiled as soon as it is saved, and the
+  app restarts with it (checked by importing it from `main.ts`).
+- A build that ends with errors (for example while a change is half written across several
+  files) **does not restart the app**. The old process keeps answering requests with the old
+  code until the next build with 0 errors. This matches what was seen in Sprint 4.
+- Not reproduced: many files arriving at once (a branch switch or `git pull`) or a new Prisma
+  client from `db:generate`. Restart in those cases to be safe.
+
+Before a manual check, look at the end of the dev server output: `Found 0 errors` followed by
+`Nest application successfully started` means the running app is the code on disk. If you are
+not sure, stop the server (`Ctrl+C`) and run `npm run start:dev` again.
 
 ## Structure
 

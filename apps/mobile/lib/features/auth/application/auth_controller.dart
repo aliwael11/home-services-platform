@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers.dart';
 import '../../account/data/profile_repository.dart';
+import '../../notifications/data/devices_repository.dart';
 import '../data/auth_repository.dart';
 import '../domain/app_user.dart';
 
@@ -47,7 +48,11 @@ class AuthController extends AsyncNotifier<AppUser?> {
   }
 
   Future<void> logout() async {
-    await ref.read(authRepositoryProvider).logout();
+    final devices = ref.read(devicesRepositoryProvider);
+    await ref
+        .read(authRepositoryProvider)
+        .logout(deviceToken: devices.lastRegistered);
+    devices.lastRegistered = null;
     state = const AsyncData(null);
   }
 

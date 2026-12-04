@@ -31,6 +31,11 @@ export class DevicesRepository {
     return rows.map((r) => r.token);
   }
 
+  /** Logout: only the caller's own token goes; anyone else's stays untouched. */
+  async removeForUser(userId: string, token: string): Promise<void> {
+    await this.prisma.deviceToken.deleteMany({ where: { userId, token } });
+  }
+
   async remove(tokens: string[]): Promise<void> {
     if (tokens.length === 0) return;
     await this.prisma.deviceToken.deleteMany({
