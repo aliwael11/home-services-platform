@@ -494,16 +494,22 @@ paths:
           schema: { type: string, format: uuid }
         - name: teamId
           in: query
+          description: Arrives with teams in Sprint 4 (US-14, US-19); rejected with 400 until then.
           schema: { type: string, format: uuid }
         - name: dateFrom
           in: query
+          description: Service date from (inclusive)
           schema: { type: string, format: date }
         - name: dateTo
           in: query
+          description: Service date to (inclusive); not before `dateFrom`
           schema: { type: string, format: date }
         - name: q
           in: query
-          description: Order number (e.g. TM-1041) or customer phone
+          description: |
+            Order number (`TM-1041`, `tm1041`) or customer phone. A full Saudi mobile
+            (`0551234567`, `+966551234567`) matches exactly; other digits (3 or more) match an
+            order number or part of a phone. Names are not searched; anything else matches nothing.
           schema: { type: string, maxLength: 50 }
         - name: sort
           in: query
@@ -526,6 +532,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/AdminOrder' }
                   meta: { $ref: '#/components/schemas/PageMeta' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 

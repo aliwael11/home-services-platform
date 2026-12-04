@@ -14,11 +14,35 @@ const INCLUDE = {
   serviceOption: { include: { service: true } },
 } satisfies Prisma.OrderInclude;
 
+const CUSTOMER = { select: { id: true, fullName: true, phone: true } };
+
+const ADMIN_INCLUDE = {
+  ...INCLUDE,
+  customer: CUSTOMER,
+} satisfies Prisma.OrderInclude;
+
 /** Timeline oldest first; the id (uuid v7) breaks ties within the same millisecond. */
 const WITH_HISTORY = {
   ...INCLUDE,
   history: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
 } satisfies Prisma.OrderInclude;
+
+const ADMIN_WITH_HISTORY = {
+  ...ADMIN_INCLUDE,
+  history: {
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    include: {
+      changedBy: { select: { id: true, fullName: true, role: true } },
+    },
+  },
+} satisfies Prisma.OrderInclude;
+
+export type AdminOrderRow = Prisma.OrderGetPayload<{
+  include: typeof ADMIN_INCLUDE;
+}>;
+export type AdminOrderDetailRow = Prisma.OrderGetPayload<{
+  include: typeof ADMIN_WITH_HISTORY;
+}>;
 
 export interface StatusChange {
   orderId: string;
@@ -148,6 +172,30 @@ export class OrdersRepository {
         data: { orderId, fromStatus: from, toStatus: to, changedById, reason },
       });
       return true;
+    });
+  }
+
+  /** All orders for the dashboard (US-13), filtered by the caller-built `where`. */
+  async listForAdmin(
+    where: Prisma.OrderWhereInput,
+    orderBy: Prisma.OrderOrderByWithRelationInput[],
+    page: { skip: number; take: number },
+  ): Promise<[AdminOrderRow[], number]> {
+    return this.prisma.$transaction([
+      this.prisma.order.findMany({
+        where,
+        include: ADMIN_INCLUDE,
+        orderBy,
+        ...page,
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+  }
+
+  findForAdmin(id: string): Promise<AdminOrderDetailRow | null> {
+    return this.prisma.order.findUnique({
+      where: { id },
+      include: ADMIN_WITH_HISTORY,
     });
   }
 }

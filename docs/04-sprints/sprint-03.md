@@ -49,11 +49,11 @@
 - [x] MOB: cancel button only on `NEW` orders, with a confirmation dialog; list and details refresh after cancel
 
 ### US-13 · View and filter orders (admin)
-- [ ] API: `GET /admin/orders` with filters (status, city, category, date range), search by order number or phone, pagination
+- [x] API: `GET /admin/orders` with filters (status, city, category, date range), search by order number or phone, pagination
 - [ ] WEB: orders page (D2): table, filters in the URL query (shareable links), new orders highlighted, Arabic and English
 
 ### US-16 · View order details (admin)
-- [ ] API: `GET /admin/orders/{id}`: customer, address, notes, price, payment, team (empty until Sprint 4), full history with who changed what
+- [x] API: `GET /admin/orders/{id}`: customer, address, notes, price, payment, team (empty until Sprint 4), full history with who changed what
 - [ ] WEB: order details page (D3)
 
 ### US-15 · Update order status (stretch)
