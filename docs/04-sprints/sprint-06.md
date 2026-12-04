@@ -36,7 +36,7 @@
 - [ ] Mobile release build: `flutter build ios --release --no-codesign` passes, and the app runs on the simulator against the staging API (`--dart-define=API_BASE_URL=…`)
 
 ### C · Deployment (staging, demo mode)
-- [ ] ADR-0008: hosting for staging. Compare current free tiers for the API, PostgreSQL and the dashboard, and choose
+- [x] ADR-0008: hosting for staging. Compare current free tiers for the API, PostgreSQL and the dashboard, and choose
 - [ ] API: an `APP_ENV` setting (`local`, `staging`, `production`). Demo OTP (`DEMO_OTP_PHONES`, `DEMO_OTP_CODE`) and the no-op push sender are allowed **only** when `APP_ENV=staging`; unit and e2e tests prove production still refuses them
 - [ ] API: production build and start (Dockerfile or the host's build), `prisma migrate deploy` on each release, a demo seed (cities, services, teams, a demo admin, a few orders), trust proxy and CORS for the dashboard's URL
 - [ ] Dashboard: deploy with `API_URL` pointing to the staging API; secure cookies over HTTPS
