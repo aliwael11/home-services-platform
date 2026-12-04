@@ -2,7 +2,7 @@
 
 > A full-stack platform for booking and managing home services (cleaning, pest control, pigeon control) across the Asir region, Saudi Arabia.
 
-**Status:** 🟡 Sprint 3 (order lifecycle) done: customers follow and cancel their orders on mobile; admins see, filter and open every order in the dashboard. Sprint 4 (admin operations) planned.
+**Status:** 🟡 Sprint 4 (admin operations) done: every *Must* story of Release 1.0 works end to end, from booking on mobile to teams, status and catalog in the dashboard. Sprint 5 (notifications, ratings, overview) planned.
 
 | App | Tech | Purpose |
 |---|---|---|
@@ -48,8 +48,8 @@ See the full scope in the [PRD](docs/01-requirements/PRD.md).
 | | [API Design Guidelines](docs/02-design/api-design.md) · [OpenAPI spec](docs/02-design/api/openapi.yaml) |
 | UI/UX | [UI Design & tokens](docs/03-ui-design/README.md) · [Stitch prompts](docs/03-ui-design/stitch-prompts.md) |
 | | [Low-fidelity wireframe prototype](docs/wireframes/low-fi-prototype.html) |
-| Sprints | [Sprint 1 — Authentication](docs/04-sprints/sprint-01.md) · [Sprint 2 — Catalog & Booking](docs/04-sprints/sprint-02.md) · [Sprint 3 — Order Lifecycle](docs/04-sprints/sprint-03.md) · [Sprint 4 — Admin & Extras](docs/04-sprints/sprint-04.md) |
-| Decisions | [ADR-0001 Record decisions](docs/adr/0001-record-architecture-decisions.md) · [ADR-0002 Tech stack](docs/adr/0002-technology-stack.md) · [ADR-0003 Modular monolith](docs/adr/0003-modular-monolith.md) · [ADR-0004 Authentication](docs/adr/0004-authentication.md) · [ADR-0005 Monorepo & workflow](docs/adr/0005-monorepo-and-workflow.md) · [ADR-0006 Mobile architecture](docs/adr/0006-mobile-app-architecture.md) |
+| Sprints | [Sprint 1 — Authentication](docs/04-sprints/sprint-01.md) · [Sprint 2 — Catalog & Booking](docs/04-sprints/sprint-02.md) · [Sprint 3 — Order Lifecycle](docs/04-sprints/sprint-03.md) · [Sprint 4 — Admin & Extras](docs/04-sprints/sprint-04.md) · [Sprint 5 — Notifications & Insights](docs/04-sprints/sprint-05.md) |
+| Decisions | [ADR-0001 Record decisions](docs/adr/0001-record-architecture-decisions.md) · [ADR-0002 Tech stack](docs/adr/0002-technology-stack.md) · [ADR-0003 Modular monolith](docs/adr/0003-modular-monolith.md) · [ADR-0004 Authentication](docs/adr/0004-authentication.md) · [ADR-0005 Monorepo & workflow](docs/adr/0005-monorepo-and-workflow.md) · [ADR-0006 Mobile architecture](docs/adr/0006-mobile-app-architecture.md) · [ADR-0007 Majors for 1.0](docs/adr/0007-dependency-majors-for-release-1.md) |
 
 ## Architecture at a glance
 
