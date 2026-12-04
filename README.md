@@ -2,7 +2,7 @@
 
 > A full-stack platform for booking and managing home services (cleaning, pest control, pigeon control) across the Asir region, Saudi Arabia.
 
-**Status:** 🟡 Sprint 4 (admin operations) done: every *Must* story of Release 1.0 works end to end, from booking on mobile to teams, status and catalog in the dashboard. Sprint 5 (notifications, ratings, overview) planned.
+**Status:** 🟢 Sprint 5 (notifications, ratings, overview) done: every *Must* story of Release 1.0 works end to end, plus notifications, ratings and the dashboard overview (map pin and online payment stay in the backlog). Next: Phase 4 (testing, deployment, demo).
 
 | App | Tech | Purpose |
 |---|---|---|
