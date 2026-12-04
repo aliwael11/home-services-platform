@@ -1,7 +1,9 @@
 import 'dart:math';
 
 import 'package:altamayoz_app/features/booking/domain/booking.dart';
+import 'package:altamayoz_app/features/booking/presentation/booking_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -87,4 +89,14 @@ void main() {
       expect(keyed.copyWith(time: '12:00').idempotencyKey, isNull);
     });
   });
+
+  test(
+    'date chips keep Western digits in Arabic, like prices and times',
+    () async {
+      await initializeDateFormatting('ar');
+      await initializeDateFormatting('en');
+      expect(dayMonthLabel('ar', DateTime.utc(2026, 12, 5)), '5 ديسمبر');
+      expect(dayMonthLabel('en', DateTime.utc(2026, 12, 5)), '5 December');
+    },
+  );
 }

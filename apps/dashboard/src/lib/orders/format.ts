@@ -23,7 +23,7 @@ export const STATUS_CLASSES: Record<OrderStatus, string> = {
 export const CATEGORY_LABELS: Record<ServiceCategory, string> = {
   CLEANING: "النظافة",
   PEST_CONTROL: "مكافحة الحشرات",
-  PIGEON_CONTROL: "مكافحة الحمام",
+  PIGEON_CONTROL: "طارد الحمام",
 };
 
 export const PAYMENT_LABELS = { CASH: "كاش عند الخدمة", ONLINE: "دفع إلكتروني" } as const;
