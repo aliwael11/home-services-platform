@@ -1,5 +1,6 @@
 import 'package:altamayoz_app/app.dart';
 import 'package:altamayoz_app/core/providers.dart';
+import 'package:altamayoz_app/features/auth/application/auth_controller.dart';
 import 'package:altamayoz_app/features/auth/domain/app_user.dart';
 import 'package:altamayoz_app/features/notifications/data/devices_repository.dart';
 import 'package:altamayoz_app/features/orders/domain/order.dart';
@@ -88,6 +89,36 @@ void main() {
       backend.push.rotateToken('apns-token-2');
       await tester.pumpAndSettle();
       expect(backend.registeredDevices, isEmpty);
+    });
+
+    testWidgets('logout sends this phone\'s token, so pushes stop', (
+      tester,
+    ) async {
+      await start(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AlTamayozApp)),
+      );
+      await container.read(authControllerProvider.notifier).logout();
+      await tester.pumpAndSettle();
+      expect(backend.logoutDeviceTokens, ['apns-token-1']);
+
+      // A token the OS gives after logout is not registered again.
+      backend.push.rotateToken('apns-token-2');
+      await tester.pumpAndSettle();
+      expect(backend.registeredDevices, ['apns-token-1']);
+    });
+
+    testWidgets('notifications not allowed: logout sends no token', (
+      tester,
+    ) async {
+      backend.push.granted = false;
+      await start(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AlTamayozApp)),
+      );
+      await container.read(authControllerProvider.notifier).logout();
+      await tester.pumpAndSettle();
+      expect(backend.logoutDeviceTokens, [null]);
     });
 
     test('the platform is named like the API enum', () {

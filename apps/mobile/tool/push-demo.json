@@ -1,0 +1,9 @@
+{
+  "aps": {
+    "alert": { "title": "التميز · TM-1004", "body": "الفريق في الطريق إليك." },
+    "sound": "default"
+  },
+  "type": "ORDER_STATUS",
+  "orderId": "REPLACE-WITH-AN-ORDER-ID",
+  "status": "ON_THE_WAY"
+}

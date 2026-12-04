@@ -28,6 +28,9 @@ class FakeBackend {
   bool loggedIn;
   final requestedOtps = <String>[];
   int logoutCalls = 0;
+
+  /// The `deviceToken` sent with each logout.
+  final logoutDeviceTokens = <String?>[];
   ApiException? nextError;
 
   /// Thrown by the next catalog call (kept apart from [nextError], which auth calls use).
@@ -92,8 +95,9 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> logout() async {
+  Future<void> logout({String? deviceToken}) async {
     backend.logoutCalls++;
+    backend.logoutDeviceTokens.add(deviceToken);
     backend.loggedIn = false;
   }
 
@@ -450,8 +454,13 @@ class FakeDevicesRepository implements DevicesRepository {
   final FakeBackend backend;
 
   @override
-  Future<void> register(String token) async =>
-      backend.registeredDevices.add(token);
+  String? lastRegistered;
+
+  @override
+  Future<void> register(String token) async {
+    backend.registeredDevices.add(token);
+    lastRegistered = token;
+  }
 }
 
 /// The phone's push service: tests decide the answers and send taps and messages.

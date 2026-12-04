@@ -10,10 +10,17 @@ class DevicesRepository {
 
   final ApiClient _api;
 
-  Future<void> register(String token) => _api.post<void>(
-    '/me/devices',
-    data: {'token': token, 'platform': platformName(defaultTargetPlatform)},
-  );
+  /// The token this phone last registered, sent with logout so the server
+  /// stops pushing to a signed-out phone.
+  String? lastRegistered;
+
+  Future<void> register(String token) async {
+    await _api.post<void>(
+      '/me/devices',
+      data: {'token': token, 'platform': platformName(defaultTargetPlatform)},
+    );
+    lastRegistered = token;
+  }
 
   /// The API's `Platform` enum.
   static String platformName(TargetPlatform platform) =>

@@ -25,9 +25,9 @@
 
 ### A · Sprint 5 retro actions
 - [ ] Review the open Dependabot PRs once ([#73](https://github.com/aliwael11/home-services-platform/pull/73)–[#77](https://github.com/aliwael11/home-services-platform/pull/77)): merge the minor groups if CI is green, and decide on TypeScript 7 and commitlint 21 (merge, or close and ignore until after 1.0)
-- [ ] Time-boxed (1 hour): why `nest --watch` misses new files; write the fix or the workaround in the API README
-- [ ] Mobile README: the push demo steps (grant permission, `xcrun simctl push`, tap the banner within a few seconds, never from the Notification Center list)
-- [ ] Remove this phone's device token on logout, so a signed-out phone gets no more order pushes
+- [x] Time-boxed (1 hour): why `nest --watch` misses new files; write the fix or the workaround in the API README
+- [x] Mobile README: the push demo steps (grant permission, `xcrun simctl push`, tap the banner within a few seconds, never from the Notification Center list)
+- [x] Remove this phone's device token on logout, so a signed-out phone gets no more order pushes
 - [ ] Compare each built screen (M1–M12, D1–D6) with its mockup; log every difference as a backlog issue or as "accepted" in the test plan
 
 ### B · Testing

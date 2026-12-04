@@ -43,13 +43,17 @@ class AuthRepository {
 
   /// Revokes the session on the server, then always forgets it locally,
   /// even if the server can't be reached (the user asked to log out).
-  Future<void> logout() async {
+  /// [deviceToken] (this phone's push token) is removed on the server too.
+  Future<void> logout({String? deviceToken}) async {
     final tokens = await _storage.read();
     try {
       if (tokens != null) {
         await _api.post<void>(
           '/auth/logout',
-          data: {'refreshToken': tokens.refreshToken},
+          data: {
+            'refreshToken': tokens.refreshToken,
+            'deviceToken': ?deviceToken,
+          },
         );
       }
     } catch (_) {

@@ -118,6 +118,53 @@ describe('US-20 status notifications (e2e)', () => {
     await t.app.close();
   });
 
+  describe('logout removes this phone (POST /auth/logout with deviceToken)', () => {
+    const logout = (who: LoginResult, body: object) =>
+      http()
+        .post('/api/v1/auth/logout')
+        .set('Authorization', `Bearer ${who.accessToken}`)
+        .send({ refreshToken: who.refreshToken, ...body });
+
+    it('removes only the given token of the caller', async () => {
+      await register({ token: 'phone', platform: 'IOS' }).expect(204);
+      await register({ token: 'tablet', platform: 'IOS' }).expect(204);
+      await logout(sara, { deviceToken: 'phone' }).expect(204);
+      expect(await tokensOf(sara)).toEqual(['tablet']);
+    });
+
+    it("never removes someone else's token", async () => {
+      await register({ token: 'omar-phone', platform: 'IOS' }, omar).expect(
+        204,
+      );
+      await logout(sara, { deviceToken: 'omar-phone' }).expect(204);
+      expect(await tokensOf(omar)).toEqual(['omar-phone']);
+    });
+
+    it('without deviceToken, devices stay (older app versions)', async () => {
+      await register({ token: 'phone', platform: 'IOS' }).expect(204);
+      await logout(sara, {}).expect(204);
+      expect(await tokensOf(sara)).toEqual(['phone']);
+    });
+
+    it('a signed-out phone gets no more order pushes', async () => {
+      await register({ token: 'phone', platform: 'IOS' }).expect(204);
+      await logout(sara, { deviceToken: 'phone' }).expect(204);
+      const o = await order('CONFIRMED');
+      await adminPost(`${o.id}/status`, {
+        status: 'ON_THE_WAY',
+        version: 0,
+      }).expect(200);
+      expect(await sent()).toEqual([]);
+    });
+
+    it('rejects a token longer than the column (400)', async () => {
+      const res = await logout(sara, { deviceToken: 'x'.repeat(513) }).expect(
+        400,
+      );
+      expect(problem(res).errors?.map((e) => e.field)).toContain('deviceToken');
+    });
+  });
+
   describe('POST /me/devices', () => {
     it('registers a device (204); the same token again changes nothing', async () => {
       await register({ token: 'tok-1', platform: 'IOS' }).expect(204);
