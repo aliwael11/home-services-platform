@@ -53,11 +53,11 @@
 - [x] WEB: on D3, buttons for the allowed next states only; cancel with a reason; a final-price field when needed; a clear message when someone else changed the order first
 
 ### US-17 · Manage services and options
-- [ ] API: `GET/POST /admin/services`, `PATCH/DELETE /admin/services/{id}`, `POST/PATCH/DELETE …/options/{id}`. Deleting soft-deletes (`deleted_at`); price changes never touch existing orders (BR-03)
+- [x] API: `GET/POST /admin/services`, `PATCH/DELETE /admin/services/{id}`, `POST/PATCH/DELETE …/options/{id}`. Deleting soft-deletes (`deleted_at`); price changes never touch existing orders (BR-03)
 - [ ] WEB: services and pricing page (D4): services grouped by category, options with price or "after inspection", add/edit forms (Arabic + English names)
 
 ### US-18 · Show or hide a service
-- [ ] API: `is_visible` through `PATCH /admin/services/{id}`; hidden services disappear from `GET /services` at once and can't be booked (BR-06)
+- [x] API: `is_visible` through `PATCH /admin/services/{id}`; hidden services disappear from `GET /services` at once and can't be booked (BR-06)
 - [ ] WEB: visibility toggle on D4
 
 ### US-21 · Rate a completed order (stretch)
