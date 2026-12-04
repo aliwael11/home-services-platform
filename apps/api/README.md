@@ -17,6 +17,8 @@ npm run start:dev             # http://localhost:3000/api/v1/health
 
 | Script | What it does |
 |---|---|
+| `start:prod` | Run the built app (`node dist/src/main`) |
+| `db:seed:demo` | Demo customers and orders for staging; refused with `APP_ENV=production` |
 | `start:dev` | Run with watch mode (see [below](#watch-mode-when-the-dev-server-runs-old-code)) |
 | `lint` / `typecheck` | ESLint / TypeScript checks |
 | `test` | Unit tests (no database) |
@@ -38,6 +40,15 @@ npm run start:dev             # http://localhost:3000/api/v1/health
 | `production` | Refused | Refused |
 
 The API refuses to start with a setting that is not allowed. The demo code only replaces the random code; expiry, the 60-second cooldown, the hourly limit and the lock after 5 wrong codes still apply.
+
+## Docker image (staging)
+
+```bash
+# from the repository root
+docker build -f apps/api/Dockerfile -t altamayoz-api .
+```
+
+On start the container applies migrations, seeds staging (`APP_ENV=staging` only) and runs the API. Hosting and the settings are in [staging-setup.md](../../docs/06-operations/staging-setup.md).
 
 ## Watch mode: when the dev server runs old code
 

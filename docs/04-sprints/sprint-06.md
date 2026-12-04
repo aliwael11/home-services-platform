@@ -38,7 +38,7 @@
 ### C · Deployment (staging, demo mode)
 - [x] ADR-0008: hosting for staging. Compare current free tiers for the API, PostgreSQL and the dashboard, and choose
 - [x] API: an `APP_ENV` setting (`local`, `staging`, `production`). Demo OTP (`DEMO_OTP_PHONES`, `DEMO_OTP_CODE`) and the no-op push sender are allowed **only** when `APP_ENV=staging`; unit and e2e tests prove production still refuses them
-- [ ] API: production build and start (Dockerfile or the host's build), `prisma migrate deploy` on each release, a demo seed (cities, services, teams, a demo admin, a few orders), trust proxy and CORS for the dashboard's URL
+- [x] API: production build and start (Dockerfile or the host's build), `prisma migrate deploy` on each release, a demo seed (cities, services, teams, a demo admin, a few orders), trust proxy and CORS for the dashboard's URL
 - [ ] Dashboard: deploy with `API_URL` pointing to the staging API; secure cookies over HTTPS
 - [ ] CD: deploy staging automatically when `main` changes and CI is green (as planned in [architecture.md](../02-design/architecture.md))
 - [ ] Smoke check after each deploy: `/health`, admin login, one booking from the simulator
