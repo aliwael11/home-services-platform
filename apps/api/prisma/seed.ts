@@ -5,14 +5,14 @@
  * Creates the first admin from ADMIN_EMAIL / ADMIN_PASSWORD. There is no public admin sign-up
  * (ADR-0004), so this is how the first account is made. An existing admin is never overwritten.
  *
- * Also adds the Asir cities and the sample catalog (prisma/seed-data/catalog.ts). Only missing
+ * Also adds the Asir cities, the sample catalog and sample teams (prisma/seed-data/catalog.ts). Only missing
  * rows are added: once admins edit the catalog, running the seed again never overwrites them.
  */
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { hashPassword } from '../src/auth/domain/password';
-import { CITIES, SERVICES } from './seed-data/catalog';
+import { CITIES, SERVICES, TEAMS } from './seed-data/catalog';
 
 async function seedAdmin(prisma: PrismaClient): Promise<void> {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -80,6 +80,24 @@ async function seedCatalog(prisma: PrismaClient): Promise<void> {
   );
 }
 
+async function seedTeams(prisma: PrismaClient): Promise<void> {
+  const cities = await prisma.city.findMany({
+    select: { id: true, nameEn: true },
+  });
+  const cityId = new Map(cities.map((c) => [c.nameEn, c.id]));
+  const { count } = await prisma.team.createMany({
+    data: TEAMS.map(({ city, ...team }) => {
+      const id = cityId.get(city);
+      if (!id) throw new Error(`Team ${team.name}: unknown city ${city}`);
+      return { ...team, cityId: id };
+    }),
+    skipDuplicates: true,
+  });
+  console.log(
+    `Teams: ${count} added, ${TEAMS.length - count} already there (sample)`,
+  );
+}
+
 async function main(): Promise<void> {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error('DATABASE_URL is not set');
@@ -90,6 +108,7 @@ async function main(): Promise<void> {
     await seedAdmin(prisma);
     await seedCities(prisma);
     await seedCatalog(prisma);
+    await seedTeams(prisma);
   } finally {
     await prisma.$disconnect();
   }

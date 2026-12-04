@@ -281,3 +281,19 @@ export const SERVICES: ServiceSeed[] = [
     ],
   },
 ];
+
+export interface TeamSeed {
+  name: string;
+  category: ServiceCategory;
+  /** English city name from CITIES. */
+  city: string;
+}
+
+/** SAMPLE teams (US-19) so orders can be assigned in local runs: each category in the two big cities. */
+export const TEAMS: TeamSeed[] = [
+  { name: 'فريق التنظيف 1', category: 'CLEANING', city: 'Abha' },
+  { name: 'فريق التنظيف 2', category: 'CLEANING', city: 'Khamis Mushait' },
+  { name: 'فريق مكافحة 1', category: 'PEST_CONTROL', city: 'Abha' },
+  { name: 'فريق مكافحة 2', category: 'PEST_CONTROL', city: 'Khamis Mushait' },
+  { name: 'فريق طارد الحمام 1', category: 'PIGEON_CONTROL', city: 'Abha' },
+];
