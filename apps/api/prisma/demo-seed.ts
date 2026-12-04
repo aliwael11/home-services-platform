@@ -151,9 +151,13 @@ async function seedDemo(prisma: PrismaClient): Promise<void> {
     const status = o.path.at(-1) ?? 'NEW';
     const assigned = o.path.includes('CONFIRMED');
     const completed = status === 'COMPLETED';
-    // Booked a day before the service, each step an hour apart.
+    // Booked a day before the service, each step an hour apart, and never in the future:
+    // an order for the day after tomorrow was booked "tomorrow" (test plan, Sprint 6).
     const bookedAt = new Date(
-      dateColumn(addDays(today, o.day - 1)).getTime() + 9 * HOUR_MS,
+      Math.min(
+        dateColumn(addDays(today, o.day - 1)).getTime() + 9 * HOUR_MS,
+        Date.now() - (o.path.length + 1) * HOUR_MS,
+      ),
     );
 
     const order = await prisma.order.create({
