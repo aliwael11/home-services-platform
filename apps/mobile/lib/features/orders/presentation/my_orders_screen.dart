@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/refresh_feedback.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
 import '../../catalog/presentation/load_error.dart';
@@ -63,7 +64,7 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen> {
       ),
       body: switch (orders) {
         AsyncValue(:final value?) => RefreshIndicator(
-          onRefresh: controller.refresh,
+          onRefresh: () => refreshWithFeedback(context, controller.refresh),
           child: _OrderList(
             orders: _past ? value.past : value.current,
             empty: _past ? l10n.ordersEmptyPast : l10n.ordersEmptyCurrent,

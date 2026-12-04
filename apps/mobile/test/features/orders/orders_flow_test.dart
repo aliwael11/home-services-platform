@@ -189,6 +189,35 @@ void main() {
       await tapKey(tester, 'ordersRetryButton');
       expect(find.byKey(const Key('order-TM-1003')), findsOneWidget);
     });
+
+    testWidgets(
+      'a failed pull to refresh keeps the list and says why (TP-70)',
+      (tester) async {
+        await start(tester);
+        await openOrdersTab(tester);
+        backend.nextOrdersError = const ApiException(
+          code: ApiException.networkError,
+        );
+
+        await tester.fling(
+          find.byKey(const Key('order-TM-1003')),
+          const Offset(0, 400),
+          1000,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('order-TM-1003')), findsOneWidget);
+        expect(
+          find.text('No connection. Check your internet and try again.'),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Try again'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('refreshFailedSnackBar')), findsNothing);
+        expect(find.byKey(const Key('order-TM-1003')), findsOneWidget);
+      },
+    );
   });
 
   group('M10 tracking', () {

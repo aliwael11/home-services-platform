@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/refresh_feedback.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../catalog/application/catalog_providers.dart';
@@ -33,7 +34,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         body: RefreshIndicator(
-          onRefresh: () => ref.refresh(servicesProvider.future),
+          onRefresh: () => refreshWithFeedback(
+            context,
+            () => ref.refresh(servicesProvider.future),
+          ),
           child: CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
@@ -115,16 +119,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ];
     }
+    // 80 for the padding and icon, the rest grows with the text size, so the card
+    // still fits its name and price with Larger Text (test plan TP-64, Sprint 6).
+    final cardHeight = 80 + MediaQuery.textScalerOf(context).scale(88);
     return [
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         sliver: SliverGrid.builder(
           itemCount: list.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            mainAxisExtent: 168,
+            mainAxisExtent: cardHeight,
           ),
           itemBuilder: (context, i) => ServiceCard(
             key: Key('service-${list[i].slug}'),

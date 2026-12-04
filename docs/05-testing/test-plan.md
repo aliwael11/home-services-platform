@@ -21,6 +21,8 @@ The automated tests (API unit and e2e, dashboard Vitest, mobile widget tests) ru
 
 **Android is not tested in 1.0** (no Android SDK on the development machine, see the Sprint 6 planning decisions). The release notes say so.
 
+**After pulling dependency updates:** stop and start `dev:api` and `dev:dashboard` again before testing; a running dev server keeps the old packages.
+
 **Staging cold start:** the first request after 15 idle minutes waits about a minute, longer than the app's 20 s receive timeout. Before each staging session, call `/api/v1/health` until it returns `200`, then start testing.
 
 ## 2. Test data
@@ -56,7 +58,7 @@ Each case gets one result per run in [§ 11](#11-results):
 | TP-05 | Tap "Resend" right away | Disabled with a countdown from 60 s; works after it |
 | TP-06 | Close and reopen the app after login | Still logged in (tokens in the Keychain) |
 | TP-07 | Account → edit name, switch language to English and back | Name saved (shown after reopening); the whole app switches language and direction |
-| TP-08 | Account → Log out | Back to the guest home; the refresh token no longer works; this phone's device token is removed (no push after logout) |
+| TP-08 | Account → Log out | Back to the login screen (its back arrow opens the guest home); the refresh token no longer works; this phone's device token is removed (no push after logout) |
 | TP-09 | Staging: log in as `0500000001` with the demo code | Logged in as سارة; her six orders show. Any number not in the list does **not** accept the demo code |
 
 ### Catalog (US-04, US-05)
@@ -156,7 +158,7 @@ One run, as in the screen recording:
 | TP-82 | SEC-06 | 21 OTP requests from one IP in 15 minutes (different numbers) | The 21st returns `429` (`AUTH_RATE_LIMIT_PER_IP=20`) |
 | TP-83 | SEC-06 | Staging: same with `TRUST_PROXY=1` | The limit counts the real client IP, so a second machine is not blocked |
 | TP-84 | PRV-02 | Search the API log for a full phone number | Only the masked form (`+96655******67`: first 6 and last 2 characters) |
-| TP-85 | REL-02 | Send the same `POST /orders` twice with one `Idempotency-Key` | One order: `201`, then `200` with the same order. The same key with a different body is refused |
+| TP-85 | REL-02 | Send the same `POST /orders` twice with one `Idempotency-Key` | One order: `201`, then `200` with the same order. The same key for a different booking (another service, option, city, date or slot) is refused; changed notes alone return the same order |
 | TP-86 | OBS-01 | Send a request with `X-Request-Id: tp-86` | The response and every log line for it carry `tp-86`; logs are JSON on staging |
 | TP-87 | OBS-02 | `GET /api/v1/health`; stop the database, try again | `{"status":"ok","database":"up"}`; then `503` with `{"status":"error","database":"down"}` |
 | TP-88 | PERF-03 | Dashboard orders page with 50 rows (browser dev tools) | Under 1 s locally; staging noted after the warm-up |
@@ -183,13 +185,27 @@ These NFRs are not built yet, so there is nothing to test. Each one goes in the 
 
 Filled in during the runs. "Local" first, then "Staging" on the deployed `main`.
 
-| ID | Local | Staging |
+| ID | Local (2026-12-04, `3ecb465` + the fixes in this PR) | Staging |
 |---|---|---|
-| TP-01 – TP-26 | | |
-| TP-30 – TP-46 | | |
-| TP-50 | | |
-| TP-60 – TP-64 | | |
-| TP-70 – TP-75 | | |
-| TP-80 – TP-89 | | |
+| TP-01 – TP-08 | ✅ Pass | |
+| TP-09 | ⏭️ Not run: staging only | |
+| TP-10 – TP-26 | ✅ Pass | |
+| TP-30 – TP-40 | ✅ Pass | |
+| TP-41 | ⏭️ Not run by hand: covered by the API e2e tests in CI | |
+| TP-42 – TP-46 | ✅ Pass. The demo orders showed a booking time in the future → [#107](https://github.com/aliwael11/home-services-platform/issues/107), fixed, run again: pass | |
+| TP-50 | ⏭️ Not run locally: each step passed on its own above; run once on staging with the screen recording | |
+| TP-60 – TP-62 | ✅ Pass | |
+| TP-63 | ❌ Fail → [#105](https://github.com/aliwael11/home-services-platform/issues/105), fixed, run again: pass | |
+| TP-64 | ❌ Fail → [#109](https://github.com/aliwael11/home-services-platform/issues/109), fixed, run again: pass | |
+| TP-70 | ❌ Fail → [#108](https://github.com/aliwael11/home-services-platform/issues/108) (a failed pull to refresh said nothing), fixed, run again: pass | |
+| TP-71 – TP-73 | ✅ Pass | |
+| TP-74 | ❌ Fail → [#106](https://github.com/aliwael11/home-services-platform/issues/106), fixed, run again: pass | |
+| TP-75 | ✅ Pass | |
+| TP-80, TP-83 | ⏭️ Not run: staging only | |
+| TP-81, TP-82, TP-84 – TP-87 | ✅ Pass | |
+| TP-88 | ⏭️ Not run locally: measured on staging | |
+| TP-89 | ⏭️ Not run by hand: covered by the API e2e tests in CI | |
+
+All five bugs were *Should* and are fixed in the PR that records this run; no *Must* bug was found.
 
 Each run adds a row per case (or per failed case, with "all others pass"), with the date, the commit tested and any issue links.

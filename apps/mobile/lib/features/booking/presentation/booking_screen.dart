@@ -335,8 +335,9 @@ class _DatePicker extends StatelessWidget {
     final dates = bookableDates();
     final today = dates.first;
 
+    // 68 at normal size; the two lines of text grow with Larger Text (TP-64).
     return SizedBox(
-      height: 68,
+      height: 24 + MediaQuery.textScalerOf(context).scale(44),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: dates.length,
@@ -419,13 +420,18 @@ class _SlotGrid extends ConsumerWidget {
             style: const TextStyle(color: AppColors.muted),
           );
         }
-        return GridView.count(
-          crossAxisCount: 3,
+        // Three columns of about 40 pt; with Larger Text the chips grow with the text
+        // and drop to two columns, so "10:00 ص" is never cut (test plan TP-64).
+        final scaler = MediaQuery.textScalerOf(context);
+        return GridView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 2.6,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: scaler.scale(1) > 1.3 ? 2 : 3,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            mainAxisExtent: scaler.scale(40),
+          ),
           children: [
             for (final s in list)
               _SlotChip(
