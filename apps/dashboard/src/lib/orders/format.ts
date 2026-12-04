@@ -105,3 +105,18 @@ export function actorLabel(by: { fullName: string | null; role: "ADMIN" | "CUSTO
 
 /** wa.me wants the number without "+". */
 export const whatsappUrl = (e164: string) => `https://wa.me/${e164.replace(/^\+/, "")}`;
+
+/** "4 من 5" for screen readers and titles. */
+export const starsLabel = (stars: number) => `${stars} من 5`;
+
+/** Arabic count of ratings: "تقييم واحد", "تقييمان", "3 تقييمات", "11 تقييماً". */
+export function ratingCountLabel(n: number): string {
+  if (n === 1) return "تقييم واحد";
+  if (n === 2) return "تقييمان";
+  if (n >= 3 && n <= 10) return `${n} تقييمات`;
+  return `${n} تقييماً`;
+}
+
+/** A team's rating on D5: "★ 4.3 · 3 تقييمات", or a note when there are none. */
+export const teamRatingLabel = (average: number | null, count: number) =>
+  average === null ? "لا تقييمات بعد" : `★ ${average.toFixed(1)} · ${ratingCountLabel(count)}`;

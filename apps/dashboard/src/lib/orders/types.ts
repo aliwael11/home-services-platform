@@ -19,6 +19,13 @@ export interface City {
   name: LocalizedText;
 }
 
+/** The customer's rating of a completed order (US-21). */
+export interface Rating {
+  stars: number;
+  comment: string | null;
+  createdAt: string;
+}
+
 export interface AdminOrder {
   id: string;
   orderNumber: string;
@@ -43,9 +50,11 @@ export interface AdminOrder {
   paymentMethod: "CASH" | "ONLINE";
   paymentStatus: "UNPAID" | "PAID" | "REFUNDED";
   notes: string | null;
-  /** Teams arrive in Sprint 4 (US-14, US-19); always null until then. */
+  /** Null until a team is assigned (US-14). */
   team: { id: string; name: string } | null;
   cancellationReason: string | null;
+  /** Null until the customer rates the completed order (US-21). */
+  rating: Rating | null;
   createdAt: string;
   customer: { id: string; fullName: string | null; phone: string };
   version: number;

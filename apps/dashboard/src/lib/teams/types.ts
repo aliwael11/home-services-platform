@@ -9,8 +9,9 @@ export interface Team {
   isActive: boolean;
   activeOrders: number;
   completedOrders: number;
-  /** Null until ratings arrive (US-21). */
+  /** Average stars, one decimal; null until the first rating (US-21). */
   averageRating: number | null;
+  ratingCount: number;
 }
 
 export interface TeamInput {

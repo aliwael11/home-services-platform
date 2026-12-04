@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listCities } from "@/lib/orders/api";
-import { CATEGORY_LABELS } from "@/lib/orders/format";
+import { CATEGORY_LABELS, teamRatingLabel } from "@/lib/orders/format";
 import { listTeams } from "@/lib/teams/api";
 import type { Team } from "@/lib/teams/types";
 import { setTeamActive } from "./actions";
@@ -81,7 +81,9 @@ function TeamCard({ team: t }: { team: Team }) {
 
       <div className="mt-4 flex items-center justify-between text-sm text-muted">
         <span>📍 {t.city.name.ar}</span>
-        <span>{t.averageRating === null ? "لا تقييمات بعد" : `★ ${t.averageRating.toFixed(1)}`}</span>
+        <span data-testid="team-rating" className={t.averageRating === null ? "" : "font-semibold text-accent"}>
+          {teamRatingLabel(t.averageRating, t.ratingCount)}
+        </span>
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-outline pt-4 text-center">
