@@ -233,6 +233,7 @@ model Order {
   city          City                 @relation(fields: [cityId], references: [id], onDelete: Restrict)
   team          Team?                @relation(fields: [teamId], references: [id], onDelete: Restrict)
   history       OrderStatusHistory[]
+  rating        Rating?
 
   @@unique([customerId, idempotencyKey])
   @@index([status, scheduledDate])
@@ -257,4 +258,17 @@ model OrderStatusHistory {
 
   @@index([orderId, createdAt])
   @@map("order_status_history")
+}
+
+/// The customer's rating of a completed order (US-21). One per order; stars 1..5 is also a CHECK in SQL.
+model Rating {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  orderId   String   @unique @map("order_id") @db.Uuid
+  stars     Int      @db.SmallInt
+  comment   String?  @db.VarChar(1000)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@map("ratings")
 }

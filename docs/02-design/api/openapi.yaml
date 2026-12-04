@@ -453,6 +453,9 @@ paths:
       tags: [Orders]
       operationId: rateMyOrder
       summary: Rate a completed order (once)
+      description: |
+        US-21. Only the order's customer, only when the order is `COMPLETED`, and only once.
+        A blank comment is saved as `null`.
       parameters:
         - $ref: '#/components/parameters/OrderId'
       requestBody:
@@ -473,8 +476,15 @@ paths:
               schema: { $ref: '#/components/schemas/Rating' }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409':
+          description: |
+            `ORDER_NOT_COMPLETED`: the order is not `COMPLETED` yet.
+            `ORDER_ALREADY_RATED`: the order already has a rating, including when a parallel request saved one first.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   # ---------------------------------------------------------------- Admin orders
   /admin/orders:
@@ -1074,11 +1084,6 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
-    Conflict:
-      description: Conflicts with current state (invalid transition, version mismatch, duplicate)
-      content:
-        application/problem+json:
-          schema: { $ref: '#/components/schemas/Problem' }
     BusinessRuleViolation:
       description: Request breaks a business rule
       content:
@@ -1280,7 +1285,8 @@ components:
         completedOrders: { type: integer }
         averageRating:
           type: ['number', 'null']
-          description: Null until ratings arrive (US-21)
+          description: Average stars of the team's rated orders, one decimal (US-21). Null until the first rating.
+        ratingCount: { type: integer }
     TeamInput:
       type: object
       properties:

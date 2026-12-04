@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   City,
   Prisma,
+  Rating,
   Service,
   ServiceOption,
 } from '../generated/prisma/client';
@@ -13,6 +14,7 @@ const INCLUDE = {
   city: true,
   serviceOption: { include: { service: true } },
   team: { select: { id: true, name: true } },
+  rating: true,
 } satisfies Prisma.OrderInclude;
 
 const CUSTOMER = { select: { id: true, fullName: true, phone: true } };
@@ -168,6 +170,30 @@ export class OrdersRepository {
    * the history row in the same transaction. Returns false when another request
    * changed the status first, so two parallel changes can never both win.
    */
+  /**
+   * Saves the rating (US-21). Returns null when the order already has one:
+   * the unique `order_id` decides, so two parallel requests can't both win.
+   */
+  async createRating(
+    orderId: string,
+    stars: number,
+    comment: string | null,
+  ): Promise<Rating | null> {
+    try {
+      return await this.prisma.rating.create({
+        data: { orderId, stars, comment },
+      });
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2002'
+      ) {
+        return null;
+      }
+      throw e;
+    }
+  }
+
   async changeStatus(change: StatusChange): Promise<boolean> {
     const { orderId, from, to, changedById, reason, version } = change;
     return this.prisma.$transaction(async (tx) => {

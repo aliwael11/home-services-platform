@@ -135,6 +135,7 @@ describe('US-19 manage teams (e2e)', () => {
         activeOrders: 0,
         completedOrders: 0,
         averageRating: null,
+        ratingCount: 0,
       });
     });
 

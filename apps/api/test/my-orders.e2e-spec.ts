@@ -85,6 +85,7 @@ describe('US-09 / US-10 / US-11 my orders (e2e)', () => {
   });
 
   beforeEach(async () => {
+    await t.prisma.rating.deleteMany();
     await t.prisma.orderStatusHistory.deleteMany();
     await t.prisma.order.deleteMany();
   });

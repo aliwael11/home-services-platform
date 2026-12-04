@@ -111,6 +111,8 @@ Clients translate using `code`, never by parsing `detail`.
 | `ORDER_INVALID_TRANSITION` | 409 | State machine forbids this change |
 | `ORDER_VERSION_CONFLICT` | 409 | Someone else changed the order |
 | `ORDER_CLOSED` | 409 | The order is completed or cancelled and can't change |
+| `ORDER_NOT_COMPLETED` | 409 | Only a completed order can be rated (US-21) |
+| `ORDER_ALREADY_RATED` | 409 | The order already has its one rating (US-21) |
 | `ORDER_SLOT_UNAVAILABLE` | 422 | Date/slot outside booking rules (BR-01, BR-02) |
 | `ORDER_PRICE_REQUIRED` | 422 | Final price needed before completion (BR-07) |
 | `TEAM_CATEGORY_MISMATCH` | 422 | Team can't serve this category (BR-04) |
