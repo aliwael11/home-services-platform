@@ -122,5 +122,14 @@
   "confirmCancel": "نعم، ألغِ الطلب",
   "orderCancelled": "تم إلغاء الطلب",
   "errorCannotCancel": "لا يمكن إلغاء هذا الطلب الآن.",
-  "errorOrderNotFound": "الطلب غير موجود."
+  "errorOrderNotFound": "الطلب غير موجود.",
+  "rateOrder": "قيّم الخدمة",
+  "rateTitle": "كيف كانت تجربتك؟",
+  "rateStarsLabel": "{stars} من 5 نجوم",
+  "rateCommentHint": "أضف تعليقك عن الخدمة (اختياري)…",
+  "rateSend": "إرسال التقييم",
+  "rateThanks": "شكراً لتقييمك",
+  "yourRating": "تقييمك",
+  "errorAlreadyRated": "قيّمت هذا الطلب من قبل.",
+  "errorNotCompleted": "يمكنك التقييم بعد اكتمال الطلب."
 }

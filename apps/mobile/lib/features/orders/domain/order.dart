@@ -1,4 +1,4 @@
-/// My orders (US-09, US-10, US-11). No Flutter imports.
+/// My orders (US-09, US-10, US-11, US-21). No Flutter imports.
 library;
 
 import '../../catalog/domain/catalog.dart';
@@ -54,6 +54,24 @@ class StatusChange {
   );
 }
 
+/// The customer's rating of a completed order (US-21).
+class Rating {
+  const Rating({required this.stars, required this.createdAt, this.comment});
+
+  /// 1 to 5.
+  final int stars;
+  final String? comment;
+  final DateTime createdAt;
+
+  static const maxComment = 1000;
+
+  factory Rating.fromJson(Map<String, dynamic> json) => Rating(
+    stars: json['stars'] as int,
+    comment: json['comment'] as String?,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
+}
+
 class Order {
   const Order({
     required this.id,
@@ -73,6 +91,7 @@ class Order {
     this.notes,
     this.cancellationReason,
     this.teamName,
+    this.rating,
     this.history = const [],
   });
 
@@ -98,6 +117,9 @@ class Order {
 
   /// The team doing the job, once an admin assigns one (US-14).
   final String? teamName;
+
+  /// Null until the customer rates the completed order (US-21).
+  final Rating? rating;
   final DateTime createdAt;
 
   /// Oldest first. Empty in the list; filled by `GET /orders/{id}`.
@@ -105,6 +127,9 @@ class Order {
 
   /// BR-05: customers can cancel only while the order is new.
   bool get canCancel => status == OrderStatus.newOrder;
+
+  /// US-21: once, after the order is completed.
+  bool get canRate => status == OrderStatus.completed && rating == null;
 
   /// The final price once set (BR-07), otherwise the quoted one; null = after inspection.
   Money? get price => finalPrice ?? quotedPrice;
@@ -141,6 +166,9 @@ class Order {
       notes: json['notes'] as String?,
       cancellationReason: json['cancellationReason'] as String?,
       teamName: (json['team'] as Map<String, dynamic>?)?['name'] as String?,
+      rating: json['rating'] == null
+          ? null
+          : Rating.fromJson(json['rating'] as Map<String, dynamic>),
       createdAt: DateTime.parse(json['createdAt'] as String),
       history: [
         for (final h in (json['history'] as List<dynamic>?) ?? const [])

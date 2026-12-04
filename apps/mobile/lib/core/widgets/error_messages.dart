@@ -16,6 +16,8 @@ String errorMessage(AppLocalizations l10n, Object error) {
     'CITY_UNAVAILABLE' => l10n.errorCityUnavailable,
     // Customers can only cancel, so a refused status change means exactly that.
     'ORDER_INVALID_TRANSITION' => l10n.errorCannotCancel,
+    'ORDER_ALREADY_RATED' => l10n.errorAlreadyRated,
+    'ORDER_NOT_COMPLETED' => l10n.errorNotCompleted,
     ApiException.networkError => l10n.errorNetwork,
     _ => l10n.errorUnknown,
   };

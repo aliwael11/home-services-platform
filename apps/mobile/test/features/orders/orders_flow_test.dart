@@ -327,6 +327,107 @@ void main() {
       expect(find.byKey(const Key('cancelOrderButton')), findsNothing);
     });
   });
+
+  group('US-21 rating', () {
+    Finder filledStars() => find.descendant(
+      of: find.byKey(const Key('yourRating')),
+      matching: find.byIcon(Icons.star_rounded),
+    );
+
+    /// The rating card is below the order details.
+    Future<void> showRating(WidgetTester tester) => tester.scrollUntilVisible(
+      find.byKey(const Key('yourRating')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    testWidgets('rate a completed order: stars required, comment optional', (
+      tester,
+    ) async {
+      await start(tester);
+      go(tester, '/orders/o1');
+      await tester.pumpAndSettle();
+
+      // Only a completed order offers it, and nothing to cancel.
+      expect(find.byKey(const Key('cancelOrderButton')), findsNothing);
+      await tapKey(tester, 'rateOrderButton');
+      expect(find.text('How was your experience?'), findsOneWidget);
+      expect(find.text('Water tank cleaning • TM-1001'), findsOneWidget);
+
+      // No stars yet: can't send.
+      final send = find.byKey(const Key('sendRatingButton'));
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+
+      await tapKey(tester, 'star-5');
+      await tapKey(tester, 'star-4'); // changed their mind
+      await tester.enterText(
+        find.byKey(const Key('rateCommentField')),
+        '  On time and very tidy ',
+      );
+      await tapKey(tester, 'sendRatingButton');
+
+      expect(backend.rateRequests.single, (
+        id: 'o1',
+        stars: 4,
+        comment: '  On time and very tidy ',
+      ));
+      expect(find.text('Thanks for your rating'), findsOneWidget);
+      // The details now show the rating instead of the button.
+      expect(find.byKey(const Key('rateOrderButton')), findsNothing);
+      await showRating(tester);
+      expect(find.text('On time and very tidy'), findsOneWidget);
+      expect(filledStars(), findsNWidgets(4));
+      final semantics = tester.ensureSemantics();
+      await tester.pump();
+      expect(find.bySemanticsLabel(RegExp('4 of 5 stars')), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('closing the sheet sends nothing', (tester) async {
+      await start(tester);
+      go(tester, '/orders/o1');
+      await tester.pumpAndSettle();
+
+      await tapKey(tester, 'rateOrderButton');
+      await tapKey(tester, 'star-3');
+      await tester.tapAt(const Offset(20, 20)); // outside the sheet
+      await tester.pumpAndSettle();
+
+      expect(backend.rateRequests, isEmpty);
+      expect(find.byKey(const Key('rateOrderButton')), findsOneWidget);
+    });
+
+    testWidgets('active orders cannot be rated', (tester) async {
+      await start(tester);
+      go(tester, '/orders/o2');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rateOrderButton')), findsNothing);
+      expect(find.byKey(const Key('yourRating')), findsNothing);
+    });
+
+    testWidgets('already rated on another device: says so and shows it', (
+      tester,
+    ) async {
+      await start(tester);
+      go(tester, '/orders/o1');
+      await tester.pumpAndSettle();
+
+      backend.orders[2] = sampleOrder(
+        id: 'o1',
+        number: 'TM-1001',
+        status: OrderStatus.completed,
+        rating: Rating(stars: 2, createdAt: DateTime.utc(2026, 12, 4, 9)),
+      );
+      await tapKey(tester, 'rateOrderButton');
+      await tapKey(tester, 'star-5');
+      await tapKey(tester, 'sendRatingButton');
+
+      expect(find.text('You already rated this order.'), findsOneWidget);
+      await showRating(tester);
+      expect(filledStars(), findsNWidgets(2));
+      expect(find.byKey(const Key('rateOrderButton')), findsNothing);
+    });
+  });
 }
 
 class _English extends LocaleNotifier {

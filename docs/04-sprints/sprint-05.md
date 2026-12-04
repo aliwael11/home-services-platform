@@ -39,7 +39,7 @@
 - [x] API: `ratings` table and migration (one per order: unique `order_id`, stars 1–5, optional comment up to 1000 characters)
 - [x] API: `POST /orders/{id}/rating`. Only the order's customer, only when `COMPLETED`; a second rating gets `409`. The rating is added to the customer's and the admin's order responses
 - [x] API: the team's average rating and rating count on `GET /admin/teams`
-- [ ] MOB: rate from the tracking screen of a completed order (stars and an optional comment); after sending, the screen shows the rating instead of the form
+- [x] MOB: rate from the tracking screen of a completed order (stars and an optional comment); after sending, the screen shows the rating instead of the form
 - [ ] WEB: the rating on D3 and the team average on D5
 
 ### US-20 · Status notifications
