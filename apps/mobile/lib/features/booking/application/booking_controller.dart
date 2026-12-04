@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../catalog/domain/catalog.dart';
+import '../../orders/application/orders_providers.dart';
 import '../data/booking_repository.dart';
 import '../domain/booking.dart';
 
@@ -40,9 +41,12 @@ class BookingController extends Notifier<BookingDraft?> {
       draft = draft.withKey(newIdempotencyKey());
       state = draft;
     }
-    return ref
+    final order = await ref
         .read(bookingRepositoryProvider)
         .createOrder(draft.toRequest(), draft.idempotencyKey!);
+    // "My Orders" may already be loaded; the new order must show there.
+    ref.invalidate(myOrdersProvider);
+    return order;
   }
 
   /// After success: the next booking starts clean.

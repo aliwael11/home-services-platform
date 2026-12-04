@@ -101,6 +101,7 @@ class SuccessScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               OutlinedButton(
+                key: const Key('myOrdersButton'),
                 onPressed: () => context.go('/orders'),
                 child: Text(l10n.navOrders),
               ),
