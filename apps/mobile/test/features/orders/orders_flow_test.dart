@@ -205,8 +205,29 @@ void main() {
       expect(find.text('9:15 AM'), findsOneWidget);
       expect(find.text('9:35 AM'), findsOneWidget);
       expect(find.text('Abha — Al Mansak'), findsOneWidget);
+      // No team was assigned to this sample order.
+      expect(find.byKey(const Key('trackingTeam')), findsNothing);
       // Only NEW orders can be cancelled (BR-05).
       expect(find.byKey(const Key('cancelOrderButton')), findsNothing);
+    });
+
+    testWidgets('shows the team once an admin assigned one (US-14)', (
+      tester,
+    ) async {
+      backend.orders = [
+        sampleOrder(
+          id: 'o4',
+          number: 'TM-1004',
+          status: OrderStatus.confirmed,
+          teamName: 'Cleaning team 1',
+        ),
+      ];
+      await start(tester);
+      go(tester, '/orders/o4');
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('trackingTeam')), findsOneWidget);
+      expect(find.text('Cleaning team 1'), findsOneWidget);
     });
 
     testWidgets('a cancelled order shows "Cancelled" and the reason', (

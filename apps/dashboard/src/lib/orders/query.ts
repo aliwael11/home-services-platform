@@ -5,6 +5,7 @@ export interface OrderFilters {
   status?: OrderStatus;
   category?: ServiceCategory;
   cityId?: string;
+  teamId?: string;
   dateFrom?: string;
   dateTo?: string;
   q?: string;
@@ -32,6 +33,7 @@ export function parseFilters(params: SearchParams): OrderFilters {
   const status = first(params.status)?.toUpperCase();
   const category = first(params.category)?.toUpperCase();
   const cityId = first(params.cityId);
+  const teamId = first(params.teamId);
   const dateFrom = first(params.dateFrom);
   let dateTo = first(params.dateTo);
   const q = first(params.q)?.slice(0, 50);
@@ -44,6 +46,7 @@ export function parseFilters(params: SearchParams): OrderFilters {
     ...(ORDER_STATUSES.includes(status as OrderStatus) && { status: status as OrderStatus }),
     ...(SERVICE_CATEGORIES.includes(category as ServiceCategory) && { category: category as ServiceCategory }),
     ...(cityId && UUID.test(cityId) && { cityId }),
+    ...(teamId && UUID.test(teamId) && { teamId }),
     ...(from && { dateFrom: from }),
     ...(dateTo && { dateTo }),
     ...(q && { q }),
@@ -53,7 +56,7 @@ export function parseFilters(params: SearchParams): OrderFilters {
 
 /** `?status=NEW&page=2`, in a stable order, without empty values (or "" when there are none). */
 export function toQueryString(filters: OrderFilters): string {
-  const keys = ["status", "category", "cityId", "dateFrom", "dateTo", "q", "page"] as const;
+  const keys = ["status", "category", "cityId", "teamId", "dateFrom", "dateTo", "q", "page"] as const;
   const qs = new URLSearchParams();
   for (const k of keys) {
     const v = filters[k];
@@ -71,7 +74,7 @@ export function ordersHref(filters: OrderFilters, patch: Partial<OrderFilters> =
 }
 
 export const hasFilters = (f: OrderFilters) =>
-  Boolean(f.status || f.category || f.cityId || f.dateFrom || f.dateTo || f.q);
+  Boolean(f.status || f.category || f.cityId || f.teamId || f.dateFrom || f.dateTo || f.q);
 
 /** Page numbers to show around the current one, with `null` for a gap: 1 … 4 5 [6] 7 8 … 20. */
 export function pageWindow(current: number, total: number, around = 2): (number | null)[] {

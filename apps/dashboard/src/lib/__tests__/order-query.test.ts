@@ -51,6 +51,13 @@ describe("parseFilters", () => {
     expect(parseFilters(params)).toEqual({});
   });
 
+  it("reads the team filter (US-14) and drops a bad one", () => {
+    expect(parseFilters({ teamId: CITY })).toEqual({ teamId: CITY });
+    expect(parseFilters({ teamId: "team-1" })).toEqual({});
+    expect(hasFilters({ teamId: CITY })).toBe(true);
+    expect(toQueryString({ teamId: CITY, status: "CONFIRMED" })).toBe(`?status=CONFIRMED&teamId=${CITY}`);
+  });
+
   it("drops an end date before the start date", () => {
     expect(parseFilters({ dateFrom: "2026-12-07", dateTo: "2026-12-05" })).toEqual({ dateFrom: "2026-12-07" });
   });

@@ -112,6 +112,7 @@
   "trackingTitle": "حالة الطلب",
   "trackingAddress": "العنوان",
   "trackingNotes": "ملاحظات",
+  "trackingTeam": "الفريق",
   "cancellationReason": "السبب: {reason}",
   "cancelOrder": "إلغاء الطلب",
   "cancelDialogTitle": "إلغاء هذا الطلب؟",

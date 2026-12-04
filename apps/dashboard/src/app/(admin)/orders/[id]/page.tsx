@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getOrder } from "@/lib/orders/api";
+import { teamChoices } from "@/lib/teams/choices";
+import { listTeams } from "@/lib/teams/api";
 import {
   actorLabel,
   CATEGORY_LABELS,
@@ -15,7 +17,9 @@ import {
   whatsappUrl,
 } from "@/lib/orders/format";
 import type { AdminOrderDetail } from "@/lib/orders/types";
+import type { Team } from "@/lib/teams/types";
 import { StatusPill } from "../status-pill";
+import { AssignTeamForm } from "./assign-team-form";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -28,6 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function OrderDetailsPage({ params }: Props) {
   const order = await getOrder((await params).id);
   const today = riyadhToday();
+  // A team can be chosen while the order is NEW (to confirm it) or CONFIRMED (to change team).
+  const canAssign = order.status === "NEW" || order.status === "CONFIRMED";
+  const teams = canAssign ? await listTeams({ category: order.service.category, active: true }) : [];
 
   return (
     <div className="space-y-6">
@@ -53,7 +60,7 @@ export default async function OrderDetailsPage({ params }: Props) {
           <ServiceCard order={order} today={today} />
         </div>
         <div className="space-y-6">
-          <ActionsCard order={order} />
+          <ActionsCard order={order} teams={teams} canAssign={canAssign} />
           <HistoryCard order={order} today={today} />
         </div>
       </div>
@@ -174,12 +181,25 @@ function ServiceCard({ order, today }: { order: AdminOrderDetail; today: string 
   );
 }
 
-/** Team and status changes come with US-14 (Sprint 4) and US-15; until then this shows what will be possible. */
-function ActionsCard({ order }: { order: AdminOrderDetail }) {
+/** US-14 team assignment; status buttons come with US-15. */
+function ActionsCard({ order, teams, canAssign }: { order: AdminOrderDetail; teams: Team[]; canAssign: boolean }) {
   return (
     <Card title="الفريق والخطوة التالية">
       <dl className="space-y-4">
-        <Fact label="الفريق">{order.team?.name ?? <span className="font-normal text-muted">لم يُعيَّن بعد (تعيين الفرق في Sprint 4)</span>}</Fact>
+        <Fact label="الفريق">
+          <span data-testid="order-team">
+            {order.team?.name ?? <span className="font-normal text-muted">لم يُسند لفريق بعد</span>}
+          </span>
+        </Fact>
+        {canAssign && (
+          <AssignTeamForm
+            orderId={order.id}
+            version={order.version}
+            isNew={order.status === "NEW"}
+            currentTeamId={order.team?.id ?? null}
+            choices={teamChoices(teams, { category: order.service.category, cityId: order.city.id })}
+          />
+        )}
         <div>
           <dt className="text-sm text-muted">الخطوات المسموحة</dt>
           <dd className="mt-2 flex flex-wrap gap-2" data-testid="allowed-transitions">

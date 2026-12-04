@@ -212,6 +212,12 @@ class _Details extends StatelessWidget {
               if (details != null) SummaryRow(label: '', value: details),
               if (notes != null)
                 SummaryRow(label: l10n.trackingNotes, value: notes),
+              if (order.teamName != null)
+                SummaryRow(
+                  key: const Key('trackingTeam'),
+                  label: l10n.trackingTeam,
+                  value: order.teamName!,
+                ),
               const Divider(height: 24),
               SummaryRow(
                 label: l10n.totalInclVat,

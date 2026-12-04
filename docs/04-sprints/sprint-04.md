@@ -44,8 +44,8 @@
 - [x] API: `POST /admin/orders/{id}/assign` with `teamId` and `version`. `NEW` → `CONFIRMED` with its history row in one conditional write (status + version); re-assign while `CONFIRMED` keeps the status
 - [x] API: `422` for a team of another category (BR-04) or an inactive team; `409 ORDER_VERSION_CONFLICT` when `version` is stale
 - [x] API: `team` filled in on order responses (customer and admin); the `teamId` filter on `GET /admin/orders` (400 until now)
-- [ ] WEB: team dropdown on D3 (matching category only, the order's city first), team column and filter on D2
-- [ ] MOB: tracking screen shows the team name once confirmed
+- [x] WEB: team dropdown on D3 (matching category only, the order's city first), team column and filter on D2
+- [x] MOB: tracking screen shows the team name once confirmed
 
 ### US-15 · Update order status
 - [ ] API: `POST /admin/orders/{id}/status` with `status`, `version` and `reason`. Uses the same `changeStatus` and the lifecycle (`409 ORDER_INVALID_TRANSITION`). A reason is required to cancel
