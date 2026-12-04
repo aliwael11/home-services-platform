@@ -31,7 +31,7 @@
 - [x] Compare each built screen (M1–M12, D1–D6) with its mockup; log every difference as a backlog issue or as "accepted" ([design-review.md](../05-testing/design-review.md))
 
 ### B · Testing
-- [ ] Test plan (`docs/05-testing/test-plan.md`): end-to-end scenarios across the three apps, Arabic and English on mobile, RTL, error and offline cases, and the NFR checks (rate limits, auth expiry, health check)
+- [x] Test plan ([`docs/05-testing/test-plan.md`](../05-testing/test-plan.md)): end-to-end scenarios across the three apps, Arabic and English on mobile, RTL, error and offline cases, and the NFR checks (rate limits, auth expiry, health check)
 - [ ] Run the test plan locally, then again on staging. Bugs become issues with the `bug` label; *Must* bugs are fixed in this sprint
 - [ ] Mobile release build: `flutter build ios --release --no-codesign` passes, and the app runs on the simulator against the staging API (`--dart-define=API_BASE_URL=…`)
 
