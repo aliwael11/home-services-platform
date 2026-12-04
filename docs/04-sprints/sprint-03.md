@@ -38,15 +38,15 @@
 
 ### US-09 · See my orders
 - [x] API: `GET /orders` for the logged-in customer, newest first, paginated; never another customer's orders
-- [ ] MOB: "My Orders" (M9) replaces the placeholder: service, date, time, city, status chip; empty state; pull to refresh
+- [x] MOB: "My Orders" (M9) replaces the placeholder: service, date, time, city, status chip; empty state; pull to refresh
 
 ### US-10 · Track order status
 - [x] API: `GET /orders/{id}` with status history (`404` for someone else's order, not `403`, so IDs are not leaked)
-- [ ] MOB: order tracking (M10): progress tracker New → Confirmed → On the way → In progress → Completed; "Cancelled" with the reason
+- [x] MOB: order tracking (M10): progress tracker New → Confirmed → On the way → In progress → Completed; "Cancelled" with the reason
 
 ### US-11 · Cancel my order
 - [x] API: `POST /orders/{id}/cancel` with an optional reason; only `NEW` (BR-05), otherwise `409`
-- [ ] MOB: cancel button only on `NEW` orders, with a confirmation dialog; list and details refresh after cancel
+- [x] MOB: cancel button only on `NEW` orders, with a confirmation dialog; list and details refresh after cancel
 
 ### US-13 · View and filter orders (admin)
 - [ ] API: `GET /admin/orders` with filters (status, city, category, date range), search by order number or phone, pagination

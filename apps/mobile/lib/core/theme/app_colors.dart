@@ -14,6 +14,22 @@ abstract final class AppColors {
   static const error = Color(0xFFC62828);
 }
 
+/// Order status colors (docs/03-ui-design/README.md): text on a soft background.
+abstract final class StatusColors {
+  static const newText = Color(0xFF1E4FB3);
+  static const newBg = Color(0xFFEAF0FD);
+  static const confirmedText = Color(0xFF6A3DC8);
+  static const confirmedBg = Color(0xFFF1EBFC);
+  static const onTheWayText = Color(0xFF8A5300);
+  static const onTheWayBg = Color(0xFFFDF1D3);
+  static const inProgressText = Color(0xFF8A6417);
+  static const inProgressBg = Color(0xFFFBF3E4);
+  static const completedText = AppColors.primary;
+  static const completedBg = AppColors.primarySoft;
+  static const cancelledText = Color(0xFFC2410C);
+  static const cancelledBg = Color(0xFFFDECE4);
+}
+
 abstract final class AppRadius {
   static const card = 16.0;
   static const field = 14.0;

@@ -14,6 +14,8 @@ String errorMessage(AppLocalizations l10n, Object error) {
     'ORDER_SLOT_UNAVAILABLE' => l10n.errorSlotUnavailable,
     'SERVICE_UNAVAILABLE' || 'NOT_FOUND' => l10n.errorServiceUnavailable,
     'CITY_UNAVAILABLE' => l10n.errorCityUnavailable,
+    // Customers can only cancel, so a refused status change means exactly that.
+    'ORDER_INVALID_TRANSITION' => l10n.errorCannotCancel,
     ApiException.networkError => l10n.errorNetwork,
     _ => l10n.errorUnknown,
   };

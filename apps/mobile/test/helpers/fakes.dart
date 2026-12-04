@@ -8,6 +8,8 @@ import 'package:altamayoz_app/features/booking/data/booking_repository.dart';
 import 'package:altamayoz_app/features/booking/domain/booking.dart';
 import 'package:altamayoz_app/features/catalog/data/catalog_repository.dart';
 import 'package:altamayoz_app/features/catalog/domain/catalog.dart';
+import 'package:altamayoz_app/features/orders/data/orders_repository.dart';
+import 'package:altamayoz_app/features/orders/domain/order.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 const testCode = '123456';
@@ -34,6 +36,13 @@ class FakeBackend {
 
   /// Slot times reported as unavailable, for any date.
   Set<String> fullSlots = {};
+
+  /// My orders, newest first, with their timelines.
+  List<Order> orders = [];
+
+  /// Thrown by the next orders call.
+  ApiException? nextOrdersError;
+  final cancelRequests = <({String id, String? reason})>[];
 
   AppUser _customer(String phone) => user ??= AppUser(
     id: 'u1',
@@ -167,18 +176,156 @@ class FakeBookingRepository implements BookingRepository {
         .firstWhere((p) => p.$2.id == request['serviceOptionId']);
     final address = request['address']! as Map<String, Object?>;
     final city = sampleCities.firstWhere((c) => c.id == address['cityId']);
+    final number = 'TM-${1001 + backend.orders.length}';
+    final scheduled = DateTime.parse('${request['scheduledDate']}T00:00:00Z');
+    final created = DateTime.utc(2026, 12, 4, 9);
+    backend.orders.insert(
+      0,
+      Order(
+        id: 'order-${backend.orders.length + 1}',
+        orderNumber: number,
+        status: OrderStatus.newOrder,
+        serviceName: option.$1.name,
+        optionLabel: option.$2.label,
+        icon: option.$1.icon,
+        cityName: city.name,
+        district: address['district']! as String,
+        scheduledDate: scheduled,
+        timeSlot: request['timeSlot']! as String,
+        quotedPrice: option.$2.price,
+        createdAt: created,
+        history: [
+          StatusChange(
+            from: null,
+            to: OrderStatus.newOrder,
+            changedAt: created,
+          ),
+        ],
+      ),
+    );
     return PlacedOrder(
-      id: 'order-1',
-      orderNumber: 'TM-1001',
+      id: backend.orders.first.id,
+      orderNumber: number,
       serviceName: option.$1.name,
       optionLabel: option.$2.label,
       cityName: city.name,
       district: address['district']! as String,
-      scheduledDate: DateTime.parse('${request['scheduledDate']}T00:00:00Z'),
+      scheduledDate: scheduled,
       timeSlot: request['timeSlot']! as String,
       quotedPrice: option.$2.price,
     );
   }
+}
+
+/// `GET /orders` pages, details and cancel, over [FakeBackend.orders].
+class FakeOrdersRepository implements OrdersRepository {
+  FakeOrdersRepository(this.backend);
+  final FakeBackend backend;
+
+  void _throwIfQueued() {
+    final e = backend.nextOrdersError;
+    backend.nextOrdersError = null;
+    if (e != null) throw e;
+  }
+
+  @override
+  Future<OrderPage> listMine({int page = 1}) async {
+    _throwIfQueued();
+    const size = OrdersRepository.pageSize;
+    final all = backend.orders;
+    return OrderPage(
+      orders: all.skip((page - 1) * size).take(size).toList(),
+      page: page,
+      totalPages: (all.length / size).ceil(),
+    );
+  }
+
+  @override
+  Future<Order> getMine(String id) async {
+    _throwIfQueued();
+    return backend.orders.firstWhere(
+      (o) => o.id == id,
+      orElse: () => throw const ApiException(
+        status: 404,
+        code: 'NOT_FOUND',
+        title: 'Order not found',
+      ),
+    );
+  }
+
+  @override
+  Future<Order> cancel(String id, {String? reason}) async {
+    backend.cancelRequests.add((id: id, reason: reason));
+    _throwIfQueued();
+    final i = backend.orders.indexWhere((o) => o.id == id);
+    final o = backend.orders[i];
+    if (!o.canCancel) {
+      throw const ApiException(
+        status: 409,
+        code: 'ORDER_INVALID_TRANSITION',
+        title: 'This status change is not allowed',
+      );
+    }
+    final text = reason?.trim();
+    final why = text == null || text.isEmpty ? null : text;
+    final cancelled = sampleOrder(
+      id: o.id,
+      number: o.orderNumber,
+      status: OrderStatus.cancelled,
+      cancellationReason: why,
+      history: [
+        ...o.history,
+        StatusChange(
+          from: o.status,
+          to: OrderStatus.cancelled,
+          changedAt: DateTime.utc(2026, 12, 4, 10),
+          reason: why,
+        ),
+      ],
+    );
+    backend.orders[i] = cancelled;
+    return cancelled;
+  }
+}
+
+/// A water tank order in Abha, tomorrow 10:00; [history] defaults to the steps up to [status].
+Order sampleOrder({
+  required String id,
+  required String number,
+  OrderStatus status = OrderStatus.newOrder,
+  String? cancellationReason,
+  List<StatusChange>? history,
+}) {
+  final created = DateTime.utc(2026, 12, 4, 6, 15); // 09:15 in Riyadh
+  final reached = trackerSteps.take(trackerSteps.indexOf(status) + 1);
+  return Order(
+    id: id,
+    orderNumber: number,
+    status: status,
+    serviceName: const LocalizedText(
+      ar: 'تنظيف الخزانات',
+      en: 'Water tank cleaning',
+    ),
+    optionLabel: const LocalizedText(ar: 'خزان علوي', en: 'Rooftop tank'),
+    icon: 'water_drop',
+    cityName: const LocalizedText(ar: 'أبها', en: 'Abha'),
+    district: 'Al Mansak',
+    scheduledDate: DateTime.utc(2026, 12, 5),
+    timeSlot: '10:00',
+    quotedPrice: const Money(20000),
+    cancellationReason: cancellationReason,
+    createdAt: created,
+    history:
+        history ??
+        [
+          for (final (i, s) in reached.indexed)
+            StatusChange(
+              from: i == 0 ? null : trackerSteps[i - 1],
+              to: s,
+              changedAt: created.add(Duration(minutes: 10 * i)),
+            ),
+        ],
+  );
 }
 
 const _desc = LocalizedText(ar: 'وصف', en: 'Description');
@@ -250,4 +397,5 @@ List<Override> fakeOverrides(FakeBackend backend) => [
   profileRepositoryProvider.overrideWithValue(FakeProfileRepository(backend)),
   catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository(backend)),
   bookingRepositoryProvider.overrideWithValue(FakeBookingRepository(backend)),
+  ordersRepositoryProvider.overrideWithValue(FakeOrdersRepository(backend)),
 ];

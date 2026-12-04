@@ -15,7 +15,8 @@ import '../../features/booking/presentation/success_screen.dart';
 import '../../features/catalog/presentation/service_details_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/home/presentation/home_screen.dart';
-import '../../features/home/presentation/orders_screen.dart';
+import '../../features/orders/presentation/my_orders_screen.dart';
+import '../../features/orders/presentation/order_tracking_screen.dart';
 
 const _authPages = {'/login', '/otp'};
 
@@ -128,7 +129,19 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/orders', builder: (_, _) => const OrdersScreen()),
+              GoRoute(
+                path: '/orders',
+                builder: (_, _) => const MyOrdersScreen(),
+                routes: [
+                  // Inside the tab, so the bottom bar stays and back returns to the list.
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => OrderTrackingScreen(
+                      orderId: state.pathParameters['id']!,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           StatefulShellBranch(

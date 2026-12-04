@@ -77,7 +77,6 @@
   "logoutConfirmBody": "You'll need a new code to log in again on this device.",
   "retry": "Try again",
   "homeSubtitle": "Choose the right service for your home today",
-  "ordersEmpty": "Your orders will appear here.",
   "homeWelcome": "Welcome",
   "searchHint": "Search cleaning, pest control...",
   "categoryAll": "All",
@@ -156,5 +155,37 @@
   "backToHome": "Back to home",
   "errorSlotUnavailable": "This time is no longer available. Go back and choose another.",
   "errorServiceUnavailable": "This service is not available right now",
-  "errorCityUnavailable": "We don't serve this city right now"
+  "errorCityUnavailable": "We don't serve this city right now",
+  "ordersTabCurrent": "Current",
+  "ordersTabPast": "Past",
+  "ordersEmptyCurrent": "No current orders",
+  "ordersEmptyPast": "No past orders",
+  "ordersLoadMore": "Show more",
+  "statusNew": "New",
+  "statusConfirmed": "Confirmed",
+  "statusOnTheWay": "On the way",
+  "statusInProgress": "In progress",
+  "statusCompleted": "Completed",
+  "statusCancelled": "Cancelled",
+  "stepReceived": "Order received",
+  "trackingTitle": "Order status",
+  "trackingAddress": "Address",
+  "trackingNotes": "Notes",
+  "cancellationReason": "Reason: {reason}",
+  "@cancellationReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelOrder": "Cancel order",
+  "cancelDialogTitle": "Cancel this order?",
+  "cancelDialogBody": "You can cancel only before the order is confirmed.",
+  "cancelReasonHint": "Reason (optional)",
+  "keepOrder": "Keep order",
+  "confirmCancel": "Yes, cancel",
+  "orderCancelled": "Order cancelled",
+  "errorCannotCancel": "This order can no longer be cancelled.",
+  "errorOrderNotFound": "Order not found."
 }
