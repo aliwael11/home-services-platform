@@ -801,6 +801,9 @@ paths:
       tags: [Admin Teams]
       operationId: adminListTeams
       summary: List teams with workload counts
+      description: |
+        Active teams first, then by category and name. `activeOrders` counts orders that are
+        `CONFIRMED`, `ON_THE_WAY` or `IN_PROGRESS`; `completedOrders` counts `COMPLETED` ones.
       parameters:
         - name: category
           in: query
@@ -823,12 +826,14 @@ paths:
                   data:
                     type: array
                     items: { $ref: '#/components/schemas/Team' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [Admin Teams]
       operationId: adminCreateTeam
       summary: Create a team
+      description: New teams are active unless `isActive` is false. Names are unique.
       requestBody:
         required: true
         content:
@@ -847,12 +852,25 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: TEAM_NAME_TAKEN, another team has this name
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: CITY_UNAVAILABLE, the city is unknown or not served
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /admin/teams/{teamId}:
     patch:
       tags: [Admin Teams]
       operationId: adminUpdateTeam
       summary: Update or deactivate a team
+      description: |
+        Teams are never deleted: a deactivated team takes no new orders but keeps its orders and
+        history. The category can't change while the team has orders in progress (BR-04).
       parameters:
         - name: teamId
           in: path
@@ -877,6 +895,16 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: TEAM_NAME_TAKEN, another team has this name
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: CITY_UNAVAILABLE, or TEAM_HAS_ACTIVE_ORDERS when changing the category of a busy team
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   # ---------------------------------------------------------------- Admin reports
   /admin/stats:
@@ -1174,7 +1202,9 @@ components:
         isActive: { type: boolean }
         activeOrders: { type: integer }
         completedOrders: { type: integer }
-        averageRating: { type: ['number', 'null'] }
+        averageRating:
+          type: ['number', 'null']
+          description: Null until ratings arrive (US-21)
     TeamInput:
       type: object
       properties:

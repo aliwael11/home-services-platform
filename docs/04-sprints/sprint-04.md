@@ -35,9 +35,9 @@
 ## Task breakdown
 
 ### US-19 · Manage teams
-- [ ] API: `teams` table and migration (name, category, home city, active flag) and `orders.team_id` (nullable FK, indexed)
-- [ ] API: `GET /admin/teams` with active and completed order counts; `POST /admin/teams`; `PATCH /admin/teams/{id}` (edit, deactivate)
-- [ ] API: seed a few sample teams for local runs
+- [x] API: `teams` table and migration (name, category, home city, active flag) and `orders.team_id` (nullable FK, indexed)
+- [x] API: `GET /admin/teams` with active and completed order counts; `POST /admin/teams`; `PATCH /admin/teams/{id}` (edit, deactivate)
+- [x] API: seed a few sample teams for local runs
 - [ ] WEB: teams page (D5): team cards with category, city and counts; add/edit form; active toggle; the "الفرق" sidebar link goes live
 
 ### US-14 · Assign a team

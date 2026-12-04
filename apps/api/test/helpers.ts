@@ -65,7 +65,7 @@ export async function resetDatabase(prisma: PrismaService): Promise<void> {
       `Refusing to wipe database "${name}": not a *_test database`,
     );
   }
-  await prisma.$executeRaw`TRUNCATE order_status_history, orders, refresh_tokens, otp_codes, users, service_options, services, cities CASCADE`;
+  await prisma.$executeRaw`TRUNCATE order_status_history, orders, teams, refresh_tokens, otp_codes, users, service_options, services, cities CASCADE`;
 }
 
 export interface LoginResult {
