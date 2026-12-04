@@ -1,8 +1,8 @@
-# Staging setup (API and database)
+# Staging setup
 
 How to create the `staging` environment chosen in [ADR-0008](../adr/0008-staging-hosting.md). The accounts are created by the Product Owner, on free plans with no payment card. Secrets are typed into the hosts' settings only, never into the repository or a chat.
 
-The dashboard (Vercel) is added in the next task of [#88](https://github.com/aliwael11/home-services-platform/issues/88).
+Order: database, then API, then dashboard (the dashboard needs the API's URL).
 
 ## 1. Database: Neon
 
@@ -46,6 +46,31 @@ Render sets `PORT` itself; the image already sets `NODE_ENV=production`.
 
 4. **Create Web Service.** The first deploy builds the image (a few minutes), applies the migrations, runs both seeds and starts the API.
 
+## 3. Dashboard: Vercel
+
+1. Sign up at [vercel.com](https://vercel.com) with GitHub (Hobby plan), and allow access to the `home-services-platform` repository only.
+2. **Add New → Project**, import the repository, then:
+
+| Setting | Value |
+|---|---|
+| Project name | `altamayoz-dashboard-staging` |
+| Framework | Next.js (detected) |
+| Root directory | `apps/dashboard` |
+| Include files outside the root directory | **On** (default): the lockfile is at the repository root |
+| Install command | from [`apps/dashboard/vercel.json`](../../apps/dashboard/vercel.json): installs only the dashboard's workspace from the root lockfile |
+| Production branch | `main` |
+
+3. Environment variables (Production):
+
+| Variable | Value |
+|---|---|
+| `API_URL` | `https://altamayoz-api-staging.onrender.com/api/v1` (the Render URL + `/api/v1`) |
+| `TRUSTED_PROXY_HOPS` | `1`: Vercel overwrites `X-Forwarded-For` with the client's IP ([docs](https://vercel.com/docs/headers/request-headers)) |
+
+4. **Deploy.** Vercel builds every push to `main`, and skips the build when a commit doesn't touch the dashboard ([monorepos](https://vercel.com/docs/monorepos)).
+
+The build refuses a plain `http://` `API_URL` (localhost excepted), because admin passwords and tokens go to that URL. The session cookies are `HttpOnly`, `SameSite=Strict` and `Secure` in production builds.
+
 ## What the container does on each start
 
 [`apps/api/docker-start.sh`](../../apps/api/docker-start.sh):
@@ -60,6 +85,8 @@ curl https://altamayoz-api-staging.onrender.com/api/v1/health
 ```
 
 The first call after 15 idle minutes can take about a minute (the free instance wakes up). Then `{"status":"ok","database":"up"}`.
+
+Then open the Vercel URL and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`: the orders page shows the six demo orders.
 
 ## Notes
 
