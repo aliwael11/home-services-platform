@@ -12,6 +12,7 @@ import {
   PAYMENT_LABELS,
   PAYMENT_STATUS_LABELS,
   riyadhToday,
+  starsLabel,
   STATUS_LABELS,
   vatBreakdown,
   whatsappUrl,
@@ -64,6 +65,7 @@ export default async function OrderDetailsPage({ params }: Props) {
         </div>
         <div className="space-y-6">
           <ActionsCard order={order} teams={teams} canAssign={canAssign} />
+          {order.status === "COMPLETED" && <RatingCard order={order} today={today} />}
           <HistoryCard order={order} today={today} />
         </div>
       </div>
@@ -233,6 +235,35 @@ function ActionsCard({ order, teams, canAssign }: { order: AdminOrderDetail; tea
         </div>
         {order.cancellationReason && <Fact label="سبب الإلغاء">{order.cancellationReason}</Fact>}
       </dl>
+    </Card>
+  );
+}
+
+/** US-21: the customer's rating, once the order is completed. */
+function RatingCard({ order, today }: { order: AdminOrderDetail; today: string }) {
+  const { rating } = order;
+  return (
+    <Card
+      title="تقييم العميل"
+      aside={rating && <p className="text-sm text-muted">{formatMoment(rating.createdAt, today)}</p>}
+    >
+      {rating ? (
+        <div data-testid="order-rating">
+          <p className="text-2xl tracking-wider" role="img" aria-label={starsLabel(rating.stars)}>
+            <span className="text-accent">{"★".repeat(rating.stars)}</span>
+            <span className="text-outline">{"★".repeat(5 - rating.stars)}</span>
+          </p>
+          {rating.comment ? (
+            <p className="mt-3 whitespace-pre-line">{rating.comment}</p>
+          ) : (
+            <p className="mt-3 text-sm text-muted">بدون تعليق</p>
+          )}
+        </div>
+      ) : (
+        <p data-testid="order-rating" className="text-sm text-muted">
+          لم يقيّم العميل الطلب بعد.
+        </p>
+      )}
     </Card>
   );
 }

@@ -8,6 +8,9 @@ import {
   formatSlot,
   formatVisit,
   localPhone,
+  ratingCountLabel,
+  starsLabel,
+  teamRatingLabel,
   riyadhToday,
   STATUS_CLASSES,
   STATUS_LABELS,
@@ -92,5 +95,26 @@ describe("money and contact helpers", () => {
     expect(localPhone("+966551234567")).toBe("0551234567");
     expect(localPhone("+201001234567")).toBe("+201001234567");
     expect(whatsappUrl("+966551234567")).toBe("https://wa.me/966551234567");
+  });
+});
+
+describe("ratings (US-21)", () => {
+  it("counts ratings the Arabic way", () => {
+    expect(ratingCountLabel(1)).toBe("تقييم واحد");
+    expect(ratingCountLabel(2)).toBe("تقييمان");
+    expect(ratingCountLabel(3)).toBe("3 تقييمات");
+    expect(ratingCountLabel(10)).toBe("10 تقييمات");
+    expect(ratingCountLabel(11)).toBe("11 تقييماً");
+    expect(ratingCountLabel(250)).toBe("250 تقييماً");
+  });
+
+  it("shows a team's average with one decimal and the count", () => {
+    expect(teamRatingLabel(4.3, 3)).toBe("★ 4.3 · 3 تقييمات");
+    expect(teamRatingLabel(4, 1)).toBe("★ 4.0 · تقييم واحد");
+    expect(teamRatingLabel(null, 0)).toBe("لا تقييمات بعد");
+  });
+
+  it("labels stars for screen readers", () => {
+    expect(starsLabel(4)).toBe("4 من 5");
   });
 });
