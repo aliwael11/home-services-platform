@@ -49,7 +49,8 @@ export function formatSlot(hhmm: string): string {
 const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000; // UTC+3, no DST
 
 /** Today's date in Riyadh, "YYYY-MM-DD". */
-export const riyadhToday = (now: Date = new Date()) => new Date(now.getTime() + RIYADH_OFFSET_MS).toISOString().slice(0, 10);
+export const riyadhToday = (now: Date = new Date()) =>
+  new Date(now.getTime() + RIYADH_OFFSET_MS).toISOString().slice(0, 10);
 
 const dayMonth = new Intl.DateTimeFormat("ar-u-nu-latn-ca-gregory", {
   weekday: "long",
@@ -68,7 +69,8 @@ export function formatDay(date: string, today: string): string {
 }
 
 /** The visit: "اليوم، 4:00 م". */
-export const formatVisit = (date: string, slot: string, today: string) => `${formatDay(date, today)}، ${formatSlot(slot)}`;
+export const formatVisit = (date: string, slot: string, today: string) =>
+  `${formatDay(date, today)}، ${formatSlot(slot)}`;
 
 /** A moment (ISO, UTC) in Riyadh time: "اليوم، 9:15 ص" or "الخميس 3 ديسمبر، 9:15 ص". */
 export function formatMoment(iso: string, today: string): string {

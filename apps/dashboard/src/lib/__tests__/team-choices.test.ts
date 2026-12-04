@@ -35,11 +35,7 @@ describe("teamChoices (US-14)", () => {
   });
 
   it("puts the other city's team first when the order is there", () => {
-    expect(teamChoices(teams, { category: "CLEANING", cityId: ABHA.id }).map((c) => c.id)).toEqual([
-      "t3",
-      "t2",
-      "t1",
-    ]);
+    expect(teamChoices(teams, { category: "CLEANING", cityId: ABHA.id }).map((c) => c.id)).toEqual(["t3", "t2", "t1"]);
   });
 
   it("is empty when no active team serves the category", () => {
