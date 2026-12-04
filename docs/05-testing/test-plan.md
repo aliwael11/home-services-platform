@@ -208,4 +208,6 @@ Filled in during the runs. "Local" first, then "Staging" on the deployed `main`.
 
 All five bugs were *Should* and are fixed in the PR that records this run; no *Must* bug was found.
 
+**Mobile release build (local, 2026-12-04):** `flutter build ios --release --no-codesign` passes (`Runner.app`, 19.8 MB). Running it against the staging API waits for staging.
+
 Each run adds a row per case (or per failed case, with "all others pass"), with the date, the commit tested and any issue links.
