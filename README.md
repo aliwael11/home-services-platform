@@ -2,7 +2,7 @@
 
 > A full-stack platform for booking and managing home services (cleaning, pest control, pigeon control) across the Asir region, Saudi Arabia.
 
-**Status:** 🟡 Sprint 2 (catalog & booking) done: customers browse services without login and book with cash on mobile. Sprint 3 next.
+**Status:** 🟡 Sprint 3 (order lifecycle) done: customers follow and cancel their orders on mobile; admins see, filter and open every order in the dashboard. Sprint 4 next.
 
 | App | Tech | Purpose |
 |---|---|---|
@@ -90,6 +90,7 @@ Workflow, branching and commit conventions: [CONTRIBUTING.md](CONTRIBUTING.md).
 - [ ] **Phase 3** — Sprints: API → mobile app → dashboard
   - [x] [Sprint 1](docs/04-sprints/sprint-01.md) — Authentication: OTP login, profile, logout, admin login
   - [x] [Sprint 2](docs/04-sprints/sprint-02.md) — Catalog & booking: browse services, details, book with cash
+  - [x] [Sprint 3](docs/04-sprints/sprint-03.md) — Order lifecycle: my orders, tracking, cancel, admin orders table and details
 - [ ] **Phase 4** — Release 1.0: testing, deployment, demo
 
 ## License
