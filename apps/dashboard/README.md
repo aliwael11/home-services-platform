@@ -1,36 +1,16 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AL TAMAYOZ — Admin Dashboard (Next.js)
 
-## Getting Started
-
-First, run the development server:
+Arabic-only (RTL) admin dashboard: orders (D2/D3), services and prices (D4), teams (D5) and reports (D6). Server components and server actions; the browser never talks to the API directly, and the session lives in HttpOnly cookies ([ADR-0004](../../docs/adr/0004-authentication.md)).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp apps/dashboard/.env.example apps/dashboard/.env.local   # from the repository root
+npm run dev:dashboard                                     # http://localhost:3001 (the API on :3000)
+npm run test -w apps/dashboard && npm run lint -w apps/dashboard
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Meaning |
+|---|---|
+| `API_URL` | Where the dashboard's server reaches the API. A production build refuses plain `http://` except localhost |
+| `TRUSTED_PROXY_HOPS` | Proxies that set `X-Forwarded-For` (0 locally, 1 on Vercel) |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Staging runs on Vercel: [staging-setup.md](../../docs/06-operations/staging-setup.md) ([ADR-0008](../../docs/adr/0008-staging-hosting.md)).
