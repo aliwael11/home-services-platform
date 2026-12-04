@@ -24,11 +24,7 @@ export function decodeAccessToken(token: string): AccessTokenPayload | null {
 }
 
 /** True for an admin token that is still valid for at least `marginSeconds`. */
-export function isUsableAdminToken(
-  token: string | undefined,
-  nowMs = Date.now(),
-  marginSeconds = 30,
-): boolean {
+export function isUsableAdminToken(token: string | undefined, nowMs = Date.now(), marginSeconds = 30): boolean {
   if (!token) return false;
   const payload = decodeAccessToken(token);
   return payload?.role === "ADMIN" && payload.exp * 1000 > nowMs + marginSeconds * 1000;

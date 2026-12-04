@@ -15,19 +15,26 @@ export interface TeamWorkload {
   completedOrders: number;
 }
 
-/** OpenAPI `Team`. Ratings arrive with US-21, so `averageRating` is null for now. */
-export interface TeamResponse extends TeamWorkload {
+/** Customer ratings of the team's orders (US-21). `averageRating` is null until the first one. */
+export interface TeamRatings {
+  /** Rounded to one decimal, e.g. 4.3. */
+  averageRating: number | null;
+  ratingCount: number;
+}
+
+/** OpenAPI `Team`. */
+export interface TeamResponse extends TeamWorkload, TeamRatings {
   id: string;
   name: string;
   category: ServiceCategory;
   city: CityResponse;
   isActive: boolean;
-  averageRating: number | null;
 }
 
 export function toTeamResponse(
   t: TeamWithCity,
   workload: TeamWorkload = { activeOrders: 0, completedOrders: 0 },
+  ratings: TeamRatings = { averageRating: null, ratingCount: 0 },
 ): TeamResponse {
   return {
     id: t.id,
@@ -36,6 +43,6 @@ export function toTeamResponse(
     city: toCityResponse(t.city),
     isActive: t.isActive,
     ...workload,
-    averageRating: null,
+    ...ratings,
   };
 }

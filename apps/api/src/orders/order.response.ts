@@ -5,6 +5,7 @@ import type {
   OrderStatusHistory,
   PaymentMethod,
   PaymentStatus,
+  Rating,
   Service,
   ServiceCategory,
   ServiceOption,
@@ -21,9 +22,23 @@ export type OrderWithRelations = Order & {
   city: City;
   serviceOption: ServiceOption & { service: Service };
   team: { id: string; name: string } | null;
+  rating: Rating | null;
 };
 
-/** OpenAPI `Order`. `team` is null until assigned (US-14); rating comes with US-21. */
+/** OpenAPI `Rating` (US-21). */
+export interface RatingResponse {
+  stars: number;
+  comment: string | null;
+  createdAt: string;
+}
+
+export const toRatingResponse = (r: Rating): RatingResponse => ({
+  stars: r.stars,
+  comment: r.comment,
+  createdAt: r.createdAt.toISOString(),
+});
+
+/** OpenAPI `Order`. `team` is null until assigned (US-14), `rating` until the customer rates (US-21). */
 export interface OrderResponse {
   id: string;
   orderNumber: string;
@@ -50,7 +65,7 @@ export interface OrderResponse {
   notes: string | null;
   team: { id: string; name: string } | null;
   cancellationReason: string | null;
-  rating: null;
+  rating: RatingResponse | null;
   createdAt: string;
 }
 
@@ -107,7 +122,7 @@ export function toOrderResponse(o: OrderWithRelations): OrderResponse {
     notes: o.notes,
     team: o.team && { id: o.team.id, name: o.team.name },
     cancellationReason: o.cancellationReason,
-    rating: null,
+    rating: o.rating && toRatingResponse(o.rating),
     createdAt: o.createdAt.toISOString(),
   };
 }

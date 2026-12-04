@@ -40,7 +40,12 @@ export function TeamForm({ team, cities }: { team?: Team; cities: City[] }) {
             className={field}
           />
         </Field>
-        <Field label="القسم" name="category" error={errors.category} hint={busy ? "لديه طلبات جارية: لا يمكن تغيير القسم الآن" : undefined}>
+        <Field
+          label="القسم"
+          name="category"
+          error={errors.category}
+          hint={busy ? "لديه طلبات جارية: لا يمكن تغيير القسم الآن" : undefined}
+        >
           <select
             id="team-category"
             name="category"

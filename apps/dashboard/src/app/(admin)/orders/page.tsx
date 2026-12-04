@@ -14,7 +14,14 @@ import {
   riyadhToday,
   STATUS_LABELS,
 } from "@/lib/orders/format";
-import { canonicalOrdersHref, hasFilters, ordersHref, pageWindow, parseFilters, type OrderFilters } from "@/lib/orders/query";
+import {
+  canonicalOrdersHref,
+  hasFilters,
+  ordersHref,
+  pageWindow,
+  parseFilters,
+  type OrderFilters,
+} from "@/lib/orders/query";
 import { ORDER_STATUSES, SERVICE_CATEGORIES, type AdminOrder, type City } from "@/lib/orders/types";
 import { StatusPill } from "./status-pill";
 
@@ -50,9 +57,7 @@ export default async function OrdersPage({
           <div className="p-12 text-center" data-testid="orders-empty">
             <p className="font-semibold">{hasFilters(filters) ? "لا توجد طلبات تطابق البحث" : "لا توجد طلبات بعد"}</p>
             <p className="mt-2 text-muted">
-              {hasFilters(filters)
-                ? "جرّب تغيير الفلاتر أو مسحها."
-                : "ستظهر هنا طلبات العملاء عند الحجز من التطبيق."}
+              {hasFilters(filters) ? "جرّب تغيير الفلاتر أو مسحها." : "ستظهر هنا طلبات العملاء عند الحجز من التطبيق."}
             </p>
           </div>
         ) : (
@@ -60,13 +65,21 @@ export default async function OrdersPage({
             <table className="w-full min-w-[1000px] text-start">
               <thead className="bg-background text-sm text-muted">
                 <tr>
-                  {["رقم الطلب", "العميل + جوال", "الخدمة + الخيار", "المدينة + الحي", "الموعد", "المبلغ", "الدفع", "الفريق", "الحالة"].map(
-                    (h) => (
-                      <th key={h} scope="col" className="px-5 py-4 text-start font-medium">
-                        {h}
-                      </th>
-                    ),
-                  )}
+                  {[
+                    "رقم الطلب",
+                    "العميل + جوال",
+                    "الخدمة + الخيار",
+                    "المدينة + الحي",
+                    "الموعد",
+                    "المبلغ",
+                    "الدفع",
+                    "الفريق",
+                    "الحالة",
+                  ].map((h) => (
+                    <th key={h} scope="col" className="px-5 py-4 text-start font-medium">
+                      {h}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
@@ -125,7 +138,8 @@ function OrderRow({ order: o, today }: { order: AdminOrder; today: string }) {
   );
 }
 
-const field = "rounded-xl border border-outline bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none";
+const field =
+  "rounded-xl border border-outline bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none";
 
 /** A plain GET form: the filters live in the URL, so a filtered view can be bookmarked or shared. */
 function Filters({ filters, cities, teams }: { filters: OrderFilters; cities: City[]; teams: Team[] }) {
@@ -195,7 +209,10 @@ function Filters({ filters, cities, teams }: { filters: OrderFilters; cities: Ci
         إلى
         <input name="dateTo" type="date" defaultValue={filters.dateTo} className={field} />
       </label>
-      <button type="submit" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-light">
+      <button
+        type="submit"
+        className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-light"
+      >
         تطبيق
       </button>
       {hasFilters(filters) && (

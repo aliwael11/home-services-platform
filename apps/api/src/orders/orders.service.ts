@@ -18,9 +18,11 @@ import {
 } from './domain/booking-rules';
 import { CreateOrderDto } from './dto/create-order.dto';
 import {
+  AlreadyRatedError,
   CityUnavailableError,
   IdempotencyKeyReusedError,
   InvalidTransitionError,
+  OrderNotCompletedError,
   OrderNotFoundError,
   PaymentMethodUnavailableError,
   ServiceUnavailableError,
@@ -34,9 +36,11 @@ import {
   OrderResponse,
   OrderWithHistory,
   OrderWithRelations,
+  RatingResponse,
   timeColumn,
   toOrderDetailResponse,
   toOrderResponse,
+  toRatingResponse,
 } from './order.response';
 import { OrdersRepository } from './orders.repository';
 
@@ -155,6 +159,22 @@ export class OrdersService {
       reason: reason ?? null,
     });
     return toOrderResponse(updated);
+  }
+
+  /** POST /orders/{id}/rating (US-21): once, and only when COMPLETED. */
+  async rateMine(
+    customerId: string,
+    id: string,
+    stars: number,
+    comment: string | undefined,
+  ): Promise<RatingResponse> {
+    const order = await this.findMine(customerId, id);
+    if (order.rating) throw new AlreadyRatedError();
+    // COMPLETED is final (PRD §6.3), so the check can't go stale before the insert.
+    if (order.status !== 'COMPLETED') throw new OrderNotCompletedError();
+    const rating = await this.repo.createRating(id, stars, comment ?? null);
+    if (!rating) throw new AlreadyRatedError(); // a parallel request won
+    return toRatingResponse(rating);
   }
 
   private async findMine(

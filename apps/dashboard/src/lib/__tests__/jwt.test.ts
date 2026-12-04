@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { decodeAccessToken, isUsableAdminToken } from "../jwt";
 
 const NOW = Date.UTC(2026, 11, 3, 12, 0, 0);
-const b64url = (o: object) =>
-  btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64url = (o: object) => btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const token = (payload: object) => `${b64url({ alg: "HS256" })}.${b64url(payload)}.sig`;
 const inSeconds = (s: number) => Math.floor(NOW / 1000) + s;
 
@@ -16,9 +15,8 @@ describe("decodeAccessToken", () => {
     });
   });
 
-  it.each(["", "abc", "a.b.c", "a.!!!.c", token({ sub: "u1", role: "ROOT", exp: 1 })])(
-    "returns null for %j",
-    (t) => expect(decodeAccessToken(t)).toBeNull(),
+  it.each(["", "abc", "a.b.c", "a.!!!.c", token({ sub: "u1", role: "ROOT", exp: 1 })])("returns null for %j", (t) =>
+    expect(decodeAccessToken(t)).toBeNull(),
   );
 });
 

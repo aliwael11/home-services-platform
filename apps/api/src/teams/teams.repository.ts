@@ -2,7 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { TeamNameTakenError } from './teams.errors';
-import { TeamWithCity, TeamWorkload, WORK_IN_PROGRESS } from './team.response';
+import {
+  TeamRatings,
+  TeamWithCity,
+  TeamWorkload,
+  WORK_IN_PROGRESS,
+} from './team.response';
 
 const withCity = { city: true } as const;
 
@@ -63,6 +68,26 @@ export class TeamsRepository {
       byTeam.set(r.teamId!, w);
     }
     return byTeam;
+  }
+
+  /** Average stars and rating count per team (US-21), in one query. Teams without ratings are absent. */
+  async ratings(teamIds: string[]): Promise<Map<string, TeamRatings>> {
+    const rows = await this.prisma.$queryRaw<
+      { teamId: string; average: number; count: number }[]
+    >`
+      SELECT o.team_id AS "teamId",
+             ROUND(AVG(r.stars), 1)::float8 AS average,
+             COUNT(*)::int AS count
+      FROM ratings r
+      JOIN orders o ON o.id = r.order_id
+      WHERE o.team_id = ANY(${teamIds}::uuid[])
+      GROUP BY o.team_id`;
+    return new Map(
+      rows.map((r) => [
+        r.teamId,
+        { averageRating: r.average, ratingCount: r.count },
+      ]),
+    );
   }
 
   private async uniqueName<T>(write: () => Promise<T>): Promise<T> {

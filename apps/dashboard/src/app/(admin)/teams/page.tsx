@@ -71,7 +71,10 @@ function TeamCard({ team: t }: { team: Team }) {
           data-testid="team-state"
           className={`flex items-center gap-1.5 text-sm ${t.isActive ? "text-primary" : "text-muted"}`}
         >
-          <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${t.isActive ? "bg-primary" : "border border-muted"}`} />
+          <span
+            aria-hidden
+            className={`h-2.5 w-2.5 rounded-full ${t.isActive ? "bg-primary" : "border border-muted"}`}
+          />
           {t.isActive ? "نشط" : "متوقف"}
         </span>
       </div>

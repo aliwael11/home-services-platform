@@ -15,6 +15,8 @@ export const OrderErrorCode = {
   TEAM_CATEGORY_MISMATCH: 'TEAM_CATEGORY_MISMATCH',
   PRICE_REQUIRED: 'ORDER_PRICE_REQUIRED',
   CLOSED: 'ORDER_CLOSED',
+  NOT_COMPLETED: 'ORDER_NOT_COMPLETED',
+  ALREADY_RATED: 'ORDER_ALREADY_RATED',
 } as const;
 
 const rule = (code: string, title: string, detail?: string) =>
@@ -109,6 +111,29 @@ export class OrderClosedError extends AppError {
       HttpStatus.CONFLICT,
       'This order is closed',
       'Completed and cancelled orders cannot be changed.',
+    );
+  }
+}
+
+/** US-21: only a completed order can be rated. */
+export class OrderNotCompletedError extends AppError {
+  constructor() {
+    super(
+      OrderErrorCode.NOT_COMPLETED,
+      HttpStatus.CONFLICT,
+      'This order is not completed yet',
+      'An order can be rated once it is completed.',
+    );
+  }
+}
+
+/** US-21: one rating per order; it can't be changed. */
+export class AlreadyRatedError extends AppError {
+  constructor() {
+    super(
+      OrderErrorCode.ALREADY_RATED,
+      HttpStatus.CONFLICT,
+      'This order is already rated',
     );
   }
 }

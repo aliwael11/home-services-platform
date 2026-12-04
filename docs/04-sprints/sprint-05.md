@@ -32,13 +32,13 @@
 ## Task breakdown
 
 ### Chores (Sprint 4 retro)
-- [ ] Dashboard `.prettierrc` with `printWidth: 120`; check that it leaves the current files unchanged
+- [x] Dashboard `.prettierrc` with `printWidth: 120`; check that it leaves the current files unchanged
 - [ ] Look into why `nest --watch` misses new files; document the fix or the workaround in the API README
 
 ### US-21 · Rate a completed order
-- [ ] API: `ratings` table and migration (one per order: unique `order_id`, stars 1–5, optional comment up to 1000 characters)
-- [ ] API: `POST /orders/{id}/rating`. Only the order's customer, only when `COMPLETED`; a second rating gets `409`. The rating is added to the customer's and the admin's order responses
-- [ ] API: the team's average rating and rating count on `GET /admin/teams`
+- [x] API: `ratings` table and migration (one per order: unique `order_id`, stars 1–5, optional comment up to 1000 characters)
+- [x] API: `POST /orders/{id}/rating`. Only the order's customer, only when `COMPLETED`; a second rating gets `409`. The rating is added to the customer's and the admin's order responses
+- [x] API: the team's average rating and rating count on `GET /admin/teams`
 - [ ] MOB: rate from the tracking screen of a completed order (stars and an optional comment); after sending, the screen shows the rating instead of the form
 - [ ] WEB: the rating on D3 and the team average on D5
 

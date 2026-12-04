@@ -6,11 +6,7 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "تسجيل الدخول · التميز" };
 
 /** D1 · US-12: staff login. */
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ from?: string }>;
-}) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const { from } = await searchParams;
 
   return (
@@ -30,8 +26,8 @@ export default async function LoginPage({
         <div className="max-w-lg">
           <h2 className="text-4xl font-bold">لوحة إدارة العمليات</h2>
           <p className="mt-4 text-lg leading-relaxed text-white/80">
-            إدارة متكاملة لطلبات التنظيف، مكافحة الحشرات، وتركيب طارد الحمام، وتوزيع الفرق الميدانية في
-            جميع مدن منطقة عسير.
+            إدارة متكاملة لطلبات التنظيف، مكافحة الحشرات، وتركيب طارد الحمام، وتوزيع الفرق الميدانية في جميع مدن منطقة
+            عسير.
           </p>
         </div>
         <p className="text-sm text-white/60">© التميز للخدمات المنزلية</p>

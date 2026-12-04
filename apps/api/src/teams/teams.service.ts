@@ -65,7 +65,13 @@ export class TeamsService {
 
   private async withWorkload(teams: TeamWithCity[]): Promise<TeamResponse[]> {
     if (teams.length === 0) return [];
-    const workload = await this.repo.workload(teams.map((t) => t.id));
-    return teams.map((t) => toTeamResponse(t, workload.get(t.id)));
+    const ids = teams.map((t) => t.id);
+    const [workload, ratings] = await Promise.all([
+      this.repo.workload(ids),
+      this.repo.ratings(ids),
+    ]);
+    return teams.map((t) =>
+      toTeamResponse(t, workload.get(t.id), ratings.get(t.id)),
+    );
   }
 }

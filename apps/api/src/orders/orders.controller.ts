@@ -20,7 +20,12 @@ import { Slot } from './domain/booking-rules';
 import { CancelOrderDto } from './dto/cancel-order.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { TimeSlotsQuery } from './dto/time-slots.query';
-import { OrderDetailResponse, OrderResponse } from './order.response';
+import { RateOrderDto } from './dto/rate-order.dto';
+import {
+  OrderDetailResponse,
+  OrderResponse,
+  RatingResponse,
+} from './order.response';
 import { OrdersService } from './orders.service';
 
 @Controller()
@@ -79,5 +84,15 @@ export class OrdersController {
     @Body() body: CancelOrderDto,
   ): Promise<OrderResponse> {
     return this.orders.cancelMine(user.id, orderId, body.reason);
+  }
+
+  @Roles('CUSTOMER')
+  @Post('orders/:orderId/rating')
+  rateMine(
+    @CurrentUser() user: AuthUser,
+    @Param('orderId') orderId: string,
+    @Body() body: RateOrderDto,
+  ): Promise<RatingResponse> {
+    return this.orders.rateMine(user.id, orderId, body.stars, body.comment);
   }
 }
