@@ -10,7 +10,11 @@ import 'package:altamayoz_app/features/catalog/data/catalog_repository.dart';
 import 'package:altamayoz_app/features/catalog/domain/catalog.dart';
 import 'package:altamayoz_app/features/orders/data/orders_repository.dart';
 import 'package:altamayoz_app/features/orders/domain/order.dart';
+import 'package:altamayoz_app/features/notifications/data/devices_repository.dart';
+import 'package:altamayoz_app/features/notifications/data/push_platform.dart';
 import 'package:flutter_riverpod/misc.dart';
+
+import 'dart:async';
 
 const testCode = '123456';
 
@@ -44,6 +48,10 @@ class FakeBackend {
   ApiException? nextOrdersError;
   final cancelRequests = <({String id, String? reason})>[];
   final rateRequests = <({String id, int stars, String? comment})>[];
+
+  /// Push tokens sent to `POST /me/devices`.
+  final registeredDevices = <String>[];
+  final push = FakePushPlatform();
 
   AppUser _customer(String phone) => user ??= AppUser(
     id: 'u1',
@@ -433,4 +441,58 @@ List<Override> fakeOverrides(FakeBackend backend) => [
   catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository(backend)),
   bookingRepositoryProvider.overrideWithValue(FakeBookingRepository(backend)),
   ordersRepositoryProvider.overrideWithValue(FakeOrdersRepository(backend)),
+  devicesRepositoryProvider.overrideWithValue(FakeDevicesRepository(backend)),
+  pushPlatformProvider.overrideWithValue(backend.push),
 ];
+
+class FakeDevicesRepository implements DevicesRepository {
+  FakeDevicesRepository(this.backend);
+  final FakeBackend backend;
+
+  @override
+  Future<void> register(String token) async =>
+      backend.registeredDevices.add(token);
+}
+
+/// The phone's push service: tests decide the answers and send taps and messages.
+class FakePushPlatform implements PushPlatform {
+  bool granted = true;
+  String? token = 'apns-token-1';
+  int permissionRequests = 0;
+
+  /// The tap that "launched the app".
+  PushData? launchTap;
+
+  final _tokens = StreamController<String>.broadcast();
+  final _messages = StreamController<PushData>.broadcast();
+  final _taps = StreamController<PushData>.broadcast();
+
+  void rotateToken(String value) {
+    token = value;
+    _tokens.add(value);
+  }
+
+  void message(PushData data) => _messages.add(data);
+  void tap(PushData data) => _taps.add(data);
+
+  @override
+  Future<PushData?> ready() async => launchTap;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return granted;
+  }
+
+  @override
+  Future<String?> getToken() async => granted ? token : null;
+
+  @override
+  Stream<String> get tokens => _tokens.stream;
+
+  @override
+  Stream<PushData> get messages => _messages.stream;
+
+  @override
+  Stream<PushData> get taps => _taps.stream;
+}
