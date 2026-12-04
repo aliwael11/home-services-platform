@@ -991,6 +991,11 @@ paths:
       tags: [Admin Reports]
       operationId: adminGetStats
       summary: KPIs and breakdowns for a period
+      description: |
+        US-22. Counts orders whose **service date** (`scheduledDate`) is in the period, the
+        same date the orders list filters on, so both agree. Both ends are inclusive; the
+        period is at most 366 days.
+        Field error codes: `INVALID_DATE`, `BEFORE_DATE_FROM`, `PERIOD_TOO_LONG`.
       parameters:
         - name: dateFrom
           in: query
@@ -999,6 +1004,7 @@ paths:
         - name: dateTo
           in: query
           required: true
+          description: On or after `dateFrom`.
           schema: { type: string, format: date }
       responses:
         '200':
@@ -1457,11 +1463,20 @@ components:
           required: [new, inProgress, completed, cancelled, revenue]
           properties:
             new: { type: integer }
-            inProgress: { type: integer }
+            inProgress:
+              type: integer
+              description: '`CONFIRMED`, `ON_THE_WAY` and `IN_PROGRESS`.'
             completed: { type: integer }
             cancelled: { type: integer }
-            revenue: { $ref: '#/components/schemas/Money' }
+            revenue:
+              description: >-
+                Completed orders only: the final price, else the quoted price (BR-07);
+                an order with neither adds 0.
+              allOf: [{ $ref: '#/components/schemas/Money' }]
         byCity:
+          description: >-
+            Orders of every status per city, most orders first. Cities without orders in
+            the period are left out. `byService` follows the same rules.
           type: array
           items:
             type: object

@@ -50,7 +50,7 @@
 - [x] MOB: tapping a notification opens `/orders/{id}`, also when the app was closed; demoed with `xcrun simctl push`
 
 ### US-22 · Operations overview
-- [ ] API: `GET /admin/stats?dateFrom&dateTo`: new, in-progress and completed counts, revenue from completed orders (final price, or the quoted price when there is none), and breakdowns by city and by service, all in halalas
+- [x] API: `GET /admin/stats?dateFrom&dateTo`: new, in-progress and completed counts, revenue from completed orders (final price, or the quoted price when there is none), and breakdowns by city and by service, all in halalas
 - [ ] WEB: overview page (D6): period picker (this week, this month, custom), KPI cards and the two breakdown tables; the "التقارير" sidebar link goes live
 
 ## Definition of Done
