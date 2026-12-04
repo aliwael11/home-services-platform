@@ -1,7 +1,7 @@
 /** Sidebar entries; `href: null` = not built yet ("قريباً"). */
 export const NAV = [
   { label: "الطلبات", href: "/orders" },
-  { label: "الخدمات والأسعار", href: null },
+  { label: "الخدمات والأسعار", href: "/services" },
   { label: "الفرق", href: "/teams" },
   { label: "التقارير", href: null },
 ] as const;

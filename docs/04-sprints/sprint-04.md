@@ -54,11 +54,11 @@
 
 ### US-17 · Manage services and options
 - [x] API: `GET/POST /admin/services`, `PATCH/DELETE /admin/services/{id}`, `POST/PATCH/DELETE …/options/{id}`. Deleting soft-deletes (`deleted_at`); price changes never touch existing orders (BR-03)
-- [ ] WEB: services and pricing page (D4): services grouped by category, options with price or "after inspection", add/edit forms (Arabic + English names)
+- [x] WEB: services and pricing page (D4): services grouped by category, options with price or "after inspection", add/edit forms (Arabic + English names)
 
 ### US-18 · Show or hide a service
 - [x] API: `is_visible` through `PATCH /admin/services/{id}`; hidden services disappear from `GET /services` at once and can't be booked (BR-06)
-- [ ] WEB: visibility toggle on D4
+- [x] WEB: visibility toggle on D4
 
 ### US-21 · Rate a completed order (stretch)
 - [ ] API: `POST /orders/{id}/rating` once per `COMPLETED` order (1–5 stars and a comment); rating shown on admin order and team average
