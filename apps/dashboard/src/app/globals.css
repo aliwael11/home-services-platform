@@ -14,6 +14,18 @@
   --color-error: #ba1a1a;
   --color-error-soft: #fdecec;
   --font-sans: var(--font-plex), system-ui, sans-serif;
+
+  /* Order status pills (same values as the mobile StatusColors). */
+  --color-st-new: #1e4fb3;
+  --color-st-new-bg: #eaf0fd;
+  --color-st-confirmed: #6a3dc8;
+  --color-st-confirmed-bg: #f1ebfc;
+  --color-st-on-the-way: #8a5300;
+  --color-st-on-the-way-bg: #fdf1d3;
+  --color-st-in-progress: #8a6417;
+  --color-st-in-progress-bg: #fbf3e4;
+  --color-st-cancelled: #c2410c;
+  --color-st-cancelled-bg: #fdece4;
 }
 
 body {
