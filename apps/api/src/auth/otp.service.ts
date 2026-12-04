@@ -33,6 +33,9 @@ export interface OtpLoginResult extends AuthTokens {
 export class OtpService {
   private readonly logger = new Logger(OtpService.name);
   private readonly pepper: string;
+  /** Staging demo only (env.ts refuses these anywhere else). */
+  private readonly demoPhones: ReadonlySet<string>;
+  private readonly demoCode: string | undefined;
 
   constructor(
     private readonly otpCodes: OtpCodesRepository,
@@ -42,6 +45,8 @@ export class OtpService {
     config: ConfigService<Env, true>,
   ) {
     this.pepper = config.get('OTP_PEPPER', { infer: true });
+    this.demoPhones = new Set(config.get('DEMO_OTP_PHONES', { infer: true }));
+    this.demoCode = config.get('DEMO_OTP_CODE', { infer: true });
   }
 
   async requestCode(rawPhone: string): Promise<void> {
@@ -67,7 +72,10 @@ export class OtpService {
       throw new OtpRateLimitedError(oldest + HOUR_MS - now.getTime());
     }
 
-    const code = generateOtp();
+    const demoCode =
+      this.demoCode && this.demoPhones.has(phone) ? this.demoCode : undefined;
+    const isDemo = demoCode !== undefined;
+    const code = demoCode ?? generateOtp();
     await this.otpCodes.create({
       phone,
       codeHash: hashOtp(phone, code, this.pepper),
@@ -77,7 +85,10 @@ export class OtpService {
       phone,
       `رمز الدخول إلى التميز: ${code}\nAL TAMAYOZ login code: ${code}`,
     );
-    this.logger.log({ phone: maskPhone(phone) }, 'OTP sent');
+    this.logger.log(
+      { phone: maskPhone(phone), demo: isDemo || undefined },
+      'OTP sent',
+    );
   }
 
   async verifyCode(rawPhone: string, code: string): Promise<OtpLoginResult> {
