@@ -1,0 +1,227 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getOrder } from "@/lib/orders/api";
+import {
+  actorLabel,
+  CATEGORY_LABELS,
+  formatMoment,
+  formatMoney,
+  formatVisit,
+  PAYMENT_LABELS,
+  PAYMENT_STATUS_LABELS,
+  riyadhToday,
+  STATUS_LABELS,
+  vatBreakdown,
+  whatsappUrl,
+} from "@/lib/orders/format";
+import type { AdminOrderDetail } from "@/lib/orders/types";
+import { StatusPill } from "../status-pill";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const order = await getOrder((await params).id);
+  return { title: `${order.orderNumber} · التميز` };
+}
+
+/** D3 · US-16: everything about one order, to answer a customer's call. */
+export default async function OrderDetailsPage({ params }: Props) {
+  const order = await getOrder((await params).id);
+  const today = riyadhToday();
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-4">
+        <Link
+          href="/orders"
+          aria-label="رجوع إلى الطلبات"
+          className="grid h-11 w-11 place-items-center rounded-xl border border-outline bg-surface text-xl hover:bg-background"
+        >
+          →
+        </Link>
+        <h1 className="text-3xl font-bold">
+          تفاصيل الطلب <span dir="ltr">{order.orderNumber}</span>
+        </h1>
+        <StatusPill status={order.status} />
+        <p className="ms-auto text-sm text-muted">أُنشئ {formatMoment(order.createdAt, today)}</p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="space-y-6">
+          <CustomerCard order={order} />
+          <AddressCard order={order} />
+          <ServiceCard order={order} today={today} />
+        </div>
+        <div className="space-y-6">
+          <ActionsCard order={order} />
+          <HistoryCard order={order} today={today} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Card({ title, children, aside }: { title?: string; children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-outline bg-surface p-6">
+      {title && (
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold">{title}</h2>
+          {aside}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="mt-1 font-semibold">{children}</dd>
+    </div>
+  );
+}
+
+function CustomerCard({ order }: { order: AdminOrderDetail }) {
+  const { customer } = order;
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="grid h-14 w-14 place-items-center rounded-full bg-primary-soft text-xl font-bold text-primary">
+          {(customer.fullName ?? "ع").charAt(0)}
+        </div>
+        <div className="flex-1">
+          <p className="text-lg font-bold">{customer.fullName ?? "عميل بدون اسم"}</p>
+          <p dir="ltr" className="text-end text-muted" data-testid="customer-phone">
+            {customer.phone}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <a
+            href={`tel:${customer.phone}`}
+            className="rounded-xl bg-primary-soft px-4 py-2 text-sm font-semibold text-primary hover:bg-primary hover:text-white"
+          >
+            اتصال
+          </a>
+          <a
+            href={whatsappUrl(customer.phone)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl border border-outline px-4 py-2 text-sm font-semibold hover:bg-background"
+          >
+            واتساب
+          </a>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function AddressCard({ order }: { order: AdminOrderDetail }) {
+  const hasPin = order.latitude !== null && order.longitude !== null;
+  return (
+    <Card title="العنوان والموقع" aside={<p>{`${order.city.name.ar} — ${order.district}`}</p>}>
+      <dl className="grid gap-4 sm:grid-cols-2">
+        <Fact label="تفاصيل العنوان">{order.addressDetails ?? "—"}</Fact>
+        <Fact label="ملاحظات العميل">{order.notes ?? "لا توجد ملاحظات"}</Fact>
+      </dl>
+      <div className="mt-4 rounded-xl bg-primary-soft p-4 text-sm">
+        {hasPin ? (
+          <a
+            href={`https://www.google.com/maps?q=${order.latitude},${order.longitude}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-primary hover:underline"
+          >
+            📍 فتح موقع العميل على الخريطة
+          </a>
+        ) : (
+          <p className="text-muted">لم يحدد العميل موقعاً على الخريطة؛ اعتمد على المدينة والحي.</p>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function ServiceCard({ order, today }: { order: AdminOrderDetail; today: string }) {
+  const price = order.finalPrice ?? order.quotedPrice;
+  const vat = price && vatBreakdown(price.amount);
+  return (
+    <Card title="تفاصيل الخدمة والدفع">
+      <dl className="grid gap-5 border-t border-outline pt-5 sm:grid-cols-2">
+        <Fact label="الخدمة والخيار">
+          {order.service.serviceName.ar} — {order.service.optionLabel.ar}
+        </Fact>
+        <Fact label="القسم">{CATEGORY_LABELS[order.service.category]}</Fact>
+        <Fact label="موعد الخدمة">{formatVisit(order.scheduledDate, order.timeSlot, today)}</Fact>
+        <Fact label="طريقة الدفع">
+          {PAYMENT_LABELS[order.paymentMethod]} · {PAYMENT_STATUS_LABELS[order.paymentStatus]}
+        </Fact>
+        {vat && (
+          <Fact label="السعر + الضريبة (15%)">
+            {formatMoney({ amount: vat.base, currency: "SAR" })} + {formatMoney({ amount: vat.vat, currency: "SAR" })}
+          </Fact>
+        )}
+        <Fact label={order.finalPrice ? "الإجمالي النهائي" : "الإجمالي المتوقع"}>
+          <span className="text-2xl font-bold text-primary" data-testid="order-total">
+            {formatMoney(price)}
+          </span>
+        </Fact>
+      </dl>
+    </Card>
+  );
+}
+
+/** Team and status changes come with US-14 (Sprint 4) and US-15; until then this shows what will be possible. */
+function ActionsCard({ order }: { order: AdminOrderDetail }) {
+  return (
+    <Card title="الفريق والخطوة التالية">
+      <dl className="space-y-4">
+        <Fact label="الفريق">{order.team?.name ?? <span className="font-normal text-muted">لم يُعيَّن بعد (تعيين الفرق في Sprint 4)</span>}</Fact>
+        <div>
+          <dt className="text-sm text-muted">الخطوات المسموحة</dt>
+          <dd className="mt-2 flex flex-wrap gap-2" data-testid="allowed-transitions">
+            {order.allowedTransitions.length === 0 ? (
+              <span className="text-muted">لا شيء؛ الطلب {STATUS_LABELS[order.status]}.</span>
+            ) : (
+              order.allowedTransitions.map((s) => (
+                <span key={s} className="rounded-full border border-outline px-3 py-1 text-sm">
+                  {STATUS_LABELS[s]}
+                </span>
+              ))
+            )}
+          </dd>
+        </div>
+        {order.cancellationReason && <Fact label="سبب الإلغاء">{order.cancellationReason}</Fact>}
+      </dl>
+    </Card>
+  );
+}
+
+function HistoryCard({ order, today }: { order: AdminOrderDetail; today: string }) {
+  // Newest first, as in the design.
+  const entries = [...order.history].reverse();
+  return (
+    <Card title="سجل الحالات">
+      <ol className="space-y-5" data-testid="status-history">
+        {entries.map((h, i) => (
+          <li key={`${h.changedAt}-${h.toStatus}`} className="flex gap-3">
+            <span
+              aria-hidden
+              className={`mt-1.5 h-3 w-3 shrink-0 rounded-full ${i === 0 ? "bg-primary ring-4 ring-primary-soft" : "bg-outline"}`}
+            />
+            <div>
+              <p className="font-semibold">{STATUS_LABELS[h.toStatus]}</p>
+              <p className="text-sm text-muted">
+                {actorLabel(h.changedBy)} • {formatMoment(h.changedAt, today)}
+              </p>
+              {h.reason && <p className="mt-1 text-sm">السبب: {h.reason}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}

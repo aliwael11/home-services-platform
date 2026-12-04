@@ -1,0 +1,218 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { listCities, listOrders } from "@/lib/orders/api";
+import {
+  CATEGORY_LABELS,
+  formatFullDate,
+  formatMoney,
+  formatVisit,
+  localPhone,
+  PAYMENT_LABELS,
+  riyadhToday,
+  STATUS_LABELS,
+} from "@/lib/orders/format";
+import { canonicalOrdersHref, hasFilters, ordersHref, pageWindow, parseFilters, type OrderFilters } from "@/lib/orders/query";
+import { ORDER_STATUSES, SERVICE_CATEGORIES, type AdminOrder, type City } from "@/lib/orders/types";
+import { StatusPill } from "./status-pill";
+
+export const metadata: Metadata = { title: "إدارة الطلبات · التميز" };
+
+/** D2 · US-13: every order, filtered and searched through the URL, newest first. */
+export default async function OrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const clean = canonicalOrdersHref(params);
+  if (clean) redirect(clean);
+  const filters = parseFilters(params);
+  const [orders, cities] = await Promise.all([listOrders(filters), listCities()]);
+  const today = riyadhToday();
+  const { page, pageSize, totalItems, totalPages } = orders.meta;
+  const from = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(page * pageSize, totalItems);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-3xl font-bold">إدارة الطلبات</h1>
+        <p className="text-muted">اليوم: {formatFullDate(today)}</p>
+      </div>
+
+      <Filters filters={filters} cities={cities} />
+
+      <section className="overflow-hidden rounded-2xl border border-outline bg-surface">
+        {orders.data.length === 0 ? (
+          <div className="p-12 text-center" data-testid="orders-empty">
+            <p className="font-semibold">{hasFilters(filters) ? "لا توجد طلبات تطابق البحث" : "لا توجد طلبات بعد"}</p>
+            <p className="mt-2 text-muted">
+              {hasFilters(filters)
+                ? "جرّب تغيير الفلاتر أو مسحها."
+                : "ستظهر هنا طلبات العملاء عند الحجز من التطبيق."}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1000px] text-start">
+              <thead className="bg-background text-sm text-muted">
+                <tr>
+                  {["رقم الطلب", "العميل + جوال", "الخدمة + الخيار", "المدينة + الحي", "الموعد", "المبلغ", "الدفع", "الفريق", "الحالة"].map(
+                    (h) => (
+                      <th key={h} scope="col" className="px-5 py-4 text-start font-medium">
+                        {h}
+                      </th>
+                    ),
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {orders.data.map((o) => (
+                  <OrderRow key={o.id} order={o} today={today} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-outline px-5 py-4">
+          <p className="text-sm text-muted">
+            عرض {from}–{to} من {totalItems} طلب
+          </p>
+          {totalPages > 1 && <Pagination filters={filters} page={page} totalPages={totalPages} />}
+        </footer>
+      </section>
+    </div>
+  );
+}
+
+function OrderRow({ order: o, today }: { order: AdminOrder; today: string }) {
+  const isNew = o.status === "NEW";
+  return (
+    <tr
+      data-order={o.orderNumber}
+      className={`border-t border-outline align-top ${isNew ? "bg-st-new-bg/60" : "hover:bg-background"}`}
+    >
+      <td className="px-5 py-4">
+        <Link href={`/orders/${o.id}`} className="whitespace-nowrap font-bold text-primary hover:underline" dir="ltr">
+          {o.orderNumber}
+        </Link>
+      </td>
+      <td className="px-5 py-4">
+        <p className="font-semibold">{o.customer.fullName ?? "عميل"}</p>
+        <p dir="ltr" className="text-end text-sm text-muted">
+          {localPhone(o.customer.phone)}
+        </p>
+      </td>
+      <td className="px-5 py-4">
+        <p>{o.service.serviceName.ar}</p>
+        <p className="text-sm text-muted">{o.service.optionLabel.ar}</p>
+      </td>
+      <td className="px-5 py-4">
+        <p>{o.city.name.ar}</p>
+        <p className="text-sm text-muted">{o.district}</p>
+      </td>
+      <td className="whitespace-nowrap px-5 py-4">{formatVisit(o.scheduledDate, o.timeSlot, today)}</td>
+      <td className="whitespace-nowrap px-5 py-4 font-semibold">{formatMoney(o.finalPrice ?? o.quotedPrice)}</td>
+      <td className="whitespace-nowrap px-5 py-4 text-sm">{PAYMENT_LABELS[o.paymentMethod]}</td>
+      <td className="px-5 py-4 text-sm text-muted">{o.team?.name ?? "—"}</td>
+      <td className="px-5 py-4">
+        <StatusPill status={o.status} />
+      </td>
+    </tr>
+  );
+}
+
+const field = "rounded-xl border border-outline bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none";
+
+/** A plain GET form: the filters live in the URL, so a filtered view can be bookmarked or shared. */
+function Filters({ filters, cities }: { filters: OrderFilters; cities: City[] }) {
+  return (
+    <form action="/orders" className="flex flex-wrap items-end gap-3 rounded-2xl border border-outline bg-surface p-5">
+      <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm text-muted">
+        بحث
+        <input
+          name="q"
+          type="search"
+          defaultValue={filters.q}
+          maxLength={50}
+          placeholder="رقم الطلب أو رقم الجوال…"
+          className={field}
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-sm text-muted">
+        الحالة
+        <select name="status" defaultValue={filters.status ?? ""} className={field}>
+          <option value="">كل الحالات</option>
+          {ORDER_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {STATUS_LABELS[s]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-sm text-muted">
+        المدينة
+        <select name="cityId" defaultValue={filters.cityId ?? ""} className={field}>
+          <option value="">كل مدن عسير</option>
+          {cities.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name.ar}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-sm text-muted">
+        القسم
+        <select name="category" defaultValue={filters.category ?? ""} className={field}>
+          <option value="">كل الأقسام</option>
+          {SERVICE_CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {CATEGORY_LABELS[c]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-sm text-muted">
+        موعد الخدمة من
+        <input name="dateFrom" type="date" defaultValue={filters.dateFrom} className={field} />
+      </label>
+      <label className="flex flex-col gap-1 text-sm text-muted">
+        إلى
+        <input name="dateTo" type="date" defaultValue={filters.dateTo} className={field} />
+      </label>
+      <button type="submit" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-light">
+        تطبيق
+      </button>
+      {hasFilters(filters) && (
+        <Link href="/orders" className="px-2 py-2.5 text-sm font-medium text-muted hover:text-ink">
+          مسح الفلاتر
+        </Link>
+      )}
+    </form>
+  );
+}
+
+function Pagination({ filters, page, totalPages }: { filters: OrderFilters; page: number; totalPages: number }) {
+  const box = "grid h-10 min-w-10 place-items-center rounded-xl border px-2 text-sm font-medium";
+  return (
+    <nav aria-label="الصفحات" className="flex items-center gap-2">
+      {pageWindow(page, totalPages).map((p, i) =>
+        p === null ? (
+          <span key={`gap-${i}`} className="px-1 text-muted">
+            …
+          </span>
+        ) : (
+          <Link
+            key={p}
+            href={ordersHref(filters, { page: p })}
+            aria-current={p === page ? "page" : undefined}
+            className={`${box} ${p === page ? "border-primary bg-primary text-white" : "border-outline hover:bg-background"}`}
+          >
+            {p}
+          </Link>
+        ),
+      )}
+    </nav>
+  );
+}

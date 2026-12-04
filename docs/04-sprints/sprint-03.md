@@ -50,11 +50,12 @@
 
 ### US-13 · View and filter orders (admin)
 - [x] API: `GET /admin/orders` with filters (status, city, category, date range), search by order number or phone, pagination
-- [ ] WEB: orders page (D2): table, filters in the URL query (shareable links), new orders highlighted, Arabic and English
+- [x] WEB: orders page (D2): table, filters in the URL query (shareable links), new orders highlighted, Arabic and English
+  - Note: the dashboard UI is Arabic only for now; services and cities carry both names in the API, so an English toggle can come later without API changes.
 
 ### US-16 · View order details (admin)
 - [x] API: `GET /admin/orders/{id}`: customer, address, notes, price, payment, team (empty until Sprint 4), full history with who changed what
-- [ ] WEB: order details page (D3)
+- [x] WEB: order details page (D3)
 
 ### US-15 · Update order status (stretch)
 - [ ] API: `POST /admin/orders/{id}/status` using the same `changeStatus`; cancel requires a reason; `COMPLETED` blocked while the price is `null` (BR-07)

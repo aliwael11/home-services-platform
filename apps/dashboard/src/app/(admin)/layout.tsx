@@ -1,33 +1,42 @@
+import Link from "next/link";
 import { Logo } from "@/app/logo";
+import { countNewOrders } from "@/lib/orders/api";
 import { logout } from "./actions";
 import { currentAdmin } from "./current-admin";
 
-const nav = [
-  { label: "الطلبات", soon: false },
-  { label: "الخدمات والأسعار", soon: true },
-  { label: "الفرق", soon: true },
-  { label: "التقارير", soon: true },
-];
+const soon = ["الخدمات والأسعار", "الفرق", "التقارير"];
 
 /** Shell for every admin page: sidebar + top bar with the admin's name and logout. */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await currentAdmin();
+  // The badge is a nice-to-have: if it fails, the page still loads.
+  const newOrders = await countNewOrders().catch(() => null);
 
   return (
     <div className="flex min-h-screen">
       <aside className="hidden w-64 shrink-0 border-e border-outline bg-surface p-6 md:block">
         <Logo />
         <nav className="mt-10 space-y-1" aria-label="القائمة الرئيسية">
-          {nav.map((item, i) => (
-            <span
-              key={item.label}
-              aria-current={i === 0 ? "page" : undefined}
-              className={`flex items-center justify-between rounded-xl px-4 py-3 ${
-                i === 0 ? "bg-primary-soft font-semibold text-primary" : "text-muted"
-              }`}
-            >
-              {item.label}
-              {item.soon && <span className="text-xs">قريباً</span>}
+          <Link
+            href="/orders"
+            aria-current="page"
+            className="flex items-center justify-between rounded-xl bg-primary-soft px-4 py-3 font-semibold text-primary"
+          >
+            الطلبات
+            {!!newOrders && (
+              <span
+                className="grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-xs text-white"
+                aria-label={`${newOrders} طلبات جديدة`}
+                data-testid="new-orders-badge"
+              >
+                {newOrders}
+              </span>
+            )}
+          </Link>
+          {soon.map((label) => (
+            <span key={label} className="flex items-center justify-between rounded-xl px-4 py-3 text-muted">
+              {label}
+              <span className="text-xs">قريباً</span>
             </span>
           ))}
         </nav>
