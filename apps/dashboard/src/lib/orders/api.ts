@@ -37,3 +37,22 @@ export function assignTeam(orderId: string, teamId: string, version: number): Pr
     body: { teamId, version },
   });
 }
+
+/** US-15: move the order one step (the API checks the lifecycle and BR-07). */
+export function changeStatus(
+  orderId: string,
+  body: { status: string; version: number; reason?: string },
+): Promise<AdminOrderDetail> {
+  return adminApi(`/admin/orders/${encodeURIComponent(orderId)}/status`, {
+    method: "POST",
+    body,
+  });
+}
+
+/** US-15 / BR-07: set the final price in halalas. */
+export function setFinalPrice(orderId: string, amount: number, version: number): Promise<AdminOrderDetail> {
+  return adminApi(`/admin/orders/${encodeURIComponent(orderId)}/price`, {
+    method: "PATCH",
+    body: { amount, version },
+  });
+}

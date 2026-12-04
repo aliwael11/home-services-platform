@@ -19,7 +19,10 @@ import {
 import type { AdminOrderDetail } from "@/lib/orders/types";
 import type { Team } from "@/lib/teams/types";
 import { StatusPill } from "../status-pill";
+import { isOpen, statusActions } from "@/lib/orders/status-actions";
 import { AssignTeamForm } from "./assign-team-form";
+import { FinalPriceForm } from "./final-price-form";
+import { StatusActionsForm } from "./status-actions-form";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -181,7 +184,7 @@ function ServiceCard({ order, today }: { order: AdminOrderDetail; today: string 
   );
 }
 
-/** US-14 team assignment; status buttons come with US-15. */
+/** US-14 team assignment, US-15 status buttons and the final price (BR-07). */
 function ActionsCard({ order, teams, canAssign }: { order: AdminOrderDetail; teams: Team[]; canAssign: boolean }) {
   return (
     <Card title="الفريق والخطوة التالية">
@@ -197,20 +200,34 @@ function ActionsCard({ order, teams, canAssign }: { order: AdminOrderDetail; tea
             version={order.version}
             isNew={order.status === "NEW"}
             currentTeamId={order.team?.id ?? null}
-            choices={teamChoices(teams, { category: order.service.category, cityId: order.city.id })}
+            choices={teamChoices(teams, {
+              category: order.service.category,
+              cityId: order.city.id,
+            })}
+          />
+        )}
+        {order.quotedPrice === null && isOpen(order.status) && (
+          <FinalPriceForm
+            key={`price-${order.version}`}
+            orderId={order.id}
+            version={order.version}
+            finalPrice={order.finalPrice}
           />
         )}
         <div>
-          <dt className="text-sm text-muted">الخطوات المسموحة</dt>
-          <dd className="mt-2 flex flex-wrap gap-2" data-testid="allowed-transitions">
-            {order.allowedTransitions.length === 0 ? (
-              <span className="text-muted">لا شيء؛ الطلب {STATUS_LABELS[order.status]}.</span>
+          <dt className="mb-2 text-sm text-muted">الخطوة التالية</dt>
+          <dd>
+            {isOpen(order.status) ? (
+              <StatusActionsForm
+                key={`status-${order.version}`}
+                orderId={order.id}
+                version={order.version}
+                actions={statusActions(order)}
+              />
             ) : (
-              order.allowedTransitions.map((s) => (
-                <span key={s} className="rounded-full border border-outline px-3 py-1 text-sm">
-                  {STATUS_LABELS[s]}
-                </span>
-              ))
+              <span className="text-muted" data-testid="order-closed">
+                لا شيء؛ الطلب {STATUS_LABELS[order.status]}.
+              </span>
             )}
           </dd>
         </div>
