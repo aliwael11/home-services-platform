@@ -8,6 +8,7 @@ Map<String, Object?> _json({
   String status = 'NEW',
   Object? history,
   Object? team,
+  Object? rating,
 }) => {
   'id': 'o1',
   'orderNumber': 'TM-1001',
@@ -30,6 +31,7 @@ Map<String, Object?> _json({
   'notes': null,
   'cancellationReason': null,
   'team': team,
+  'rating': rating,
   'createdAt': '2026-12-04T06:15:00.000Z',
   'history': ?history,
 };
@@ -50,6 +52,43 @@ void main() {
       _json(status: 'CONFIRMED', team: {'id': 't1', 'name': 'فريق التنظيف 1'}),
     );
     expect(o.teamName, 'فريق التنظيف 1');
+  });
+
+  group('rating (US-21)', () {
+    test('a completed order without a rating can be rated', () {
+      final o = Order.fromJson(_json(status: 'COMPLETED'));
+      expect(o.rating, isNull);
+      expect(o.canRate, isTrue);
+    });
+
+    test('reads the rating; a rated order cannot be rated again', () {
+      final o = Order.fromJson(
+        _json(
+          status: 'COMPLETED',
+          rating: {
+            'stars': 4,
+            'comment': 'شغل ممتاز',
+            'createdAt': '2026-12-04T10:00:00.000Z',
+          },
+        ),
+      );
+      expect(o.rating?.stars, 4);
+      expect(o.rating?.comment, 'شغل ممتاز');
+      expect(o.rating?.createdAt, DateTime.utc(2026, 12, 4, 10));
+      expect(o.canRate, isFalse);
+    });
+
+    test('only completed orders can be rated', () {
+      for (final s in [
+        'NEW',
+        'CONFIRMED',
+        'ON_THE_WAY',
+        'IN_PROGRESS',
+        'CANCELLED',
+      ]) {
+        expect(Order.fromJson(_json(status: s)).canRate, isFalse, reason: s);
+      }
+    });
   });
 
   test('parses the timeline and finds when each step was reached', () {

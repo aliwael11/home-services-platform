@@ -77,3 +77,47 @@ String riyadhTimeLabel(AppLocalizations l10n, DateTime moment) {
       '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
   return slotLabel(l10n, hhmm);
 }
+
+/// One to five gold stars (US-21). With [onChanged], each star is a button that sets the
+/// rating; without it, they only show [value].
+class Stars extends StatelessWidget {
+  const Stars({super.key, required this.value, this.size = 20, this.onChanged});
+
+  final int value;
+  final double size;
+  final ValueChanged<int>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final onChanged = this.onChanged;
+    final stars = [
+      for (var i = 1; i <= 5; i++)
+        if (onChanged == null)
+          _star(i)
+        else
+          IconButton(
+            key: Key('star-$i'),
+            tooltip: l10n.rateStarsLabel(i),
+            onPressed: () => onChanged(i),
+            icon: _star(i),
+          ),
+    ];
+    return onChanged == null
+        ? Semantics(
+            label: l10n.rateStarsLabel(value),
+            excludeSemantics: true,
+            child: Row(mainAxisSize: MainAxisSize.min, children: stars),
+          )
+        : Row(mainAxisAlignment: MainAxisAlignment.center, children: stars);
+  }
+
+  Widget _star(int i) => Icon(
+    i <= value ? Icons.star_rounded : Icons.star_outline_rounded,
+    size: size,
+    // Empty stars stay gold while picking, so the five targets are easy to see.
+    color: i <= value || onChanged != null
+        ? AppColors.accent
+        : AppColors.border,
+  );
+}

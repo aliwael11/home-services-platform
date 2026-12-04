@@ -188,5 +188,21 @@
   "confirmCancel": "Yes, cancel",
   "orderCancelled": "Order cancelled",
   "errorCannotCancel": "This order can no longer be cancelled.",
-  "errorOrderNotFound": "Order not found."
+  "errorOrderNotFound": "Order not found.",
+  "rateOrder": "Rate the service",
+  "rateTitle": "How was your experience?",
+  "rateStarsLabel": "{stars} of 5 stars",
+  "@rateStarsLabel": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "rateCommentHint": "Add a comment about the service (optional)…",
+  "rateSend": "Send rating",
+  "rateThanks": "Thanks for your rating",
+  "yourRating": "Your rating",
+  "errorAlreadyRated": "You already rated this order.",
+  "errorNotCompleted": "You can rate the order once it is completed."
 }

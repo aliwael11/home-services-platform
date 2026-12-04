@@ -43,6 +43,7 @@ class FakeBackend {
   /// Thrown by the next orders call.
   ApiException? nextOrdersError;
   final cancelRequests = <({String id, String? reason})>[];
+  final rateRequests = <({String id, int stars, String? comment})>[];
 
   AppUser _customer(String phone) => user ??= AppUser(
     id: 'u1',
@@ -286,6 +287,36 @@ class FakeOrdersRepository implements OrdersRepository {
     backend.orders[i] = cancelled;
     return cancelled;
   }
+
+  @override
+  Future<Rating> rate(String id, {required int stars, String? comment}) async {
+    backend.rateRequests.add((id: id, stars: stars, comment: comment));
+    _throwIfQueued();
+    final i = backend.orders.indexWhere((o) => o.id == id);
+    final o = backend.orders[i];
+    if (o.rating != null) {
+      throw const ApiException(
+        status: 409,
+        code: 'ORDER_ALREADY_RATED',
+        title: 'This order is already rated',
+      );
+    }
+    final text = comment?.trim();
+    final rating = Rating(
+      stars: stars,
+      comment: text == null || text.isEmpty ? null : text,
+      createdAt: DateTime.utc(2026, 12, 4, 10),
+    );
+    backend.orders[i] = sampleOrder(
+      id: o.id,
+      number: o.orderNumber,
+      status: o.status,
+      teamName: o.teamName,
+      rating: rating,
+      history: o.history,
+    );
+    return rating;
+  }
 }
 
 /// A water tank order in Abha, tomorrow 10:00; [history] defaults to the steps up to [status].
@@ -295,6 +326,7 @@ Order sampleOrder({
   OrderStatus status = OrderStatus.newOrder,
   String? cancellationReason,
   String? teamName,
+  Rating? rating,
   List<StatusChange>? history,
 }) {
   final created = DateTime.utc(2026, 12, 4, 6, 15); // 09:15 in Riyadh
@@ -316,6 +348,7 @@ Order sampleOrder({
     quotedPrice: const Money(20000),
     cancellationReason: cancellationReason,
     teamName: teamName,
+    rating: rating,
     createdAt: created,
     history:
         history ??

@@ -13,7 +13,8 @@ import '../application/orders_providers.dart';
 import '../domain/order.dart';
 import 'orders_widgets.dart';
 
-/// M10 · US-10 / US-11: an order's progress, details, and cancel while it is new.
+/// M10 · US-10 / US-11 / US-21: an order's progress and details, cancel while it is
+/// new, and rate it (M11) once it is completed.
 class OrderTrackingScreen extends ConsumerStatefulWidget {
   const OrderTrackingScreen({super.key, required this.orderId});
 
@@ -26,6 +27,7 @@ class OrderTrackingScreen extends ConsumerStatefulWidget {
 
 class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   bool _cancelling = false;
+  bool _rating = false;
 
   void _back() => context.canPop() ? context.pop() : context.go('/orders');
 
@@ -52,6 +54,36 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         ..invalidate(myOrdersProvider);
     } finally {
       if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
+  Future<void> _rate(Order order) async {
+    final input = await showModalBottomSheet<_RatingInput>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      // Above the tab bar, like the M11 design.
+      useRootNavigator: true,
+      builder: (_) => _RateSheet(order: order),
+    );
+    if (input == null || !mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _rating = true);
+    try {
+      await ref
+          .read(myOrdersProvider.notifier)
+          .rate(widget.orderId, stars: input.stars, comment: input.comment);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.rateThanks)));
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(l10n, e))));
+      // Already rated (another device) or no longer rateable: show what it is now.
+      if (e.code != ApiException.networkError) {
+        ref.invalidate(orderDetailProvider(widget.orderId));
+      }
+    } finally {
+      if (mounted) setState(() => _rating = false);
     }
   }
 
@@ -109,7 +141,28 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
-      bottomNavigationBar: loaded != null && loaded.canCancel
+      bottomNavigationBar: loaded != null && loaded.canRate
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: FilledButton.icon(
+                  key: const Key('rateOrderButton'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: _rating ? null : () => _rate(loaded),
+                  icon: _rating
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.star_rounded),
+                  label: Text(l10n.rateOrder),
+                ),
+              ),
+            )
+          : loaded != null && loaded.canCancel
           ? SafeArea(
               top: false,
               child: Padding(
@@ -152,6 +205,7 @@ class _Details extends StatelessWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final details = order.addressDetails;
     final notes = order.notes;
+    final rating = order.rating;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -227,6 +281,27 @@ class _Details extends StatelessWidget {
             ],
           ),
         ),
+        if (rating != null) ...[
+          const SizedBox(height: 12),
+          BookingCard(
+            key: const Key('yourRating'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.yourRating,
+                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                Stars(value: rating.stars, size: 24),
+                if (rating.comment case final comment?) ...[
+                  const SizedBox(height: 8),
+                  Text(comment, style: text.bodyMedium),
+                ],
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -453,6 +528,97 @@ class _CancelDialogState extends State<_CancelDialog> {
           child: Text(l10n.confirmCancel),
         ),
       ],
+    );
+  }
+}
+
+typedef _RatingInput = ({int stars, String comment});
+
+/// M11 · US-21: stars and an optional comment. Returns them, or null if dismissed.
+class _RateSheet extends StatefulWidget {
+  const _RateSheet({required this.order});
+
+  final Order order;
+
+  @override
+  State<_RateSheet> createState() => _RateSheetState();
+}
+
+class _RateSheetState extends State<_RateSheet> {
+  final _comment = TextEditingController();
+  int _stars = 0;
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final lang = Localizations.localeOf(context).languageCode;
+
+    return Padding(
+      // Keeps the comment field above the keyboard.
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        20 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.rateTitle,
+              textAlign: TextAlign.center,
+              style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${widget.order.serviceName.of(lang)} • '
+              '${widget.order.orderNumber}',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: AppColors.muted),
+            ),
+            const SizedBox(height: 20),
+            Stars(
+              value: _stars,
+              size: 44,
+              onChanged: (stars) => setState(() => _stars = stars),
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              key: const Key('rateCommentField'),
+              controller: _comment,
+              maxLength: Rating.maxComment,
+              minLines: 3,
+              maxLines: 5,
+              decoration: InputDecoration(hintText: l10n.rateCommentHint),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('sendRatingButton'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              // A star count is required; the comment is not.
+              onPressed: _stars == 0
+                  ? null
+                  : () => Navigator.pop<_RatingInput>(context, (
+                      stars: _stars,
+                      comment: _comment.text,
+                    )),
+              child: Text(l10n.rateSend),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

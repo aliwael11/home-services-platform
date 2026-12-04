@@ -88,6 +88,18 @@ class MyOrdersController extends AsyncNotifier<MyOrders> {
     }
     return cancelled;
   }
+
+  /// US-21. Reloads the open details, which then show the rating; errors go to the caller.
+  Future<void> rate(
+    String orderId, {
+    required int stars,
+    String? comment,
+  }) async {
+    await ref
+        .read(ordersRepositoryProvider)
+        .rate(orderId, stars: stars, comment: comment);
+    ref.invalidate(orderDetailProvider(orderId));
+  }
 }
 
 final myOrdersProvider = AsyncNotifierProvider<MyOrdersController, MyOrders>(

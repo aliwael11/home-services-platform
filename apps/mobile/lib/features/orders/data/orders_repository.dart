@@ -4,7 +4,8 @@ import '../../../core/network/api_client.dart';
 import '../../../core/providers.dart';
 import '../domain/order.dart';
 
-/// `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel` (US-09, US-10, US-11).
+/// `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel`, `POST /orders/{id}/rating`
+/// (US-09, US-10, US-11, US-21).
 class OrdersRepository {
   OrdersRepository(this._api);
 
@@ -29,6 +30,17 @@ class OrdersRepository {
       await _api.post<Map<String, dynamic>>(
         '/orders/$id/cancel',
         data: trimmed.isEmpty ? <String, Object?>{} : {'reason': trimmed},
+      ),
+    );
+  }
+
+  /// A blank [comment] is sent as none.
+  Future<Rating> rate(String id, {required int stars, String? comment}) async {
+    final trimmed = comment?.trim() ?? '';
+    return Rating.fromJson(
+      await _api.post<Map<String, dynamic>>(
+        '/orders/$id/rating',
+        data: {'stars': stars, if (trimmed.isNotEmpty) 'comment': trimmed},
       ),
     );
   }
