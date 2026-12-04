@@ -23,7 +23,12 @@ String dayName(BuildContext context, DateTime date, DateTime today) {
 
 /// "5 ديسمبر" / "5 December".
 String dayMonth(BuildContext context, DateTime date) =>
-    DateFormat('d MMMM', _lang(context)).format(date);
+    dayMonthLabel(_lang(context), date);
+
+/// The day stays in Western digits, like prices and times everywhere else in
+/// the app (Arabic `intl` would write "٥ ديسمبر").
+String dayMonthLabel(String languageCode, DateTime date) =>
+    '${date.day} ${DateFormat('MMMM', languageCode).format(date)}';
 
 String _lang(BuildContext context) =>
     Localizations.localeOf(context).languageCode;
