@@ -13,6 +13,7 @@ describe('validateEnv', () => {
       PORT: 3000,
       LOG_LEVEL: 'info',
       SMS_PROVIDER: 'console',
+      PUSH_PROVIDER: 'noop',
       AUTH_RATE_LIMIT_PER_IP: 20,
       TRUST_PROXY: false,
       SLOTS_START_HOUR: 8,
@@ -70,5 +71,34 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...valid, NODE_ENV: 'production' })).toThrow(
       /SMS_PROVIDER/,
     );
+  });
+
+  describe('push (US-20)', () => {
+    const fcm = {
+      PUSH_PROVIDER: 'fcm',
+      FCM_PROJECT_ID: 'altamayoz',
+      FCM_CLIENT_EMAIL: 'push@altamayoz.iam.gserviceaccount.com',
+      FCM_PRIVATE_KEY:
+        '-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----',
+    };
+
+    it('refuses the noop push adapter in production', () => {
+      expect(() =>
+        // Only the console SMS adapter exists yet, so production also fails on SMS.
+        validateEnv({ ...valid, NODE_ENV: 'production' }),
+      ).toThrow(/PUSH_PROVIDER=noop is not allowed/);
+    });
+
+    it('fcm needs the whole service account', () => {
+      expect(() =>
+        validateEnv({ ...valid, ...fcm, FCM_PRIVATE_KEY: undefined }),
+      ).toThrow(/needs FCM_PROJECT_ID, FCM_CLIENT_EMAIL and FCM_PRIVATE_KEY/);
+    });
+
+    it('turns \\n escapes in the private key into new lines', () => {
+      expect(validateEnv({ ...valid, ...fcm }).FCM_PRIVATE_KEY).toBe(
+        '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----',
+      );
+    });
   });
 });

@@ -58,6 +58,7 @@ model User {
   refreshTokens RefreshToken[]
   orders        Order[]
   statusChanges OrderStatusHistory[]
+  devices       DeviceToken[]
 
   @@map("users")
 }
@@ -271,4 +272,28 @@ model Rating {
   order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   @@map("ratings")
+}
+
+enum Platform {
+  IOS
+  ANDROID
+
+  @@map("platform")
+}
+
+/// A phone that gets push notifications (US-20). A token belongs to one user: the latest to register it.
+model DeviceToken {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// FCM registration token (about 160 characters today).
+  token     String   @unique @db.VarChar(512)
+  platform  Platform
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  /// Last time the app registered it; stale tokens can be cleaned up later.
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
 }

@@ -60,9 +60,10 @@ erDiagram
     device_tokens {
         uuid id PK
         uuid user_id FK
-        varchar token UK
+        varchar token UK "512"
         platform platform "IOS | ANDROID"
         timestamptz created_at
+        timestamptz updated_at "last registered"
     }
     cities {
         uuid id PK

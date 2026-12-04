@@ -221,6 +221,13 @@ paths:
       tags: [Profile]
       operationId: registerDevice
       summary: Register a device token for push notifications
+      description: |
+        US-20. The app calls this after login and whenever FCM gives it a new token.
+        Registering the same token again only refreshes it. A token last registered by another
+        user moves to the caller, so a shared phone only gets the current user's notifications.
+        The customer then gets a push, in their preferred language, each time an admin changes
+        the status of one of their orders. The push `data` is
+        `{ type: "ORDER_STATUS", orderId, status }`, so tapping it can open the order.
       requestBody:
         required: true
         content:
@@ -229,12 +236,13 @@ paths:
               type: object
               required: [token, platform]
               properties:
-                token: { type: string, maxLength: 4096 }
+                token: { type: string, minLength: 1, maxLength: 512 }
                 platform: { type: string, enum: [IOS, ANDROID] }
       responses:
         '204': { description: Registered (idempotent) }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   # ---------------------------------------------------------------- Catalog
   /cities:
