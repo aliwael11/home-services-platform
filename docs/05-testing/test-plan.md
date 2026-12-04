@@ -1,0 +1,195 @@
+# Test plan: Release 1.0
+
+| Field | Value |
+|---|---|
+| Sprint | [Sprint 6](../04-sprints/sprint-06.md), task group B ([#87](https://github.com/aliwael11/home-services-platform/issues/87)) |
+| Covers | The 19 built stories (all *Must* and *Should* except US-07 and US-08, plus US-22) and the NFRs that 1.0 claims |
+| Runs | Twice: **local**, then **staging** ([ADR-0008](../adr/0008-staging-hosting.md)) |
+
+The automated tests (API unit and e2e, dashboard Vitest, mobile widget tests) run in CI on every PR. This plan is the **manual, end-to-end** check across the three apps, done the way a user would: on the iOS simulator and in a browser, against a running API.
+
+## 1. Environments
+
+| | Local | Staging |
+|---|---|---|
+| API | `npm run dev:api` on `http://localhost:3000` with Docker Postgres | Render free web service, Neon Postgres |
+| Dashboard | `npm run dev:dashboard` on `http://localhost:3001` | Vercel |
+| Mobile | iOS simulator (iPhone 17 Pro), `flutter run` | iOS simulator, release build with `--dart-define=API_BASE_URL=<Render URL>/api/v1` |
+| SMS | Console sender: the code is in the API log | Demo OTP: fixed code for `DEMO_OTP_PHONES` only; other numbers get a random code in the Render log |
+| Push | `xcrun simctl push` with `apps/mobile/tool/push-demo.json` (the API's sender is no-op) | Same |
+| Data | `npm run db:seed -w apps/api`, then `npm run db:seed:demo -w apps/api` | Both seeds run on each container start |
+
+**Android is not tested in 1.0** (no Android SDK on the development machine, see the Sprint 6 planning decisions). The release notes say so.
+
+**Staging cold start:** the first request after 15 idle minutes waits about a minute, longer than the app's 20 s receive timeout. Before each staging session, call `/api/v1/health` until it returns `200`, then start testing.
+
+## 2. Test data
+
+- **Admin:** the seeded admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD` from the environment, never written in this file or in results).
+- **Demo customers:** `0500000001` (سارة) and `0500000002` (خالد), with six orders, one in each status, and one rating.
+- **New customer:** any other valid number, for example `0551234567`, to test first login and the profile step.
+- All names and numbers are fictional.
+
+## 3. How results are recorded
+
+Each case gets one result per run in [§ 11](#11-results):
+
+| Result | Meaning |
+|---|---|
+| ✅ Pass | Behaves as expected |
+| ❌ Fail → #N | A bug, logged as an issue with the `bug` label. *Must* bugs are fixed in Sprint 6 and the case is run again |
+| ⚠️ Known → #N | Differs from the expectation, accepted for 1.0 with a reason in the issue |
+| ⏭️ Not run | With the reason (for example: needs a staging account) |
+
+**Exit criteria:** every case has a result on both runs; no open *Must* bug; every ⚠️ has an issue.
+
+## 4. Customer app (mobile)
+
+### Authentication and profile (US-01, US-02, US-03)
+
+| ID | Steps | Expected |
+|---|---|---|
+| TP-01 | Guest opens the app | Home with the three categories; no login needed to browse |
+| TP-02 | Login with `123` and with `0612345678` | Validation error under the field; no code requested (no request in the API log) |
+| TP-03 | Login with a new number, enter the code from the log (local) | Logged in; asked for a full name before booking; account created |
+| TP-04 | Enter a wrong code 5 times, then the right one | After the 5th: "too many attempts"; the right code is refused for 15 minutes |
+| TP-05 | Tap "Resend" right away | Disabled with a countdown from 60 s; works after it |
+| TP-06 | Close and reopen the app after login | Still logged in (tokens in the Keychain) |
+| TP-07 | Account → edit name, switch language to English and back | Name saved (shown after reopening); the whole app switches language and direction |
+| TP-08 | Account → Log out | Back to the guest home; the refresh token no longer works; this phone's device token is removed (no push after logout) |
+| TP-09 | Staging: log in as `0500000001` with the demo code | Logged in as سارة; her six orders show. Any number not in the list does **not** accept the demo code |
+
+### Catalog (US-04, US-05)
+
+| ID | Steps | Expected |
+|---|---|---|
+| TP-10 | Open each category | Only visible services, with Arabic names and prices in SAR |
+| TP-11 | Search "تنظيف" and "cleaning" | Matching services in both languages; an empty result shows the empty message |
+| TP-12 | Open a service, change the option | Description, options and prices; the total updates; an "after inspection" option says so instead of a price |
+
+### Booking (US-06)
+
+| ID | Steps | Expected |
+|---|---|---|
+| TP-13 | Guest taps "Book" | Asked to log in, then returned to the same booking |
+| TP-14 | Open the date chips | Today + 14 days only; days are written with Western digits |
+| TP-15 | Choose today | Slots less than 2 hours from now (Riyadh time) are disabled |
+| TP-16 | Leave city or district empty, confirm | Inline validation; nothing sent |
+| TP-17 | Complete a cash booking with notes | Success screen with the order number; the order is `NEW` with the option's price |
+| TP-18 | Turn the network off (simulator: disable the Mac's Wi-Fi, or stop the API) at the confirm step, confirm, turn it back on, confirm again | An error message, then one order only (same `Idempotency-Key`) |
+
+### My orders, tracking, cancel (US-09, US-10, US-11)
+
+| ID | Steps | Expected |
+|---|---|---|
+| TP-19 | Open "My orders" | Own orders only, newest first, with service, date, time, city and status |
+| TP-20 | Open orders in each status | The tracker shows the right step; the team name from `CONFIRMED` on; a cancelled order shows "Cancelled" and the reason |
+| TP-21 | Cancel a `NEW` order | Confirmation dialog, then `CANCELLED` |
+| TP-22 | Open a `CONFIRMED` order | No cancel button. API: `POST /orders/{id}/cancel` returns `409` |
+| TP-23 | API: customer B asks for customer A's order | `404` (no data from another customer) |
+
+### Notifications and rating (US-20, US-21)
+
+| ID | Steps | Expected |
+|---|---|---|
+| TP-24 | Allow notifications, push `tool/push-demo.json` with the order's id, tap the banner within a few seconds | The app opens that order |
+| TP-25 | API log when an admin changes the status | One no-op push logged, in the customer's language, for their devices |
+| TP-26 | Rate a `COMPLETED` order: 4 stars + comment | Saved; the rate button is gone; a second rating returns `409` |
+
+## 5. Admin dashboard (web)
+
+| ID | Story | Steps | Expected |
+|---|---|---|---|
+| TP-30 | US-12 | Log in with the seeded admin | Redirected to Orders |
+| TP-31 | US-12 | Wrong password; unknown email | The same generic error for both |
+| TP-32 | US-12 | 5 wrong passwords, then the right one | Locked for 15 minutes; the right password is refused while locked |
+| TP-33 | US-12 | Call `GET /admin/orders` with a customer token | `403` |
+| TP-34 | US-13 | Orders: filter by status, city, category, dates; search by number and phone; next page | Filters stay in the URL; rows match; `NEW` rows highlighted |
+| TP-35 | US-16 | Open an order | Customer, address, notes, price, payment, team, the full history |
+| TP-36 | US-14 | Assign a team to a `NEW` order | Only teams of the service's category, the order's city first; status becomes `CONFIRMED` |
+| TP-37 | US-14 | API: assign a team of another category | `422` |
+| TP-38 | US-15 | Move an order through On the way → In progress → Completed | Only allowed next steps are offered; each step in the history (who, when, from → to) |
+| TP-39 | US-15 | Cancel without a reason; with a reason | Refused; then `CANCELLED`, with the reason in the history and in the app |
+| TP-40 | US-15 | Complete an "after inspection" order without a final price; set the price; complete | Refused until the price is set |
+| TP-41 | US-17 | Create a service (AR + EN) with two options; edit a price; remove an option used by an order | Shown in the app; the old order keeps its option and price |
+| TP-42 | US-18 | Hide a service, refresh the app; show it again | Gone from the app at once; back after showing it |
+| TP-43 | US-19 | Create a team, deactivate it, try to assign it | Not offered for new orders; old orders keep it; counts on the teams page are right |
+| TP-44 | US-21 | Open the rated order and the team | The stars and comment on the order; the team's average |
+| TP-45 | US-22 | Overview, change the period | New, in progress, completed and revenue match the orders; breakdown by city and service |
+| TP-46 | — | Log out; open `/orders` directly | Redirected to login |
+
+## 6. The whole flow across the three apps
+
+One run, as in the screen recording:
+
+| ID | Steps | Expected |
+|---|---|---|
+| TP-50 | 1. Customer books on the simulator. 2. Admin finds the new order (highlighted) and assigns a team. 3. Admin moves it to On the way. 4. Push the demo payload, tap it. 5. Admin completes it. 6. Customer rates it. 7. Overview | The app shows each status after a refresh; the rating shows in the dashboard; the overview counts the order and its revenue |
+
+## 7. Language and layout
+
+| ID | Steps | Expected |
+|---|---|---|
+| TP-60 | Every mobile screen in Arabic | Right-to-left; back arrows and chevrons point the right way; no text cut off on iPhone 17 Pro |
+| TP-61 | Every mobile screen in English | Left-to-right; no Arabic left over (NFR-UX-02) |
+| TP-62 | Times and dates | Gregorian dates; 12-hour times with ص/م in Arabic and AM/PM in English (NFR-UX-03); Riyadh time |
+| TP-63 | Dashboard at 1440 px and at 1024 px | Right-to-left, usable at 1024 px (NFR-CMP-02); tested in Chrome, plus Safari once |
+| TP-64 | Larger text (simulator: Settings → Accessibility → Larger Text) on home, booking and order screens | Readable, nothing overlaps |
+
+## 8. Errors and offline
+
+| ID | Steps | Expected |
+|---|---|---|
+| TP-70 | Stop the API, pull to refresh in the app | A readable error with "Try again"; the app does not crash |
+| TP-71 | Start the API again, tap "Try again" | Data loads |
+| TP-72 | Wait 15 minutes after login (or shorten the access token in a local run), then open "My orders" | The app refreshes the token without asking to log in again |
+| TP-73 | Revoke the session in the database (or reuse an old refresh token), then use the app | Sent back to login; the reused token revokes the whole session family |
+| TP-74 | Dashboard: stop the API, open Orders | An error page, not a crash; works again once the API is back |
+| TP-75 | API: send an invalid body (for example `phone: 5`) | `400` problem+json with the field errors, no stack trace |
+
+## 9. NFR checks
+
+| ID | NFR | Check | Expected |
+|---|---|---|---|
+| TP-80 | SEC-01 | Staging URLs over `http://` | Render and Vercel redirect to HTTPS; the dashboard build refuses an `http` `API_URL` |
+| TP-81 | SEC-03 | `SELECT password_hash FROM users WHERE role = 'ADMIN'` | Starts with `$argon2id$`; the password is in no log |
+| TP-82 | SEC-06 | 21 OTP requests from one IP in 15 minutes (different numbers) | The 21st returns `429` (`AUTH_RATE_LIMIT_PER_IP=20`) |
+| TP-83 | SEC-06 | Staging: same with `TRUST_PROXY=1` | The limit counts the real client IP, so a second machine is not blocked |
+| TP-84 | PRV-02 | Search the API log for a full phone number | Only the masked form (`+96655******67`: first 6 and last 2 characters) |
+| TP-85 | REL-02 | Send the same `POST /orders` twice with one `Idempotency-Key` | One order: `201`, then `200` with the same order. The same key with a different body is refused |
+| TP-86 | OBS-01 | Send a request with `X-Request-Id: tp-86` | The response and every log line for it carry `tp-86`; logs are JSON on staging |
+| TP-87 | OBS-02 | `GET /api/v1/health`; stop the database, try again | `{"status":"ok","database":"up"}`; then `503` with `{"status":"error","database":"down"}` |
+| TP-88 | PERF-03 | Dashboard orders page with 50 rows (browser dev tools) | Under 1 s locally; staging noted after the warm-up |
+| TP-89 | Demo mode | Start the API with `APP_ENV=production` and console SMS, or with demo OTP settings | Refuses to start (also covered by the e2e tests) |
+
+## 10. Not tested in 1.0
+
+These NFRs are not built yet, so there is nothing to test. Each one goes in the go-live checklist (`docs/06-operations/going-live.md`).
+
+| NFR | Why |
+|---|---|
+| SEC-10 OWASP review | Planned with the go-live checklist |
+| PRV-03 account deletion | No endpoint or screen in 1.0 |
+| PRV-04 privacy policy before login | Backlog [#96](https://github.com/aliwael11/home-services-platform/issues/96) |
+| PERF-01 p95 under load | No load test; free hosting sleeps and is not representative |
+| PERF-02 Android cold start | Android is not tested |
+| PERF-04 HTTP caching | Not built |
+| REL-01 99.5 % availability, REL-03 backups | Free plans: no SLA, no backups (ADR-0008) |
+| UX-05 dashboard dark mode | Not built |
+| OBS-03 error tracking | Not set up |
+| CMP-01 Android 8+ | Android is not tested |
+
+## 11. Results
+
+Filled in during the runs. "Local" first, then "Staging" on the deployed `main`.
+
+| ID | Local | Staging |
+|---|---|---|
+| TP-01 – TP-26 | | |
+| TP-30 – TP-46 | | |
+| TP-50 | | |
+| TP-60 – TP-64 | | |
+| TP-70 – TP-75 | | |
+| TP-80 – TP-89 | | |
+
+Each run adds a row per case (or per failed case, with "all others pass"), with the date, the commit tested and any issue links.
