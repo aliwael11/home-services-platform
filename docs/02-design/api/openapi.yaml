@@ -600,6 +600,11 @@ paths:
       tags: [Admin Orders]
       operationId: adminChangeStatus
       summary: Move an order to its next status (validated by the state machine)
+      description: |
+        Only moves allowed by the lifecycle (PRD §6.3) are accepted; `CONFIRMED` comes only from
+        assigning a team. Cancelling needs a reason (BR-05). An order priced after inspection
+        cannot be completed until its final price is set (BR-07). Each change adds a history row.
+        The write only happens if `version` still matches.
       parameters:
         - $ref: '#/components/parameters/OrderId'
       requestBody:
@@ -616,7 +621,7 @@ paths:
                 reason:
                   type: string
                   maxLength: 500
-                  description: Required when status is CANCELLED
+                  description: Required when status is CANCELLED (blank counts as missing)
                 version: { $ref: '#/components/schemas/Version' }
       responses:
         '200':
@@ -628,14 +633,25 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '422': { $ref: '#/components/responses/BusinessRuleViolation' }
+        '409':
+          description: ORDER_INVALID_TRANSITION (not allowed from the current status) or ORDER_VERSION_CONFLICT (stale version)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: ORDER_PRICE_REQUIRED (BR-07)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /admin/orders/{orderId}/price:
     patch:
       tags: [Admin Orders]
       operationId: adminSetFinalPrice
       summary: Set the final price (required for inspection-priced options — BR-07)
+      description: |
+        Allowed while the order is open (not COMPLETED or CANCELLED); can be corrected until then.
+        Not a status change, so no history row. The write only happens if `version` still matches.
       parameters:
         - $ref: '#/components/parameters/OrderId'
       requestBody:
@@ -646,7 +662,11 @@ paths:
               type: object
               required: [amount, version]
               properties:
-                amount: { type: integer, minimum: 0, description: Halalas }
+                amount:
+                  type: integer
+                  minimum: 0
+                  maximum: 10000000
+                  description: Halalas, VAT included (BR-08)
                 version: { $ref: '#/components/schemas/Version' }
       responses:
         '200':
@@ -658,7 +678,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409':
+          description: ORDER_CLOSED (completed or cancelled) or ORDER_VERSION_CONFLICT (stale version)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   # ---------------------------------------------------------------- Admin catalog
   /admin/services:

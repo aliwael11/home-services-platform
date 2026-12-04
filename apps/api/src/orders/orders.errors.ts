@@ -13,6 +13,8 @@ export const OrderErrorCode = {
   VERSION_CONFLICT: 'ORDER_VERSION_CONFLICT',
   TEAM_UNAVAILABLE: 'TEAM_UNAVAILABLE',
   TEAM_CATEGORY_MISMATCH: 'TEAM_CATEGORY_MISMATCH',
+  PRICE_REQUIRED: 'ORDER_PRICE_REQUIRED',
+  CLOSED: 'ORDER_CLOSED',
 } as const;
 
 const rule = (code: string, title: string, detail?: string) =>
@@ -88,6 +90,25 @@ export class VersionConflictError extends AppError {
       HttpStatus.CONFLICT,
       'The order was changed by someone else',
       'Reload the order and try again.',
+    );
+  }
+}
+
+/** BR-07: an order priced after inspection needs its final price before it can be completed. */
+export const PriceRequiredError = rule(
+  OrderErrorCode.PRICE_REQUIRED,
+  'Set the final price first',
+  'This order is priced after inspection; set its final price before completing it.',
+);
+
+/** A completed or cancelled order can't change any more. */
+export class OrderClosedError extends AppError {
+  constructor() {
+    super(
+      OrderErrorCode.CLOSED,
+      HttpStatus.CONFLICT,
+      'This order is closed',
+      'Completed and cancelled orders cannot be changed.',
     );
   }
 }

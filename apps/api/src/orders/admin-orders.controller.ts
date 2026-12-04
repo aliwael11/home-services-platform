@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -18,6 +19,8 @@ import {
 import { AdminOrdersService } from './admin-orders.service';
 import { AdminOrdersQuery } from './dto/admin-orders.query';
 import { AssignTeamDto } from './dto/assign-team.dto';
+import { ChangeStatusDto } from './dto/change-status.dto';
+import { SetPriceDto } from './dto/set-price.dto';
 
 /** Dashboard order management (E6). Admins only; customers get 403. */
 @Roles('ADMIN')
@@ -43,5 +46,23 @@ export class AdminOrdersController {
     @Body() body: AssignTeamDto,
   ): Promise<AdminOrderDetailResponse> {
     return this.orders.assignTeam(orderId, body, admin.id);
+  }
+
+  @Post(':orderId/status')
+  @HttpCode(200)
+  changeStatus(
+    @CurrentUser() admin: AuthUser,
+    @Param('orderId') orderId: string,
+    @Body() body: ChangeStatusDto,
+  ): Promise<AdminOrderDetailResponse> {
+    return this.orders.changeStatus(orderId, body, admin.id);
+  }
+
+  @Patch(':orderId/price')
+  setFinalPrice(
+    @Param('orderId') orderId: string,
+    @Body() body: SetPriceDto,
+  ): Promise<AdminOrderDetailResponse> {
+    return this.orders.setFinalPrice(orderId, body);
   }
 }

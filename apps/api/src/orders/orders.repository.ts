@@ -51,6 +51,8 @@ export interface StatusChange {
   to: OrderStatus;
   changedById: string;
   reason: string | null;
+  /** When given (admin changes, D8), the write also requires this version. */
+  version?: number;
 }
 
 export interface TeamAssignment {
@@ -167,10 +169,10 @@ export class OrdersRepository {
    * changed the status first, so two parallel changes can never both win.
    */
   async changeStatus(change: StatusChange): Promise<boolean> {
-    const { orderId, from, to, changedById, reason } = change;
+    const { orderId, from, to, changedById, reason, version } = change;
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
-        where: { id: orderId, status: from },
+        where: { id: orderId, status: from, version },
         data: {
           status: to,
           version: { increment: 1 },
@@ -213,6 +215,26 @@ export class OrdersRepository {
       }
       return true;
     });
+  }
+
+  /**
+   * US-15 / BR-07: sets the final price while the order is still open and at `version`.
+   * Returns false when the order changed or closed meanwhile.
+   */
+  async setFinalPrice(
+    orderId: string,
+    version: number,
+    amount: number,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.order.updateMany({
+      where: {
+        id: orderId,
+        version,
+        status: { notIn: ['COMPLETED', 'CANCELLED'] },
+      },
+      data: { finalPriceHalalas: amount, version: { increment: 1 } },
+    });
+    return count === 1;
   }
 
   findTeam(id: string) {
