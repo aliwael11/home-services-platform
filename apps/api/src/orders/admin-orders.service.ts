@@ -11,7 +11,14 @@ import {
 import { adminOrdersOrderBy, adminOrdersWhere } from './admin-orders.filters';
 import { isCalendarDate } from './domain/booking-rules';
 import { AdminOrdersQuery } from './dto/admin-orders.query';
-import { OrderNotFoundError } from './orders.errors';
+import { AssignTeamDto } from './dto/assign-team.dto';
+import {
+  InvalidTransitionError,
+  OrderNotFoundError,
+  TeamCategoryMismatchError,
+  TeamUnavailableError,
+  VersionConflictError,
+} from './orders.errors';
 import { OrdersRepository } from './orders.repository';
 
 /** Orders as the operations team sees them in the dashboard (US-13, US-16). */
@@ -33,6 +40,40 @@ export class AdminOrdersService {
     const order = isUuid(id) ? await this.repo.findForAdmin(id) : null;
     if (!order) throw new OrderNotFoundError();
     return toAdminOrderDetailResponse(order);
+  }
+
+  /**
+   * US-14: give the order to a team. A NEW order becomes CONFIRMED; a CONFIRMED one keeps its
+   * status and only changes team. The team must be active and serve the service's category (BR-04).
+   */
+  async assignTeam(
+    id: string,
+    dto: AssignTeamDto,
+    adminId: string,
+  ): Promise<AdminOrderDetailResponse> {
+    const order = isUuid(id) ? await this.repo.findForAdmin(id) : null;
+    if (!order) throw new OrderNotFoundError();
+    if (order.status !== 'NEW' && order.status !== 'CONFIRMED') {
+      throw new InvalidTransitionError(order.status, 'CONFIRMED');
+    }
+    if (order.version !== dto.version) throw new VersionConflictError();
+
+    const team = await this.repo.findTeam(dto.teamId);
+    if (!team?.isActive) throw new TeamUnavailableError();
+    if (team.category !== order.serviceOption.service.category) {
+      throw new TeamCategoryMismatchError();
+    }
+
+    const assigned = await this.repo.assignTeam({
+      orderId: order.id,
+      from: order.status,
+      version: dto.version,
+      teamId: team.id,
+      changedById: adminId,
+    });
+    // Someone changed the order between our read and our write.
+    if (!assigned) throw new VersionConflictError();
+    return this.get(order.id);
   }
 
   private checkDates({ dateFrom, dateTo }: AdminOrdersQuery): void {

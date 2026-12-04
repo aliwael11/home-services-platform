@@ -1,4 +1,14 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
+import type { AuthUser } from '../auth/current-user.decorator';
+import { CurrentUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
 import type { Page } from '../common/pagination/page';
 import {
@@ -7,6 +17,7 @@ import {
 } from './admin-order.response';
 import { AdminOrdersService } from './admin-orders.service';
 import { AdminOrdersQuery } from './dto/admin-orders.query';
+import { AssignTeamDto } from './dto/assign-team.dto';
 
 /** Dashboard order management (E6). Admins only; customers get 403. */
 @Roles('ADMIN')
@@ -22,5 +33,15 @@ export class AdminOrdersController {
   @Get(':orderId')
   get(@Param('orderId') orderId: string): Promise<AdminOrderDetailResponse> {
     return this.orders.get(orderId);
+  }
+
+  @Post(':orderId/assign')
+  @HttpCode(200)
+  assignTeam(
+    @CurrentUser() admin: AuthUser,
+    @Param('orderId') orderId: string,
+    @Body() body: AssignTeamDto,
+  ): Promise<AdminOrderDetailResponse> {
+    return this.orders.assignTeam(orderId, body, admin.id);
   }
 }
