@@ -12,6 +12,7 @@ import type { OrderWithHistory, OrderWithRelations } from './order.response';
 const INCLUDE = {
   city: true,
   serviceOption: { include: { service: true } },
+  team: { select: { id: true, name: true } },
 } satisfies Prisma.OrderInclude;
 
 const CUSTOMER = { select: { id: true, fullName: true, phone: true } };
@@ -50,6 +51,15 @@ export interface StatusChange {
   to: OrderStatus;
   changedById: string;
   reason: string | null;
+}
+
+export interface TeamAssignment {
+  orderId: string;
+  /** The order's status and version as the admin read them; the write only happens if both still hold. */
+  from: 'NEW' | 'CONFIRMED';
+  version: number;
+  teamId: string;
+  changedById: string;
 }
 
 export type NewOrder = Omit<
@@ -173,6 +183,40 @@ export class OrdersRepository {
       });
       return true;
     });
+  }
+
+  /**
+   * US-14: sets the team, and moves a NEW order to CONFIRMED with its history row, in one
+   * transaction. Conditional on status and version, so a stale or parallel request changes
+   * nothing and gets false.
+   */
+  async assignTeam(a: TeamAssignment): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.order.updateMany({
+        where: { id: a.orderId, status: a.from, version: a.version },
+        data: {
+          teamId: a.teamId,
+          status: 'CONFIRMED',
+          version: { increment: 1 },
+        },
+      });
+      if (count === 0) return false;
+      if (a.from === 'NEW') {
+        await tx.orderStatusHistory.create({
+          data: {
+            orderId: a.orderId,
+            fromStatus: 'NEW',
+            toStatus: 'CONFIRMED',
+            changedById: a.changedById,
+          },
+        });
+      }
+      return true;
+    });
+  }
+
+  findTeam(id: string) {
+    return this.prisma.team.findUnique({ where: { id } });
   }
 
   /** All orders for the dashboard (US-13), filtered by the caller-built `where`. */

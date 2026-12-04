@@ -10,6 +10,9 @@ export const OrderErrorCode = {
   PAYMENT_METHOD_UNAVAILABLE: 'PAYMENT_METHOD_UNAVAILABLE',
   IDEMPOTENCY_KEY_REUSED: 'IDEMPOTENCY_KEY_REUSED',
   INVALID_TRANSITION: 'ORDER_INVALID_TRANSITION',
+  VERSION_CONFLICT: 'ORDER_VERSION_CONFLICT',
+  TEAM_UNAVAILABLE: 'TEAM_UNAVAILABLE',
+  TEAM_CATEGORY_MISMATCH: 'TEAM_CATEGORY_MISMATCH',
 } as const;
 
 const rule = (code: string, title: string, detail?: string) =>
@@ -59,6 +62,32 @@ export class InvalidTransitionError extends AppError {
       HttpStatus.CONFLICT,
       'This status change is not allowed',
       `Cannot move order from ${from} to ${to}.`,
+    );
+  }
+}
+
+/** US-14: the team is unknown or deactivated, so it can't take new orders. */
+export const TeamUnavailableError = rule(
+  OrderErrorCode.TEAM_UNAVAILABLE,
+  'This team cannot take orders',
+  'The team does not exist or is deactivated.',
+);
+
+/** BR-04: a team only serves its own category. */
+export const TeamCategoryMismatchError = rule(
+  OrderErrorCode.TEAM_CATEGORY_MISMATCH,
+  "This team can't serve this service",
+  "The team's category does not match the service's category.",
+);
+
+/** D8: the order changed since the admin read it (stale `version`). Reload and try again. */
+export class VersionConflictError extends AppError {
+  constructor() {
+    super(
+      OrderErrorCode.VERSION_CONFLICT,
+      HttpStatus.CONFLICT,
+      'The order was changed by someone else',
+      'Reload the order and try again.',
     );
   }
 }

@@ -20,9 +20,10 @@ import {
 export type OrderWithRelations = Order & {
   city: City;
   serviceOption: ServiceOption & { service: Service };
+  team: { id: string; name: string } | null;
 };
 
-/** OpenAPI `Order`. Team and rating come in later sprints and are null for now. */
+/** OpenAPI `Order`. `team` is null until assigned (US-14); rating comes with US-21. */
 export interface OrderResponse {
   id: string;
   orderNumber: string;
@@ -47,7 +48,7 @@ export interface OrderResponse {
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   notes: string | null;
-  team: null;
+  team: { id: string; name: string } | null;
   cancellationReason: string | null;
   rating: null;
   createdAt: string;
@@ -104,7 +105,7 @@ export function toOrderResponse(o: OrderWithRelations): OrderResponse {
     paymentMethod: o.paymentMethod,
     paymentStatus: o.paymentStatus,
     notes: o.notes,
-    team: null,
+    team: o.team && { id: o.team.id, name: o.team.name },
     cancellationReason: o.cancellationReason,
     rating: null,
     createdAt: o.createdAt.toISOString(),

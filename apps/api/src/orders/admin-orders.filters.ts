@@ -11,6 +11,7 @@ export function adminOrdersWhere(q: AdminOrdersQuery): Prisma.OrderWhereInput {
   const and: Prisma.OrderWhereInput[] = [];
   if (q.status) and.push({ status: q.status });
   if (q.cityId) and.push({ cityId: q.cityId });
+  if (q.teamId) and.push({ teamId: q.teamId });
   if (q.category)
     and.push({ serviceOption: { service: { category: q.category } } });
   if (q.dateFrom || q.dateTo) {

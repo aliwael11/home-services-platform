@@ -36,6 +36,11 @@ export class AdminOrdersQuery extends PageQuery {
   @IsUUID()
   cityId?: string;
 
+  /** Orders assigned to this team (US-14). */
+  @IsOptional()
+  @IsUUID()
+  teamId?: string;
+
   /** Service date range, inclusive, `YYYY-MM-DD`. */
   @IsOptional()
   @Matches(DATE, { message: 'dateFrom must be YYYY-MM-DD' })

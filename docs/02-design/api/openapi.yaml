@@ -494,7 +494,7 @@ paths:
           schema: { type: string, format: uuid }
         - name: teamId
           in: query
-          description: Arrives with teams in Sprint 4 (US-14, US-19); rejected with 400 until then.
+          description: Orders assigned to this team (US-14).
           schema: { type: string, format: uuid }
         - name: dateFrom
           in: query
@@ -558,6 +558,10 @@ paths:
       tags: [Admin Orders]
       operationId: adminAssignTeam
       summary: Assign a team (NEW → CONFIRMED, or re-assign while CONFIRMED)
+      description: |
+        A NEW order becomes CONFIRMED and gets a history row (who and when). A CONFIRMED order only
+        changes team. The team must be active and serve the service's category (BR-04). The
+        write only happens if `version` still matches, so two admins can't both win.
       parameters:
         - $ref: '#/components/parameters/OrderId'
       requestBody:
@@ -576,11 +580,20 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AdminOrderDetail' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '422': { $ref: '#/components/responses/BusinessRuleViolation' }
+        '409':
+          description: ORDER_VERSION_CONFLICT (stale version) or ORDER_INVALID_TRANSITION (order past CONFIRMED)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: TEAM_CATEGORY_MISMATCH (BR-04) or TEAM_UNAVAILABLE (unknown or deactivated team)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /admin/orders/{orderId}/status:
     post:
