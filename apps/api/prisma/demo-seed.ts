@@ -197,7 +197,16 @@ async function seedDemo(prisma: PrismaClient): Promise<void> {
     });
 
     if (o.rating) {
-      await prisma.rating.create({ data: { orderId: order.id, ...o.rating } });
+      // Rated two hours after the last step, not at seed time.
+      await prisma.rating.create({
+        data: {
+          orderId: order.id,
+          ...o.rating,
+          createdAt: new Date(
+            bookedAt.getTime() + (steps.length + 1) * HOUR_MS,
+          ),
+        },
+      });
     }
   }
   console.log(
