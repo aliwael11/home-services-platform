@@ -27,6 +27,18 @@ npm run start:dev             # http://localhost:3000/api/v1/health
 | `db:seed` | Create seed data (first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`); safe to re-run |
 | `db:studio` | Browse the database in Prisma Studio |
 
+## Environments (`APP_ENV`)
+
+`APP_ENV` says where the API runs ([ADR-0008](../../docs/adr/0008-staging-hosting.md)); `NODE_ENV` only says how it was built.
+
+| `APP_ENV` | Console SMS / no-op push | Demo OTP (`DEMO_OTP_PHONES`, `DEMO_OTP_CODE`) |
+|---|---|---|
+| `local` (default) | Allowed, unless `NODE_ENV=production` | Refused |
+| `staging` | Allowed, also in a production build | Allowed: the listed numbers get the fixed code |
+| `production` | Refused | Refused |
+
+The API refuses to start with a setting that is not allowed. The demo code only replaces the random code; expiry, the 60-second cooldown, the hourly limit and the lock after 5 wrong codes still apply.
+
 ## Watch mode: when the dev server runs old code
 
 `start:dev` compiles with the TypeScript watcher and restarts the app **only after a build with

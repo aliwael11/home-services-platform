@@ -10,7 +10,9 @@ describe('validateEnv', () => {
   it('applies defaults', () => {
     expect(validateEnv(valid)).toEqual({
       NODE_ENV: 'development',
+      APP_ENV: 'local',
       PORT: 3000,
+      DEMO_OTP_PHONES: [],
       LOG_LEVEL: 'info',
       SMS_PROVIDER: 'console',
       PUSH_PROVIDER: 'noop',
@@ -99,6 +101,87 @@ describe('validateEnv', () => {
       expect(validateEnv({ ...valid, ...fcm }).FCM_PRIVATE_KEY).toBe(
         '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----',
       );
+    });
+  });
+
+  describe('APP_ENV and the staging demo (ADR-0008)', () => {
+    const prodBuild = { ...valid, NODE_ENV: 'production' };
+    const demo = {
+      DEMO_OTP_PHONES: '0551234567, +966500000001',
+      DEMO_OTP_CODE: '123456',
+    };
+
+    it('staging allows the console SMS and no-op push in a production build', () => {
+      const env = validateEnv({ ...prodBuild, APP_ENV: 'staging' });
+      expect(env).toMatchObject({
+        APP_ENV: 'staging',
+        SMS_PROVIDER: 'console',
+        PUSH_PROVIDER: 'noop',
+      });
+    });
+
+    it('APP_ENV=production refuses the console SMS, even outside a production build', () => {
+      expect(() =>
+        validateEnv({ ...valid, APP_ENV: 'production', PUSH_PROVIDER: 'fcm' }),
+      ).toThrow(/SMS_PROVIDER=console is not allowed/);
+    });
+
+    it('APP_ENV=production refuses the no-op push', () => {
+      expect(() =>
+        validateEnv({ ...prodBuild, APP_ENV: 'production' }),
+      ).toThrow(/PUSH_PROVIDER=noop is not allowed/);
+    });
+
+    it('a production build without APP_ENV still refuses both (APP_ENV defaults to local)', () => {
+      expect(() => validateEnv(prodBuild)).toThrow(/SMS_PROVIDER=console/);
+      expect(() => validateEnv(prodBuild)).toThrow(/PUSH_PROVIDER=noop/);
+    });
+
+    it('reads the demo phones as E.164 on staging', () => {
+      const env = validateEnv({ ...prodBuild, APP_ENV: 'staging', ...demo });
+      expect(env.DEMO_OTP_PHONES).toEqual(['+966551234567', '+966500000001']);
+      expect(env.DEMO_OTP_CODE).toBe('123456');
+    });
+
+    it.each(['local', 'production'])(
+      'refuses the demo OTP with APP_ENV=%s',
+      (appEnv) => {
+        expect(() =>
+          validateEnv({ ...valid, APP_ENV: appEnv, ...demo }),
+        ).toThrow(/only allowed with APP_ENV=staging/);
+      },
+    );
+
+    it('needs the demo phones and the demo code together', () => {
+      expect(() =>
+        validateEnv({ ...valid, APP_ENV: 'staging', DEMO_OTP_CODE: '123456' }),
+      ).toThrow(/must be set together/);
+      expect(() =>
+        validateEnv({
+          ...valid,
+          APP_ENV: 'staging',
+          DEMO_OTP_PHONES: '0551234567',
+        }),
+      ).toThrow(/must be set together/);
+    });
+
+    it('rejects a bad demo phone or code', () => {
+      expect(() =>
+        validateEnv({
+          ...valid,
+          APP_ENV: 'staging',
+          ...demo,
+          DEMO_OTP_PHONES: '12345',
+        }),
+      ).toThrow(/Saudi mobile numbers/);
+      expect(() =>
+        validateEnv({
+          ...valid,
+          APP_ENV: 'staging',
+          ...demo,
+          DEMO_OTP_CODE: '12ab56',
+        }),
+      ).toThrow(/6 digits/);
     });
   });
 });

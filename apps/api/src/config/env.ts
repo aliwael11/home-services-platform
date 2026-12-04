@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SAUDI_MOBILE_PATTERN, toE164 } from '../common/phone';
 
 /**
  * Every environment variable the API reads, with its type and default.
@@ -9,6 +10,11 @@ export const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
     .default('development'),
+  /**
+   * Where the API runs (ADR-0008). Independent of NODE_ENV: staging runs a production
+   * build (`NODE_ENV=production`) but in demo mode, with `APP_ENV=staging`.
+   */
+  APP_ENV: z.enum(['local', 'staging', 'production']).default('local'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
@@ -20,7 +26,29 @@ export const envSchema = z.object({
   JWT_SECRET: z.string().min(32),
   /** Secret key for hashing OTP codes, so a leaked database can't be brute-forced offline. */
   OTP_PEPPER: z.string().min(32),
-  /** Which SmsSender adapter to use. `console` only logs the code (development). */
+  /**
+   * Demo login on staging only: these numbers (comma-separated) get DEMO_OTP_CODE instead of
+   * a random code, so the demo needs no SMS provider. All other OTP rules still apply.
+   */
+  DEMO_OTP_PHONES: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (v ?? '')
+        .split(',')
+        .map((p) => p.trim())
+        .filter(Boolean),
+    )
+    .refine(
+      (phones) => phones.every((p) => SAUDI_MOBILE_PATTERN.test(p)),
+      'must be Saudi mobile numbers (05XXXXXXXX or +9665XXXXXXXX), comma-separated',
+    )
+    .transform((phones) => phones.map(toE164)),
+  DEMO_OTP_CODE: z
+    .string()
+    .regex(/^\d{6}$/, 'must be 6 digits')
+    .optional(),
+  /** Which SmsSender adapter to use. `console` only logs the code (development, staging). */
   SMS_PROVIDER: z.enum(['console']).default('console'),
   /** Which PushSender adapter to use (US-20). `noop` only logs the message (development, tests). */
   PUSH_PROVIDER: z.enum(['noop', 'fcm']).default('noop'),
@@ -57,22 +85,33 @@ export const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
+/**
+ * The console SMS and no-op push adapters are for development and the staging demo only.
+ * A production build (`NODE_ENV=production`) needs `APP_ENV=staging` to use them, and
+ * `APP_ENV=production` never allows them.
+ */
+export function allowsDemoAdapters(
+  env: Pick<Env, 'APP_ENV' | 'NODE_ENV'>,
+): boolean {
+  if (env.APP_ENV === 'staging') return true;
+  return env.APP_ENV === 'local' && env.NODE_ENV !== 'production';
+}
+
 export function validateEnv(raw: Record<string, unknown>): Env {
   const result = envSchema
     .refine(
-      (env) => env.NODE_ENV !== 'production' || env.SMS_PROVIDER !== 'console',
+      (env) => env.SMS_PROVIDER !== 'console' || allowsDemoAdapters(env),
       {
-        message: 'SMS_PROVIDER=console is not allowed in production',
+        message:
+          'SMS_PROVIDER=console is not allowed in production (only locally or with APP_ENV=staging)',
         path: ['SMS_PROVIDER'],
       },
     )
-    .refine(
-      (env) => env.NODE_ENV !== 'production' || env.PUSH_PROVIDER !== 'noop',
-      {
-        message: 'PUSH_PROVIDER=noop is not allowed in production',
-        path: ['PUSH_PROVIDER'],
-      },
-    )
+    .refine((env) => env.PUSH_PROVIDER !== 'noop' || allowsDemoAdapters(env), {
+      message:
+        'PUSH_PROVIDER=noop is not allowed in production (only locally or with APP_ENV=staging)',
+      path: ['PUSH_PROVIDER'],
+    })
     .refine(
       (env) =>
         env.PUSH_PROVIDER !== 'fcm' ||
@@ -85,6 +124,20 @@ export function validateEnv(raw: Record<string, unknown>): Env {
         path: ['PUSH_PROVIDER'],
       },
     )
+    .refine(
+      (env) =>
+        env.APP_ENV === 'staging' ||
+        (env.DEMO_OTP_PHONES.length === 0 && !env.DEMO_OTP_CODE),
+      {
+        message:
+          'DEMO_OTP_PHONES and DEMO_OTP_CODE are only allowed with APP_ENV=staging',
+        path: ['DEMO_OTP_PHONES'],
+      },
+    )
+    .refine((env) => env.DEMO_OTP_PHONES.length > 0 === !!env.DEMO_OTP_CODE, {
+      message: 'DEMO_OTP_PHONES and DEMO_OTP_CODE must be set together',
+      path: ['DEMO_OTP_CODE'],
+    })
     .refine(
       (env) =>
         env.SLOTS_START_HOUR + env.SLOT_LENGTH_HOURS <= env.SLOTS_END_HOUR,
