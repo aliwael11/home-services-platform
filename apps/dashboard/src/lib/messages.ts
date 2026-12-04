@@ -6,6 +6,10 @@ const messages: Record<string, string> = {
   RATE_LIMITED: "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.",
   VALIDATION_FAILED: "تحقق من البريد الإلكتروني وكلمة المرور",
   NETWORK_ERROR: "تعذر الاتصال بالخادم. حاول مرة أخرى.",
+  TEAM_NAME_TAKEN: "يوجد فريق بهذا الاسم. اختر اسماً آخر.",
+  TEAM_HAS_ACTIVE_ORDERS: "لا يمكن تغيير قسم فريق لديه طلبات جارية. أنهِ طلباته أو انقلها أولاً.",
+  CITY_UNAVAILABLE: "هذه المدينة غير مخدومة حالياً.",
+  NOT_FOUND: "العنصر غير موجود، ربما حُذف أو الرابط غير صحيح.",
 };
 
 export function errorMessage(code: string): string {
