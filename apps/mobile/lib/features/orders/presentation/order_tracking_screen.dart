@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/error_messages.dart';
+import '../../../core/widgets/refresh_feedback.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../booking/presentation/booking_widgets.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
@@ -127,8 +128,10 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       ),
       body: switch (order) {
         AsyncValue(:final value?) => RefreshIndicator(
-          onRefresh: () =>
-              ref.refresh(orderDetailProvider(widget.orderId).future),
+          onRefresh: () => refreshWithFeedback(
+            context,
+            () => ref.refresh(orderDetailProvider(widget.orderId).future),
+          ),
           child: _Details(order: value),
         ),
         AsyncValue(:final error?) => Center(
