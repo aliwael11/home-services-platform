@@ -3,7 +3,7 @@ export const NAV = [
   { label: "الطلبات", href: "/orders" },
   { label: "الخدمات والأسعار", href: "/services" },
   { label: "الفرق", href: "/teams" },
-  { label: "التقارير", href: null },
+  { label: "التقارير", href: "/reports" },
 ] as const;
 
 /** Whether a sidebar link is the current section: `/orders/123` is still under "الطلبات". */

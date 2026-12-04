@@ -51,7 +51,7 @@
 
 ### US-22 · Operations overview
 - [x] API: `GET /admin/stats?dateFrom&dateTo`: new, in-progress and completed counts, revenue from completed orders (final price, or the quoted price when there is none), and breakdowns by city and by service, all in halalas
-- [ ] WEB: overview page (D6): period picker (this week, this month, custom), KPI cards and the two breakdown tables; the "التقارير" sidebar link goes live
+- [x] WEB: overview page (D6): period picker (this week, this month, custom), KPI cards and the two breakdown tables; the "التقارير" sidebar link goes live
 
 ## Definition of Done
 Same as before: the [Definition of Done](../01-requirements/user-stories.md#definition-of-done-applies-to-every-story) for every story. Before each PR is merged, restart the API dev server and run the change by hand against the local API: the iOS simulator for mobile, the browser for the dashboard.
