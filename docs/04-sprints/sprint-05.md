@@ -46,8 +46,8 @@
 - [x] API: `devices` table and migration (token, platform `IOS`/`ANDROID`, user, last seen); `POST /me/devices`, idempotent (`204`); a token moves to the new user when someone else signs in on the same phone
 - [x] API: a `PushSender` port, `NoopPushSender` (logs) and `FcmPushSender` chosen by environment settings; invalid tokens reported by FCM are deleted
 - [x] API: a `NotificationsService` called after each status change by an admin (assign, status; not the customer's own cancel), with the text in the customer's preferred language (Arabic or English) and the order id in the payload. Sending never fails or slows the status change
-- [ ] MOB: ask for notification permission after sign-in, register the token with `POST /me/devices` (a placeholder token until Firebase is set up in Phase 4)
-- [ ] MOB: tapping a notification opens `/orders/{id}`, also when the app was closed; demoed with `xcrun simctl push`
+- [x] MOB: ask for notification permission after sign-in, register the token with `POST /me/devices` (a placeholder token until Firebase is set up in Phase 4)
+- [x] MOB: tapping a notification opens `/orders/{id}`, also when the app was closed; demoed with `xcrun simctl push`
 
 ### US-22 · Operations overview
 - [ ] API: `GET /admin/stats?dateFrom&dateTo`: new, in-progress and completed counts, revenue from completed orders (final price, or the quoted price when there is none), and breakdowns by city and by service, all in halalas

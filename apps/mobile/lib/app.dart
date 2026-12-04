@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/notifications/application/push_coordinator.dart';
 import 'l10n/gen/app_localizations.dart';
 
 class AlTamayozApp extends ConsumerWidget {
@@ -12,6 +13,8 @@ class AlTamayozApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // US-20: device registration and notification taps live as long as the app.
+    ref.watch(pushCoordinatorProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
