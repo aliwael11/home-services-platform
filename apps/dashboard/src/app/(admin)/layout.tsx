@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <NavLinks newOrders={newOrders} />
         </nav>
       </aside>
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-outline bg-surface px-8 py-4">
           <div>
             <p className="font-semibold">{admin.fullName ?? "مدير النظام"}</p>
