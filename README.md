@@ -10,6 +10,15 @@
 | `apps/dashboard` | Next.js | Admin dashboard for operations staff |
 | `apps/api` | NestJS · PostgreSQL · Prisma | REST API and business rules |
 
+## Demo
+
+One order from start to finish (71 s, local run with the demo data): the customer books in the app → the admin assigns a team → "On the way" → the push notification opens the order → completed → the customer rates it → reports.
+
+<p align="center">
+  <a href="docs/assets/release-1.0/demo.mp4"><img src="docs/assets/release-1.0/demo-poster.png" width="820" alt="Demo video: the customer app and the admin dashboard side by side"></a><br>
+  <sub>Click to play the video</sub>
+</p>
+
 ## Screens
 
 The built app next to its design, with the demo data. All 18 designs: [UI gallery](docs/03-ui-design/README.md#gallery).
