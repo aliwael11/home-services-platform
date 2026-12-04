@@ -57,7 +57,7 @@
 - [x] API: `GET /admin/orders/{id}`: customer, address, notes, price, payment, team (empty until Sprint 4), full history with who changed what
 - [x] WEB: order details page (D3)
 
-### US-15 · Update order status (stretch)
+### US-15 · Update order status (stretch, moved to Sprint 4)
 - [ ] API: `POST /admin/orders/{id}/status` using the same `changeStatus`; cancel requires a reason; `COMPLETED` blocked while the price is `null` (BR-07)
 - [ ] WEB: status buttons offering only the allowed next states
 
@@ -72,5 +72,54 @@ Same as before: the [Definition of Done](../01-requirements/user-stories.md#defi
 | Slow admin table as orders grow | Paginate from the start. Indexes on `(status, scheduled_date)` and `city_id` exist since Sprint 2; add more only where a query plan shows the need. |
 | Router bugs (Sprint 2 retro) | Write the navigation widget tests (list → details → back, deep link to an order) before wiring the routes. |
 
-## Review & retrospective
-*Filled in at the end of the sprint.*
+## Sprint review
+
+**Goal met.** All 5 committed stories (14 points) are done, merged to `main` and closed. The stretch story US-15 (update order status, 3 points) was not started and moves to Sprint 4 (see below). As in the earlier sprints, the work finished on 2026-12-04, before the planned window, so the dates above show the plan.
+
+### What was delivered
+| Area | Pull requests | Tests |
+|---|---|---|
+| API: order lifecycle, my orders, tracking, cancel (US-09, US-10, US-11) | [#57](https://github.com/aliwael11/home-services-platform/pull/57) | |
+| Mobile: my orders, tracking, cancel (M9, M10) | [#58](https://github.com/aliwael11/home-services-platform/pull/58) | Mobile total: 66 (was 50) |
+| API: admin orders list and details (US-13, US-16) | [#59](https://github.com/aliwael11/home-services-platform/pull/59) | API total: 146 unit + 139 e2e (was 51 + 91) |
+| Dashboard: orders table and order details (D2, D3) | [#60](https://github.com/aliwael11/home-services-platform/pull/60) | Dashboard total: 69 (was 23) |
+
+### Demo (done by hand against the local API)
+- **Customer, mobile:** "My orders" shows Current and Past tabs; the tracking screen shows each step reached with its time in Riyadh; `TM-1002` is cancelled with the reason "مسافر" and moves to Past. Cancelling again through the API returns `409 ORDER_INVALID_TRANSITION`.
+- **Admin, dashboard:** the orders table highlights new orders and the sidebar counts them. Filtering by status gives a clean, shareable link (`/orders?status=NEW`), and search by phone works. The details page shows the customer with call and WhatsApp links, the price split into VAT, the next allowed steps, and the history with who did what (the customer's cancel and its reason). An unknown order shows "not found".
+
+### Not done / moved
+- **US-15 update order status (stretch, 3 pts): moved to Sprint 4.** By the PRD lifecycle an order becomes `CONFIRMED` only when a team is assigned (US-14, Sprint 4). Built now, only "cancel" would be usable. The Product Owner chose to close the sprint instead of bending the rule. Sprint 4 order: teams (US-19), then assign (US-14), then status (US-15). BR-07 also needs the "set final price" endpoint (`PATCH /admin/orders/{id}/price`), which goes with US-15.
+- **Dashboard in English:** the D2 task asked for Arabic and English, but the dashboard is Arabic only for now. The API already returns both names, so this needs no API change.
+- **Dependabot majors:** still no grouped PRs opened.
+
+### Velocity
+| Sprint | Committed | Done |
+|---|---|---|
+| 1 | 11 | 11 |
+| 2 | 13 | 13 |
+| 3 | 14 | 14 |
+
+## Retrospective
+
+### What went well
+- **One lifecycle, used everywhere.** The state machine is a pure function, tested for every pair of statuses. The customer cancel uses it, and the admin details use it for the "next allowed steps". `changeStatus` updates only if the status is still the one read, so two cancels at once give one success and one `409`.
+- **Navigation tests first (Sprint 2 action).** The list → details → back and deep link tests were written before the routes. No router bug turned up in the manual run this time.
+- **Filters in the URL, pages on the server.** The dashboard pages need no client JavaScript except the error retry. A filtered view is a link you can share, and bad links are cleaned instead of failing.
+- **Manual runs still find what tests miss:** order numbers breaking over two lines, the empty fields a GET form adds to the URL, and the dev server breaking after a production build in the same folder.
+
+### What didn't go well
+- **Unit specs importing decorated DTOs** failed with `Reflect.getMetadata is not a function`. Fixed by keeping pure helpers (pagination, filters) in their own files, away from class-validator classes.
+- **Running Prettier on a whole folder** reformatted `jest-e2e.json`. Force pushes are blocked, so it needed an extra fix-up commit.
+- **A stretch story that couldn't be finished.** US-15 depended on US-14, which we had already moved out at planning. It should have moved with it.
+- **"Arabic and English" in the D2 task** was not checked against the dashboard, which has been Arabic only since Sprint 1.
+
+### Actions for Sprint 4
+| Action | Why |
+|---|---|
+| Plan US-19 → US-14 → US-15 in that order, with the final-price endpoint inside US-15 | Each one needs the one before it |
+| When moving a story out at planning, also move the stories that depend on it | US-15 was stretch work that could not be finished |
+| Format only the files you changed, never a whole folder | Avoids touching config files like `jest-e2e.json` |
+| Keep class-validator DTOs and pure helpers in separate files | Unit specs can import the helpers safely |
+| Decide at Sprint 4 planning: dashboard English as its own story, or Arabic only for Release 1.0 | Make the requirement match what ships |
+| Handle the Dependabot majors one group at a time when they arrive | Still open from Sprint 1 |
