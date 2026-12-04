@@ -18,3 +18,9 @@ Release 1.0 has one sprint of stories left (Sprint 5), then Phase 4: testing, de
 - The release is built and tested on one stable set of versions.
 - Security fixes still arrive, because they ship as minor or patch releases of the current majors.
 - Some technical debt builds up. It is tracked as backlog items, and the ignore rules are removed from `dependabot.yml` after the release so the majors show up again.
+
+## Update (2026-12-04, Sprint 6)
+The Product Owner reviewed the remaining Dependabot majors once (Sprint 5 retro action):
+- **commitlint 21** ([#75](https://github.com/aliwael11/home-services-platform/pull/75), [#76](https://github.com/aliwael11/home-services-platform/pull/76)): merged. It is a development tool only, CI was green, and the commit-message check runs on every PR, so a break would show at once.
+- **TypeScript 7** ([#77](https://github.com/aliwael11/home-services-platform/pull/77)): deferred. CI failed because TypeScript 7 removed the `baseUrl` option (`TS5102`) that the API's `tsconfig.json` uses. `typescript` majors are now ignored in `dependabot.yml` too, and the upgrade goes to the backlog for after Release 1.0, with the other majors.
+
