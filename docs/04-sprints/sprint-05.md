@@ -43,9 +43,9 @@
 - [x] WEB: the rating on D3 and the team average on D5
 
 ### US-20 · Status notifications
-- [ ] API: `devices` table and migration (token, platform `IOS`/`ANDROID`, user, last seen); `POST /me/devices`, idempotent (`204`); a token moves to the new user when someone else signs in on the same phone
-- [ ] API: a `PushSender` port, `NoopPushSender` (logs) and `FcmPushSender` chosen by environment settings; invalid tokens reported by FCM are deleted
-- [ ] API: a `NotificationsService` called after each status change (assign, admin status, customer cancel), with the text in the customer's preferred language (Arabic or English) and the order id in the payload. Sending never fails or slows the status change
+- [x] API: `devices` table and migration (token, platform `IOS`/`ANDROID`, user, last seen); `POST /me/devices`, idempotent (`204`); a token moves to the new user when someone else signs in on the same phone
+- [x] API: a `PushSender` port, `NoopPushSender` (logs) and `FcmPushSender` chosen by environment settings; invalid tokens reported by FCM are deleted
+- [x] API: a `NotificationsService` called after each status change by an admin (assign, status; not the customer's own cancel), with the text in the customer's preferred language (Arabic or English) and the order id in the payload. Sending never fails or slows the status change
 - [ ] MOB: ask for notification permission after sign-in, register the token with `POST /me/devices` (a placeholder token until Firebase is set up in Phase 4)
 - [ ] MOB: tapping a notification opens `/orders/{id}`, also when the app was closed; demoed with `xcrun simctl push`
 

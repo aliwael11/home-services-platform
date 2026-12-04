@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.service';
 import { ValidationFailedError } from '../common/errors/app-error';
 import { Page, skipTake, toPage } from '../common/pagination/page';
 import { isUuid } from '../common/uuid';
@@ -29,7 +30,10 @@ import { OrdersRepository } from './orders.repository';
 /** Orders as the operations team sees them in the dashboard (US-13, US-16). */
 @Injectable()
 export class AdminOrdersService {
-  constructor(private readonly repo: OrdersRepository) {}
+  constructor(
+    private readonly repo: OrdersRepository,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   async list(query: AdminOrdersQuery): Promise<Page<AdminOrderResponse>> {
     this.checkDates(query);
@@ -78,6 +82,8 @@ export class AdminOrdersService {
     });
     // Someone changed the order between our read and our write.
     if (!assigned) throw new VersionConflictError();
+    // US-20: NEW → CONFIRMED is news for the customer; a change of team is not.
+    if (order.status === 'NEW') this.notifications.orderStatusChanged(order.id);
     return this.get(order.id);
   }
 
@@ -122,6 +128,7 @@ export class AdminOrdersService {
       reason: dto.reason ?? null,
     });
     if (!moved) throw new VersionConflictError();
+    this.notifications.orderStatusChanged(order.id); // US-20
     return this.get(order.id);
   }
 

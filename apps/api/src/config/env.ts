@@ -22,6 +22,17 @@ export const envSchema = z.object({
   OTP_PEPPER: z.string().min(32),
   /** Which SmsSender adapter to use. `console` only logs the code (development). */
   SMS_PROVIDER: z.enum(['console']).default('console'),
+  /** Which PushSender adapter to use (US-20). `noop` only logs the message (development, tests). */
+  PUSH_PROVIDER: z.enum(['noop', 'fcm']).default('noop'),
+  /** Firebase service account, needed when PUSH_PROVIDER=fcm (FCM HTTP v1). */
+  FCM_PROJECT_ID: z.string().min(1).optional(),
+  FCM_CLIENT_EMAIL: z.email().optional(),
+  /** PEM private key; `\n` escapes are turned into new lines, as env files can't hold them. */
+  FCM_PRIVATE_KEY: z
+    .string()
+    .min(1)
+    .optional()
+    .transform((v) => v?.replace(/\\n/g, '\n')),
   /** Per-IP limit for each auth endpoint, per 15 minutes (NFR-SEC-06). */
   AUTH_RATE_LIMIT_PER_IP: z.coerce.number().int().positive().default(20),
   /**
@@ -53,6 +64,25 @@ export function validateEnv(raw: Record<string, unknown>): Env {
       {
         message: 'SMS_PROVIDER=console is not allowed in production',
         path: ['SMS_PROVIDER'],
+      },
+    )
+    .refine(
+      (env) => env.NODE_ENV !== 'production' || env.PUSH_PROVIDER !== 'noop',
+      {
+        message: 'PUSH_PROVIDER=noop is not allowed in production',
+        path: ['PUSH_PROVIDER'],
+      },
+    )
+    .refine(
+      (env) =>
+        env.PUSH_PROVIDER !== 'fcm' ||
+        (!!env.FCM_PROJECT_ID &&
+          !!env.FCM_CLIENT_EMAIL &&
+          !!env.FCM_PRIVATE_KEY),
+      {
+        message:
+          'PUSH_PROVIDER=fcm needs FCM_PROJECT_ID, FCM_CLIENT_EMAIL and FCM_PRIVATE_KEY',
+        path: ['PUSH_PROVIDER'],
       },
     )
     .refine(
