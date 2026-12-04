@@ -294,6 +294,7 @@ Order sampleOrder({
   required String number,
   OrderStatus status = OrderStatus.newOrder,
   String? cancellationReason,
+  String? teamName,
   List<StatusChange>? history,
 }) {
   final created = DateTime.utc(2026, 12, 4, 6, 15); // 09:15 in Riyadh
@@ -314,6 +315,7 @@ Order sampleOrder({
     timeSlot: '10:00',
     quotedPrice: const Money(20000),
     cancellationReason: cancellationReason,
+    teamName: teamName,
     createdAt: created,
     history:
         history ??

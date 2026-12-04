@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { listCities, listOrders } from "@/lib/orders/api";
+import { listTeams } from "@/lib/teams/api";
+import type { Team } from "@/lib/teams/types";
 import {
   CATEGORY_LABELS,
   formatFullDate,
@@ -28,7 +30,7 @@ export default async function OrdersPage({
   const clean = canonicalOrdersHref(params);
   if (clean) redirect(clean);
   const filters = parseFilters(params);
-  const [orders, cities] = await Promise.all([listOrders(filters), listCities()]);
+  const [orders, cities, teams] = await Promise.all([listOrders(filters), listCities(), listTeams()]);
   const today = riyadhToday();
   const { page, pageSize, totalItems, totalPages } = orders.meta;
   const from = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -41,7 +43,7 @@ export default async function OrdersPage({
         <p className="text-muted">اليوم: {formatFullDate(today)}</p>
       </div>
 
-      <Filters filters={filters} cities={cities} />
+      <Filters filters={filters} cities={cities} teams={teams} />
 
       <section className="overflow-hidden rounded-2xl border border-outline bg-surface">
         {orders.data.length === 0 ? (
@@ -115,7 +117,7 @@ function OrderRow({ order: o, today }: { order: AdminOrder; today: string }) {
       <td className="whitespace-nowrap px-5 py-4">{formatVisit(o.scheduledDate, o.timeSlot, today)}</td>
       <td className="whitespace-nowrap px-5 py-4 font-semibold">{formatMoney(o.finalPrice ?? o.quotedPrice)}</td>
       <td className="whitespace-nowrap px-5 py-4 text-sm">{PAYMENT_LABELS[o.paymentMethod]}</td>
-      <td className="px-5 py-4 text-sm text-muted">{o.team?.name ?? "—"}</td>
+      <td className="px-5 py-4 text-sm">{o.team?.name ?? <span className="text-muted">لم يُسند</span>}</td>
       <td className="px-5 py-4">
         <StatusPill status={o.status} />
       </td>
@@ -126,7 +128,7 @@ function OrderRow({ order: o, today }: { order: AdminOrder; today: string }) {
 const field = "rounded-xl border border-outline bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none";
 
 /** A plain GET form: the filters live in the URL, so a filtered view can be bookmarked or shared. */
-function Filters({ filters, cities }: { filters: OrderFilters; cities: City[] }) {
+function Filters({ filters, cities, teams }: { filters: OrderFilters; cities: City[]; teams: Team[] }) {
   return (
     <form action="/orders" className="flex flex-wrap items-end gap-3 rounded-2xl border border-outline bg-surface p-5">
       <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm text-muted">
@@ -169,6 +171,18 @@ function Filters({ filters, cities }: { filters: OrderFilters; cities: City[] })
           {SERVICE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-sm text-muted">
+        الفريق
+        <select name="teamId" defaultValue={filters.teamId ?? ""} className={field}>
+          <option value="">كل الفرق</option>
+          {teams.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+              {t.isActive ? "" : " (متوقف)"}
             </option>
           ))}
         </select>

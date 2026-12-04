@@ -29,3 +29,11 @@ export async function getOrder(id: string): Promise<AdminOrderDetail> {
 export async function listCities(): Promise<City[]> {
   return (await api<{ data: City[] }>("/cities")).data;
 }
+
+/** US-14: give the order to a team (NEW → CONFIRMED, or change team while CONFIRMED). */
+export function assignTeam(orderId: string, teamId: string, version: number): Promise<AdminOrderDetail> {
+  return adminApi(`/admin/orders/${encodeURIComponent(orderId)}/assign`, {
+    method: "POST",
+    body: { teamId, version },
+  });
+}

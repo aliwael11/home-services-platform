@@ -171,6 +171,7 @@
   "trackingTitle": "Order status",
   "trackingAddress": "Address",
   "trackingNotes": "Notes",
+  "trackingTeam": "Team",
   "cancellationReason": "Reason: {reason}",
   "@cancellationReason": {
     "placeholders": {

@@ -4,7 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
 
-Map<String, Object?> _json({String status = 'NEW', Object? history}) => {
+Map<String, Object?> _json({
+  String status = 'NEW',
+  Object? history,
+  Object? team,
+}) => {
   'id': 'o1',
   'orderNumber': 'TM-1001',
   'status': status,
@@ -25,6 +29,7 @@ Map<String, Object?> _json({String status = 'NEW', Object? history}) => {
   'finalPrice': {'amount': 35000, 'currency': 'SAR'},
   'notes': null,
   'cancellationReason': null,
+  'team': team,
   'createdAt': '2026-12-04T06:15:00.000Z',
   'history': ?history,
 };
@@ -37,6 +42,14 @@ void main() {
     expect(o.price?.halalas, 35000);
     expect(o.history, isEmpty); // the list has no timeline
     expect(o.canCancel, isTrue);
+    expect(o.teamName, isNull); // not assigned yet
+  });
+
+  test('reads the team once assigned (US-14)', () {
+    final o = Order.fromJson(
+      _json(status: 'CONFIRMED', team: {'id': 't1', 'name': 'فريق التنظيف 1'}),
+    );
+    expect(o.teamName, 'فريق التنظيف 1');
   });
 
   test('parses the timeline and finds when each step was reached', () {

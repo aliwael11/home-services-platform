@@ -72,6 +72,7 @@ class Order {
     this.finalPrice,
     this.notes,
     this.cancellationReason,
+    this.teamName,
     this.history = const [],
   });
 
@@ -94,6 +95,9 @@ class Order {
   final Money? finalPrice;
   final String? notes;
   final String? cancellationReason;
+
+  /// The team doing the job, once an admin assigns one (US-14).
+  final String? teamName;
   final DateTime createdAt;
 
   /// Oldest first. Empty in the list; filled by `GET /orders/{id}`.
@@ -136,6 +140,7 @@ class Order {
       finalPrice: Money.fromJson(json['finalPrice']),
       notes: json['notes'] as String?,
       cancellationReason: json['cancellationReason'] as String?,
+      teamName: (json['team'] as Map<String, dynamic>?)?['name'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       history: [
         for (final h in (json['history'] as List<dynamic>?) ?? const [])
