@@ -721,7 +721,7 @@ paths:
                     options:
                       type: array
                       minItems: 1
-                      items: { $ref: '#/components/schemas/ServiceOptionInput' }
+                      items: { $ref: '#/components/schemas/NewServiceOption' }
       responses:
         '201':
           description: Created
@@ -731,13 +731,21 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409':
+          description: SERVICE_SLUG_TAKEN (also by a deleted service)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /admin/services/{serviceId}:
     patch:
       tags: [Admin Catalog]
       operationId: adminUpdateService
       summary: Update a service (including visibility — US-18)
+      description: |
+        Hiding (`isVisible: false`) takes effect at once: the service leaves `GET /services` and
+        can't be booked, but stays on existing orders (BR-06). The category can't change while the
+        service has open orders (BR-04).
       parameters:
         - $ref: '#/components/parameters/ServiceId'
       requestBody:
@@ -759,10 +767,21 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: SERVICE_SLUG_TAKEN
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: SERVICE_HAS_ACTIVE_ORDERS (category change with open orders, BR-04)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
     delete:
       tags: [Admin Catalog]
       operationId: adminDeleteService
       summary: Soft-delete a service
+      description: Hidden from both lists; existing orders keep it. Its slug stays reserved.
       parameters:
         - $ref: '#/components/parameters/ServiceId'
       responses:
@@ -782,7 +801,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/ServiceOptionInput' }
+            schema: { $ref: '#/components/schemas/NewServiceOption' }
       responses:
         '201':
           description: Created
@@ -825,12 +844,17 @@ paths:
       tags: [Admin Catalog]
       operationId: adminDeleteOption
       summary: Soft-delete an option
+      description: Existing orders keep it; it can no longer be booked.
       responses:
         '204': { description: Deleted }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409':
+          description: SERVICE_NEEDS_OPTION (it is the service's last option)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   # ---------------------------------------------------------------- Admin teams
   /admin/teams:
@@ -1210,22 +1234,37 @@ components:
       type: object
       properties:
         category: { $ref: '#/components/schemas/ServiceCategory' }
-        slug: { type: string, pattern: '^[a-z0-9-]+$', maxLength: 80 }
-        name: { $ref: '#/components/schemas/LocalizedText' }
-        description: { $ref: '#/components/schemas/LocalizedText' }
-        icon: { type: ['string', 'null'], maxLength: 200 }
+        slug: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 60 }
+        name:
+          description: 2–100 characters each
+          allOf: [{ $ref: '#/components/schemas/LocalizedText' }]
+        description:
+          description: 1–1000 characters each
+          allOf: [{ $ref: '#/components/schemas/LocalizedText' }]
+        icon:
+          type: ['string', 'null']
+          pattern: '^[a-z0-9_]+$'
+          maxLength: 40
+          description: Material Symbols name, e.g. water_drop
         isVisible: { type: boolean }
-        sortOrder: { type: integer, minimum: 0 }
+        sortOrder: { type: integer, minimum: 0, maximum: 10000, description: Default is the end of its category }
     ServiceOptionInput:
       type: object
-      required: [label]
       properties:
-        label: { $ref: '#/components/schemas/LocalizedText' }
+        label:
+          description: 2–100 characters each
+          allOf: [{ $ref: '#/components/schemas/LocalizedText' }]
         priceAmount:
           type: ['integer', 'null']
           minimum: 0
-          description: Halalas; `null` = priced after inspection
-        sortOrder: { type: integer, minimum: 0 }
+          maximum: 10000000
+          description: Halalas incl. VAT; `null` = priced after inspection. Changes never touch existing orders (BR-03).
+        sortOrder: { type: integer, minimum: 0, maximum: 10000, description: Default is after the last option }
+    NewServiceOption:
+      allOf:
+        - $ref: '#/components/schemas/ServiceOptionInput'
+        - type: object
+          required: [label, priceAmount]
 
     # ---------- teams
     Team:

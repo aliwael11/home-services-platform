@@ -118,6 +118,9 @@ Clients translate using `code`, never by parsing `detail`.
 | `TEAM_NAME_TAKEN` | 409 | Another team already has this name |
 | `TEAM_HAS_ACTIVE_ORDERS` | 422 | Can't change the category of a team with orders in progress (BR-04) |
 | `SERVICE_UNAVAILABLE` | 422 | Option hidden or deleted |
+| `SERVICE_SLUG_TAKEN` | 409 | Another service (deleted ones included) uses this slug |
+| `SERVICE_NEEDS_OPTION` | 409 | Can't delete a service's last option |
+| `SERVICE_HAS_ACTIVE_ORDERS` | 422 | Can't change the category of a service with open orders (BR-04) |
 | `CITY_UNAVAILABLE` | 422 | City unknown or not served (inactive) |
 | `PAYMENT_METHOD_UNAVAILABLE` | 422 | Payment method not offered yet (online payment waits for a gateway, PRD Q2) |
 | `IDEMPOTENCY_KEY_REUSED` | 422 | The `Idempotency-Key` was already used for a different booking |

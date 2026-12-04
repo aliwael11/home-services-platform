@@ -67,11 +67,15 @@ export function toServiceResponse(s: ServiceWithOptions): ServiceResponse {
     description: { ar: s.descriptionAr, en: s.descriptionEn },
     icon: s.icon,
     startingPrice: startingPrice(s.options),
-    options: s.options.map((o) => ({
-      id: o.id,
-      label: { ar: o.labelAr, en: o.labelEn },
-      price: money(o.priceHalalas),
-      sortOrder: o.sortOrder,
-    })),
+    options: s.options.map(toOptionResponse),
+  };
+}
+
+export function toOptionResponse(o: ServiceOption): ServiceOptionResponse {
+  return {
+    id: o.id,
+    label: { ar: o.labelAr, en: o.labelEn },
+    price: money(o.priceHalalas),
+    sortOrder: o.sortOrder,
   };
 }
