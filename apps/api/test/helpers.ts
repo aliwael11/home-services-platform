@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { hashPassword } from '../src/auth/domain/password';
 import { SMS_SENDER, SmsSender } from '../src/auth/sms/sms-sender';
 import { CLOCK, Clock } from '../src/orders/clock';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -85,4 +86,25 @@ export async function loginCustomer(
     .send({ phone, code: sms.lastCode() })
     .expect(200);
   return res.body as LoginResult;
+}
+
+/** Creates an admin and logs in with email + password; returns the access token. */
+export async function loginAdmin(
+  { app, prisma }: TestApp,
+  email = 'ops@altamayoz.test',
+): Promise<string> {
+  const password = 'an-admin-password-for-tests';
+  await prisma.user.create({
+    data: {
+      role: 'ADMIN',
+      email,
+      fullName: 'Ops Admin',
+      passwordHash: await hashPassword(password),
+    },
+  });
+  const res = await request(app.getHttpServer())
+    .post('/api/v1/admin/auth/login')
+    .send({ email, password })
+    .expect(200);
+  return (res.body as { accessToken: string }).accessToken;
 }
