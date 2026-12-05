@@ -206,6 +206,13 @@ export class OrdersRepository {
         },
       });
       if (count === 0) return false;
+      if (to === 'COMPLETED') {
+        // Cash is collected when the team finishes the job (PO decision, Sprint 6).
+        await tx.order.updateMany({
+          where: { id: orderId, paymentMethod: 'CASH' },
+          data: { paymentStatus: 'PAID' },
+        });
+      }
       await tx.orderStatusHistory.create({
         data: { orderId, fromStatus: from, toStatus: to, changedById, reason },
       });
