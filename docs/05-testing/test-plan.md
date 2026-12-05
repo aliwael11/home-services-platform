@@ -59,7 +59,7 @@ Each case gets one result per run in [§ 11](#11-results):
 | TP-06 | Close and reopen the app after login | Still logged in (tokens in the Keychain) |
 | TP-07 | Account → edit name, switch language to English and back | Name saved (shown after reopening); the whole app switches language and direction |
 | TP-08 | Account → Log out | Back to the login screen (its back arrow opens the guest home); the refresh token no longer works; this phone's device token is removed (no push after logout) |
-| TP-09 | Staging: log in as `0500000001` with the demo code | Logged in as سارة; her six orders show. Any number not in the list does **not** accept the demo code |
+| TP-09 | Staging: log in as `0500000001` with the demo code | Logged in as سارة; her three demo orders show. Any number not in the list does **not** accept the demo code |
 
 ### Catalog (US-04, US-05)
 
@@ -156,7 +156,7 @@ One run, as in the screen recording:
 | TP-80 | SEC-01 | Staging URLs over `http://` | Render and Vercel redirect to HTTPS; the dashboard build refuses an `http` `API_URL` |
 | TP-81 | SEC-03 | `SELECT password_hash FROM users WHERE role = 'ADMIN'` | Starts with `$argon2id$`; the password is in no log |
 | TP-82 | SEC-06 | 21 OTP requests from one IP in 15 minutes (different numbers) | The 21st returns `429` (`AUTH_RATE_LIMIT_PER_IP=20`) |
-| TP-83 | SEC-06 | Staging: same with `TRUST_PROXY=1` | The limit counts the real client IP, so a second machine is not blocked |
+| TP-83 | SEC-06 | Staging: same with `TRUST_PROXY=3` (see [staging-setup.md](../06-operations/staging-setup.md)) | The limit counts the real client IP, so a second machine is not blocked |
 | TP-84 | PRV-02 | Search the API log for a full phone number | Only the masked form (`+96655******67`: first 6 and last 2 characters) |
 | TP-85 | REL-02 | Send the same `POST /orders` twice with one `Idempotency-Key` | One order: `201`, then `200` with the same order. The same key for a different booking (another service, option, city, date or slot) is refused; changed notes alone return the same order |
 | TP-86 | OBS-01 | Send a request with `X-Request-Id: tp-86` | The response and every log line for it carry `tp-86`; logs are JSON on staging |
@@ -185,28 +185,30 @@ These NFRs are not built yet, so there is nothing to test. Each one goes in the 
 
 Filled in during the runs. "Local" first, then "Staging" on the deployed `main`.
 
-| ID | Local (2026-12-04, `3ecb465` + the fixes in this PR) | Staging |
+| ID | Local (2026-12-04, `3ecb465` + the fixes in this PR) | Staging (2026-12-05, `c14ee8c`, then `1b780b2` after [#116](https://github.com/aliwael11/home-services-platform/pull/116)) |
 |---|---|---|
-| TP-01 – TP-08 | ✅ Pass | |
-| TP-09 | ⏭️ Not run: staging only | |
-| TP-10 – TP-26 | ✅ Pass | |
-| TP-30 – TP-40 | ✅ Pass | |
-| TP-41 | ⏭️ Not run by hand: covered by the API e2e tests in CI | |
-| TP-42 – TP-46 | ✅ Pass. The demo orders showed a booking time in the future → [#107](https://github.com/aliwael11/home-services-platform/issues/107), fixed, run again: pass | |
-| TP-50 | ⏭️ Not run locally: each step passed on its own above; run once on staging with the screen recording | |
-| TP-60 – TP-62 | ✅ Pass | |
-| TP-63 | ❌ Fail → [#105](https://github.com/aliwael11/home-services-platform/issues/105), fixed, run again: pass | |
-| TP-64 | ❌ Fail → [#109](https://github.com/aliwael11/home-services-platform/issues/109), fixed, run again: pass | |
-| TP-70 | ❌ Fail → [#108](https://github.com/aliwael11/home-services-platform/issues/108) (a failed pull to refresh said nothing), fixed, run again: pass | |
-| TP-71 – TP-73 | ✅ Pass | |
-| TP-74 | ❌ Fail → [#106](https://github.com/aliwael11/home-services-platform/issues/106), fixed, run again: pass | |
-| TP-75 | ✅ Pass | |
-| TP-80, TP-83 | ⏭️ Not run: staging only | |
-| TP-81, TP-82, TP-84 – TP-87 | ✅ Pass | |
-| TP-88 | ⏭️ Not run locally: measured on staging | |
-| TP-89 | ⏭️ Not run by hand: covered by the API e2e tests in CI | |
+| TP-01 – TP-08 | ✅ Pass | ✅ TP-01, 02, 05, 06, 08; TP-07 language only. ⏭️ TP-03, TP-04: staging has no SMS, only the two demo numbers, and the run kept the demo code out of the tools |
+| TP-09 | ⏭️ Not run: staging only | ✅ Pass |
+| TP-10 – TP-26 | ✅ Pass | ✅ Pass, except: TP-13 checked up to the login screen; TP-14 first chips only; ⏭️ TP-18 (needs the hosted API off) |
+| TP-30 – TP-40 | ✅ Pass | ✅ Pass (TP-31/32 against the API; the right password while locked was not tried). ⏭️ TP-37: covered by the API e2e tests. TP-38: a cash order showed *unpaid* after completion → PO decision, fixed in [#116](https://github.com/aliwael11/home-services-platform/pull/116), run again: pass |
+| TP-41 | ⏭️ Not run by hand: covered by the API e2e tests in CI | ⏭️ Same |
+| TP-42 – TP-46 | ✅ Pass. The demo orders showed a booking time in the future → [#107](https://github.com/aliwael11/home-services-platform/issues/107), fixed, run again: pass | ✅ Pass. TP-43: create and deactivate checked; "not offered" not checked (no open order to assign) |
+| TP-50 | ⏭️ Not run locally: each step passed on its own above; run once on staging with the screen recording | ✅ Pass (TM-1010). Note: "My orders" kept the old status until pulled to refresh |
+| TP-60 – TP-62 | ✅ Pass | ✅ Pass |
+| TP-63 | ❌ Fail → [#105](https://github.com/aliwael11/home-services-platform/issues/105), fixed, run again: pass | ✅ Pass |
+| TP-64 | ❌ Fail → [#109](https://github.com/aliwael11/home-services-platform/issues/109), fixed, run again: pass | ⏭️ Not run (same app build as locally) |
+| TP-70 | ❌ Fail → [#108](https://github.com/aliwael11/home-services-platform/issues/108) (a failed pull to refresh said nothing), fixed, run again: pass | ⏭️ Needs the hosted API off |
+| TP-71 – TP-73 | ✅ Pass | ✅ TP-72, and a `429` on refresh kept the session with a wait message. ⏭️ TP-71, TP-73: need the hosted API or database changed by hand |
+| TP-74 | ❌ Fail → [#106](https://github.com/aliwael11/home-services-platform/issues/106), fixed, run again: pass | ⏭️ Needs the hosted API off |
+| TP-75 | ✅ Pass | ✅ Pass |
+| TP-80, TP-83 | ⏭️ Not run: staging only | ✅ Pass. TP-83 failed first with `TRUST_PROXY=1` → [#115](https://github.com/aliwael11/home-services-platform/issues/115), set to `3`, run again: pass |
+| TP-81, TP-82, TP-84 – TP-87 | ✅ Pass | ✅ TP-82, TP-84 – TP-86, TP-87 first half. ⏭️ TP-81 (database query), TP-87 second half (needs the database off) |
+| TP-88 | ⏭️ Not run locally: measured on staging | ✅ Orders page in 0.57 s |
+| TP-89 | ⏭️ Not run by hand: covered by the API e2e tests in CI | ⏭️ Same |
 
 All five bugs were *Should* and are fixed in the PR that records this run; no *Must* bug was found.
+
+**Staging run (2026-12-05):** one bug ([#115](https://github.com/aliwael11/home-services-platform/issues/115), a setting, fixed on Render) and one PO decision ([#116](https://github.com/aliwael11/home-services-platform/pull/116)); no *Must* bug. Cases marked ⏭️ need a local machine (stopping the API or the database, reading the database) and passed in the local run.
 
 **Mobile release build (local, 2026-12-04):** `flutter build ios --release --no-codesign` passes (`Runner.app`, 19.8 MB). Running it against the staging API waits for staging.
 
