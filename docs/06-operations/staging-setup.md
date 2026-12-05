@@ -1,6 +1,6 @@
 # Staging setup
 
-How to create the `staging` environment chosen in [ADR-0008](../adr/0008-staging-hosting.md). The accounts are created by the Product Owner, on free plans with no payment card. Secrets are typed into the hosts' settings only, never into the repository or a chat.
+How to create the `staging` environment chosen in [ADR-0008](../adr/0008-staging-hosting.md). The accounts are created by the Product Owner, on free plans. Render asks for a payment card even on its Free plan (a temporary $1 check); Neon and Vercel do not. Secrets are typed into the hosts' settings only, never into the repository or a chat.
 
 Order: database, then API, then dashboard (the dashboard needs the API's URL).
 
@@ -12,7 +12,7 @@ Order: database, then API, then dashboard (the dashboard needs the API's URL).
 
 ## 2. API: Render
 
-1. Sign up at [render.com](https://render.com) with GitHub, and allow access to the `home-services-platform` repository only.
+1. Sign up at [render.com](https://render.com) with GitHub, and install the **Render GitHub app** for the `home-services-platform` repository only. Without the app (a service created from the public repository URL), Auto-Deploy is locked to "On Commit" and cannot wait for CI.
 2. **New → Web Service**, pick the repository, then:
 
 | Setting | Value |
@@ -33,13 +33,13 @@ Order: database, then API, then dashboard (the dashboard needs the API's URL).
 |---|---|
 | `APP_ENV` | `staging` |
 | `DATABASE_URL` | the Neon connection string from step 1 |
-| `JWT_SECRET` | 48+ random characters (`openssl rand -base64 48`) |
-| `OTP_PEPPER` | 48+ random characters, different from `JWT_SECRET` |
+| `JWT_SECRET` | random, at least 32 characters (Render's **Generate** button, or `openssl rand -base64 48`) |
+| `OTP_PEPPER` | random, at least 32 characters, different from `JWT_SECRET` (**Generate** again) |
 | `ADMIN_EMAIL` | the demo admin's email |
 | `ADMIN_PASSWORD` | 12+ characters, kept in a password manager |
 | `DEMO_OTP_PHONES` | `0500000001,0500000002` (the demo customers) |
 | `DEMO_OTP_CODE` | 6 digits of your choice |
-| `TRUST_PROXY` | `1` (Render's proxy in front of the API; confirmed in the smoke check) |
+| `TRUST_PROXY` | `3`: Cloudflare, Render's load balancer and a local proxy sit in front of the API. With `1` the per-IP limit counted proxy addresses ([#115](https://github.com/aliwael11/home-services-platform/issues/115)); checked with TP-82/83 |
 | `LOG_LEVEL` | `info` |
 
 Render sets `PORT` itself; the image already sets `NODE_ENV=production`.
@@ -80,13 +80,15 @@ The build refuses a plain `http://` `API_URL` (localhost excepted), because admi
 
 ## Check it
 
+Live since 2026-12-05: API `https://altamayoz-api-staging.onrender.com/api/v1`, dashboard `https://altamayoz-dashboard-staging.vercel.app`.
+
 ```bash
 curl https://altamayoz-api-staging.onrender.com/api/v1/health
 ```
 
 The first call after 15 idle minutes can take about a minute (the free instance wakes up). Then `{"status":"ok","database":"up"}`.
 
-Then open the Vercel URL and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`: the orders page shows the six demo orders.
+Then open the Vercel URL and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`: the orders page shows the six demo orders (three for each demo customer).
 
 ## Notes
 
