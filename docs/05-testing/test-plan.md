@@ -110,7 +110,7 @@ Each case gets one result per run in [§ 11](#11-results):
 | TP-35 | US-16 | Open an order | Customer, address, notes, price, payment, team, the full history |
 | TP-36 | US-14 | Assign a team to a `NEW` order | Only teams of the service's category, the order's city first; status becomes `CONFIRMED` |
 | TP-37 | US-14 | API: assign a team of another category | `422` |
-| TP-38 | US-15 | Move an order through On the way → In progress → Completed | Only allowed next steps are offered; each step in the history (who, when, from → to) |
+| TP-38 | US-15 | Move an order through On the way → In progress → Completed | Only allowed next steps are offered; each step in the history (who, when, from → to); a cash order shows **paid** once completed |
 | TP-39 | US-15 | Cancel without a reason; with a reason | Refused; then `CANCELLED`, with the reason in the history and in the app |
 | TP-40 | US-15 | Complete an "after inspection" order without a final price; set the price; complete | Refused until the price is set |
 | TP-41 | US-17 | Create a service (AR + EN) with two options; edit a price; remove an option used by an order | Shown in the app; the old order keeps its option and price |

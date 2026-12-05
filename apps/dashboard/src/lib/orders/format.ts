@@ -59,11 +59,11 @@ const dayMonth = new Intl.DateTimeFormat("ar-u-nu-latn-ca-gregory", {
   timeZone: "UTC",
 });
 
-/** A calendar date as "اليوم" / "بكرة" / "أمس" or "السبت 5 ديسمبر". */
+/** A calendar date as "اليوم" / "غداً" / "أمس" (the same words as the app) or "السبت 5 ديسمبر". */
 export function formatDay(date: string, today: string): string {
   const days = Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
   if (days === 0) return "اليوم";
-  if (days === 1) return "بكرة";
+  if (days === 1) return "غداً";
   if (days === -1) return "أمس";
   return dayMonth.format(new Date(`${date}T00:00:00Z`)).replace("،", "");
 }

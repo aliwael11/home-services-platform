@@ -129,11 +129,13 @@ describe('US-15 update order status and final price (e2e)', () => {
         allowedTransitions: ['IN_PROGRESS'],
       });
       res = await move(id, { status: 'IN_PROGRESS', version: 1 }).expect(200);
+      expect(detail(res).paymentStatus).toBe('UNPAID');
       res = await move(id, { status: 'COMPLETED', version: 2 }).expect(200);
       expect(detail(res)).toMatchObject({
         status: 'COMPLETED',
         version: 3,
         allowedTransitions: [],
+        paymentStatus: 'PAID', // cash collected on completion
       });
       expect(
         detail(res).history.map((h) => [

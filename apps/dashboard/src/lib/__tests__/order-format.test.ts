@@ -50,7 +50,7 @@ describe("dates and times (Riyadh, UTC+3)", () => {
 
   it("names nearby days in words", () => {
     expect(formatDay("2026-12-03", "2026-12-03")).toBe("اليوم");
-    expect(formatDay("2026-12-04", "2026-12-03")).toBe("بكرة");
+    expect(formatDay("2026-12-04", "2026-12-03")).toBe("غداً");
     expect(formatDay("2026-12-02", "2026-12-03")).toBe("أمس");
     expect(formatDay("2026-12-05", "2026-12-03")).toBe("السبت 5 ديسمبر");
   });
