@@ -1,4 +1,4 @@
-# User Stories — AL TAMAYOZ (Release 1.0)
+# User Stories — AL TAMAYOZ
 
 Stories follow the format **"As a _role_, I want _goal_, so that _benefit_."**
 Acceptance criteria use **Given / When / Then** so each one can become an automated test.
@@ -13,10 +13,10 @@ Each story below becomes a GitHub Issue, labelled with its epic and app(s).
 
 | ID | Epic | Stories |
 |---|---|---|
-| E1 | Customer Authentication & Profile | US-01 – US-03 |
+| E1 | Customer Authentication & Profile | US-01 – US-03, US-23, US-24 |
 | E2 | Service Catalog | US-04 – US-05 |
 | E3 | Booking | US-06 – US-08 |
-| E4 | Order Tracking (customer) | US-09 – US-11 |
+| E4 | Order Tracking (customer) | US-09 – US-11, US-25 |
 | E5 | Admin Authentication | US-12 |
 | E6 | Order Management (admin) | US-13 – US-16 |
 | E7 | Catalog Management (admin) | US-17 – US-18 |
@@ -264,7 +264,46 @@ Each story below becomes a GitHub Issue, labelled with its epic and app(s).
 
 ---
 
-## Summary
+## Release 1.1
+
+Added after Release 1.0. US-07 and US-08 above are also still open.
+
+### US-23 · Delete my account (E1)
+**As a** customer, **I want** to delete my account from the app, **so that** the company no longer keeps my personal data.
+
+`Should` · `5 pts` · `API` `MOB` `WEB`
+
+- **Given** I am on the account screen **when** I tap "Delete my account" **then** the app explains what is deleted and what is kept, and asks me to confirm.
+- **Given** I confirm **then** my name and phone, the address details, map location and notes of my orders, and my rating comments are removed; I am logged out on every device.
+- **Given** I have an open order (`NEW` to `IN_PROGRESS`) **then** deletion is refused with a clear message, and nothing changes.
+- **Given** my account was deleted **then** the orders, prices and stars stay for accounting, and the dashboard shows "عميل محذوف" instead of a name.
+- **Given** I log in later with the same phone **then** I get a new, empty account.
+
+### US-24 · Privacy policy and terms (E1)
+**As a** customer, **I want** to read the privacy policy and the terms before I log in, **so that** I know what happens to my data.
+
+`Should` · `3 pts` · `MOB`
+
+- **Given** I am on the login screen **when** I tap "Privacy Policy" or "Terms of Use" **then** the page opens, and I can come back without losing the phone number I typed.
+- **Given** I am logged in **then** both pages are on the account screen.
+- The pages are in Arabic and English, work offline, and show the date they were last updated.
+- The privacy policy lists the data the app really stores, why, how long, and how to delete the account (US-23).
+
+The text is a **draft**: a lawyer must approve it before a real launch (going-live checklist).
+
+Not in this story: the WhatsApp contact link (needs the company's number) and the coverage areas from M12.
+
+### US-25 · Track my new order after booking (E4)
+**As a** customer, **I want** to open my new order right after booking, **so that** I can follow it without searching the list.
+
+`Could` · `1 pt` · `MOB`
+
+- **Given** my booking succeeded **when** I tap "متابعة الطلب" **then** the tracking screen of that order opens.
+- **Given** I go back from there **then** I land on "My orders", not on the finished booking form.
+
+---
+
+## Summary (Release 1.0)
 
 | Priority | Stories | Points |
 |---|---|---|
