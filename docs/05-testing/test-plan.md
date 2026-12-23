@@ -347,6 +347,11 @@ New cases for [Sprint 11](../04-sprints/sprint-11.md).
 | TP-137 | Backups | Use a wrong database address | It fails without printing the address or password |
 | TP-138 | Backups | Try to delete a row with the backup user | Refused |
 | TP-139 | Backups | Run the workflow on GitHub, download the backup, and restore it on the Product Owner's computer | The staging customers and orders are there |
+| TP-140 | Errors | Crash the API with a customer's name and number in the request and the message | One report with the request ID and the route, without the name, number, address, cookies, token or IP |
+| TP-141 | Errors | Open a dashboard page while the API answers 500; throw a script error in the browser | One report each, with the API's request ID in the first, and no personal data |
+| TP-142 | Errors | Send wrong, refused and unknown requests | Nothing is reported |
+| TP-143 | Errors | Leave the DSN empty | Both apps work, and nothing is sent |
+| TP-144 | Errors | Cause one error in each app on staging | The Product Owner gets an email for each |
 
 ### Results
 
@@ -362,3 +367,7 @@ New cases for [Sprint 11](../04-sprints/sprint-11.md).
 | TP-136, TP-137 | ✅ Pass | ⏭️ Not run |
 | TP-138 | ✅ Pass | ✅ Pass: the user can read every table and change none |
 | TP-139 | – | ✅ Pass: 3 customers and 20 orders, the same as in the dashboard; no codes or sessions |
+| TP-140, TP-142 | ✅ By automated tests that read what is sent | – |
+| TP-141 | ✅ Pass, with a stand-in for Sentry | – |
+| TP-143 | ✅ Every other test runs this way | – |
+| TP-144 | – | ⏭️ Waits for the Sentry account |

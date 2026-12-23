@@ -23,7 +23,7 @@ This policy explains what the AL TAMAYOZ app stores about you, why, and for how 
 
 ## Who can see it
 - Our staff who manage orders, and the team that comes to you.
-- Companies that run the service for us: hosting, text messages, Apple or Google for notifications, Apple to show the map, and Google when our staff open your home on its maps. They get only what they need.
+- Companies that run the service for us: hosting, text messages, Apple or Google for notifications, Apple to show the map, Google when our staff open your home on its maps, and a service that tells us about faults, without your name, number or address. They get only what they need.
 - We don't sell your data.
 
 ## How long we keep it

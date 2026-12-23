@@ -53,6 +53,14 @@ describe('validateEnv', () => {
     expect(validateEnv({ ...valid, PORT: '8080' }).PORT).toBe(8080);
   });
 
+  it('turns error tracking off for an empty SENTRY_DSN, and refuses a wrong one', () => {
+    const dsn = (SENTRY_DSN: string) =>
+      validateEnv({ ...valid, SENTRY_DSN }).SENTRY_DSN;
+    expect(dsn('')).toBeUndefined();
+    expect(dsn('https://key@o1.ingest.de.sentry.io/2')).toMatch(/^https/);
+    expect(() => dsn('key')).toThrow(/SENTRY_DSN/);
+  });
+
   it('fails fast when DATABASE_URL is missing', () => {
     expect(() => validateEnv({})).toThrow(/DATABASE_URL/);
   });

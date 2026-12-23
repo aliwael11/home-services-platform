@@ -5,6 +5,8 @@ export class ApiError extends Error {
   constructor(
     readonly code: string,
     readonly status?: number,
+    /** The API's ID for this request, to find it in its logs. */
+    readonly requestId?: string,
   ) {
     super(code);
   }
@@ -45,8 +47,11 @@ export async function api<T>(
     throw new ApiError("NETWORK_ERROR");
   }
   if (!res.ok) {
-    const problem = (await res.json().catch(() => ({}))) as { code?: string };
-    throw new ApiError(problem.code ?? "UNKNOWN_ERROR", res.status);
+    const problem = (await res.json().catch(() => ({}))) as {
+      code?: string;
+      requestId?: string;
+    };
+    throw new ApiError(problem.code ?? "UNKNOWN_ERROR", res.status, problem.requestId);
   }
   return (res.status === 204 ? undefined : await res.json()) as T;
 }

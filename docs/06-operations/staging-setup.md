@@ -41,6 +41,7 @@ Order: database, then API, then dashboard (the dashboard needs the API's URL).
 | `DEMO_OTP_CODE` | 6 digits of your choice |
 | `TRUST_PROXY` | `3`: Cloudflare, Render's load balancer and a local proxy sit in front of the API. With `1` the per-IP limit counted proxy addresses ([#115](https://github.com/aliwael11/home-services-platform/issues/115)); checked with TP-82/83 |
 | `LOG_LEVEL` | `info` |
+| `SENTRY_DSN` | The API project's DSN ([error tracking](error-tracking.md)) |
 
 Render sets `PORT` itself; the image already sets `NODE_ENV=production`.
 
@@ -66,6 +67,7 @@ Render sets `PORT` itself; the image already sets `NODE_ENV=production`.
 |---|---|
 | `API_URL` | `https://altamayoz-api-staging.onrender.com/api/v1` (the Render URL + `/api/v1`) |
 | `TRUSTED_PROXY_HOPS` | `1`: Vercel overwrites `X-Forwarded-For` with the client's IP ([docs](https://vercel.com/docs/headers/request-headers)) |
+| `NEXT_PUBLIC_SENTRY_DSN` | The dashboard project's DSN ([error tracking](error-tracking.md)) |
 
 4. **Deploy.** Vercel builds every push to `main`, and skips the build when a commit doesn't touch the dashboard ([monorepos](https://vercel.com/docs/monorepos)).
 

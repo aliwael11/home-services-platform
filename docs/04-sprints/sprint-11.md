@@ -47,10 +47,10 @@ Details of US-29: [user stories](../01-requirements/user-stories.md).
 
 ### [#166](https://github.com/aliwael11/home-services-platform/issues/166) · Error tracking
 - [ ] **Product Owner:** a Sentry account (free, EU region) with two projects, and their DSNs in Render and Vercel
-- [ ] API: unexpected errors with the request ID, without personal data
-- [ ] Dashboard: the same, for its server and its pages
+- [x] API: unexpected errors with the request ID, without personal data
+- [x] Dashboard: the same, for its server and its pages
 - [ ] A test error from each app reaches the Product Owner's email
-- [ ] Privacy policy: the error tracking service
+- [x] Privacy policy: the error tracking service
 
 ### Closing
 - [ ] Test plan: new cases, run locally and on staging

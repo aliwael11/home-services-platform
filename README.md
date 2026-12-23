@@ -91,7 +91,7 @@ Scope and priorities: [PRD](docs/01-requirements/PRD.md) and [user stories](docs
 | | [Low-fidelity wireframe prototype](docs/wireframes/low-fi-prototype.html) |
 | Sprints | [Sprint 1 — Authentication](docs/04-sprints/sprint-01.md) · [Sprint 2 — Catalog & Booking](docs/04-sprints/sprint-02.md) · [Sprint 3 — Order Lifecycle](docs/04-sprints/sprint-03.md) · [Sprint 4 — Admin & Extras](docs/04-sprints/sprint-04.md) · [Sprint 5 — Notifications & Insights](docs/04-sprints/sprint-05.md) · [Sprint 6 — Release 1.0](docs/04-sprints/sprint-06.md) · [Sprint 7 — Privacy & Polish](docs/04-sprints/sprint-07.md) · [Sprint 8 — Faster Dashboard](docs/04-sprints/sprint-08.md) · [Sprint 9 — Security & Speed](docs/04-sprints/sprint-09.md) · [Sprint 10 — Map & Welcome](docs/04-sprints/sprint-10.md) · [Sprint 11 — Team Card & Safety Net](docs/04-sprints/sprint-11.md) |
 | Testing | [Release 1.0 test plan and results](docs/05-testing/test-plan.md) · [Design review](docs/05-testing/design-review.md) · [Security review](docs/05-testing/security-review.md) · [Load test](docs/05-testing/load-test.md) |
-| Operations | [Staging setup](docs/06-operations/staging-setup.md) · [Backups](docs/06-operations/backups.md) · [Going live checklist](docs/06-operations/going-live.md) |
+| Operations | [Staging setup](docs/06-operations/staging-setup.md) · [Backups](docs/06-operations/backups.md) · [Error tracking](docs/06-operations/error-tracking.md) · [Going live checklist](docs/06-operations/going-live.md) |
 | Decisions | [ADR-0001 Record decisions](docs/adr/0001-record-architecture-decisions.md) · [ADR-0002 Tech stack](docs/adr/0002-technology-stack.md) · [ADR-0003 Modular monolith](docs/adr/0003-modular-monolith.md) · [ADR-0004 Authentication](docs/adr/0004-authentication.md) · [ADR-0005 Monorepo & workflow](docs/adr/0005-monorepo-and-workflow.md) · [ADR-0006 Mobile architecture](docs/adr/0006-mobile-app-architecture.md) · [ADR-0007 Majors for 1.0](docs/adr/0007-dependency-majors-for-release-1.md) · [ADR-0008 Staging hosting](docs/adr/0008-staging-hosting.md) · [ADR-0009 Map](docs/adr/0009-map-provider.md) · [ADR-0010 Backups](docs/adr/0010-database-backups.md) · [ADR-0011 Error tracking](docs/adr/0011-error-tracking.md) |
 
 ## Architecture at a glance
@@ -143,7 +143,8 @@ Release 1.0 is a portfolio release, run as a **demo**: nothing here takes real b
 - **The map is for iPhone only:** Android needs its own ([ADR-0009](docs/adr/0009-map-provider.md)). Without it, booking uses the typed address.
 - **Dashboard in Arabic only.**
 - The privacy policy and terms are [drafts](docs/06-operations/legal-texts.md), not approved by a lawyer.
-- Not built yet: error tracking. Staging has a daily encrypted [backup](docs/06-operations/backups.md). What production needs is listed in the [going-live checklist](docs/06-operations/going-live.md).
+- Unexpected errors in the API and dashboard can go to Sentry, without personal data ([how](docs/06-operations/error-tracking.md)). The mobile app is not connected yet.
+- Staging has a daily encrypted [backup](docs/06-operations/backups.md). What production needs is listed in the [going-live checklist](docs/06-operations/going-live.md).
 
 ## Roadmap
 

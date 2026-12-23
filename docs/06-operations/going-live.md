@@ -44,7 +44,7 @@ Each item says **why** and **how we know it is done**. The API already refuses t
 |---|---|---|
 | ☐ | **Backups**: daily, kept 30 days, and one restore actually tried (NFR-REL-03). Staging has them since [Sprint 11](backups.md); production needs the paid host's own, and a record of deleted accounts that survives losing the database | A restore into a scratch database works |
 | ☐ | **Availability**: a plan with an SLA, no sleeping (NFR-REL-01, 99.5 %) | Uptime monitor on `/api/v1/health` alerts someone |
-| ☐ | **Error tracking** for API, dashboard and app (NFR-OBS-03, for example Sentry) | A thrown test error shows up with the request ID |
+| ☐ | **Error tracking** for API, dashboard and app (NFR-OBS-03). The API and dashboard are ready ([how](error-tracking.md)): production needs its own projects, and `NEXT_PUBLIC_APP_ENV=production` in the dashboard. The app is not connected | A thrown test error shows up with the request ID |
 | ☐ | Logs kept and searchable (JSON already, with `X-Request-Id`), with a retention period. Check that the hosts' own request logs don't keep the dashboard's search text (`/orders?q=`), which is often a phone number | One request can be followed across log lines |
 | ☐ | **Load test** for p95 under load (NFR-PERF-01). Passed on [one local machine](../05-testing/load-test.md); repeat it on the real hosting | Numbers recorded against the target |
 | ☑ | HTTP caching for the catalog (NFR-PERF-04). Done in [Sprint 9](../04-sprints/sprint-09.md); the app does not use it yet | Catalog responses carry cache headers |
