@@ -62,8 +62,8 @@ This is the first sprint of **Release 1.1**.
 
 ### Closing
 - [x] Test plan: new cases for US-23, US-24, US-25 and #118, run locally and on staging (2026-12-23; the cases not run on staging are marked in the plan)
-- [ ] Update the going-live checklist and the README limitations
-- [ ] Sprint 7 review and retrospective; close the milestone
+- [x] Update the going-live checklist and the README limitations
+- [x] Sprint 7 review and retrospective; close the milestone
 
 ## Order of work
 1. **Dependabot**, then **#118 and US-25** (small, same screens).
@@ -87,3 +87,53 @@ The [story Definition of Done](../01-requirements/user-stories.md#definition-of-
 - WhatsApp contact link: needs the company's real number.
 - Framework majors held back by [ADR-0007](../adr/0007-dependency-majors-for-release-1.md) (Next 16, NestJS 12, ESLint 10, TypeScript 7): decided at the Sprint 8 planning.
 - [#93](https://github.com/aliwael11/home-services-platform/issues/93), [#95](https://github.com/aliwael11/home-services-platform/issues/95), [#97](https://github.com/aliwael11/home-services-platform/issues/97), [#98](https://github.com/aliwael11/home-services-platform/issues/98): stay in the backlog.
+
+## Sprint review
+
+**Goal met.** A customer can read how their data is used before logging in, and can delete the account from the app. The button after booking opens the new order, and "My orders" no longer keeps an old status. All 9 committed points are done. The work finished on 2026-12-23, before the planned window, so the dates above show the plan.
+
+### What was delivered
+| Area | Pull requests |
+|---|---|
+| Plan and dependency updates | [#124](https://github.com/aliwael11/home-services-platform/pull/124), [#120](https://github.com/aliwael11/home-services-platform/pull/120), [#121](https://github.com/aliwael11/home-services-platform/pull/121), [#122](https://github.com/aliwael11/home-services-platform/pull/122) |
+| US-25 and [#118](https://github.com/aliwael11/home-services-platform/issues/118): order flow | [#125](https://github.com/aliwael11/home-services-platform/pull/125) |
+| US-23: account deletion in the API, the app and the dashboard | [#126](https://github.com/aliwael11/home-services-platform/pull/126), [#127](https://github.com/aliwael11/home-services-platform/pull/127), [#128](https://github.com/aliwael11/home-services-platform/pull/128) |
+| US-24: privacy policy and terms, and two privacy fixes found while writing them | [#129](https://github.com/aliwael11/home-services-platform/pull/129), [#130](https://github.com/aliwael11/home-services-platform/pull/130) |
+| Test run, and the fixes for [#131](https://github.com/aliwael11/home-services-platform/issues/131) | [#132](https://github.com/aliwael11/home-services-platform/pull/132), [#133](https://github.com/aliwael11/home-services-platform/pull/133), [#134](https://github.com/aliwael11/home-services-platform/pull/134) |
+
+### Test results
+Cases and results: [test plan § 12](../05-testing/test-plan.md#12-release-11-sprint-7).
+
+- **One bug, a *Must*, fixed:** with an Arabic keyboard, the login fields ignored ١٢٣, so the customer couldn't log in ([#131](https://github.com/aliwael11/home-services-platform/issues/131)). The dashboard's order search had the same problem.
+- **Not run on staging:** logging in again after deletion, deletion from a second session, the English legal pages, and the log check. The plan shows what covers each of them locally.
+
+### Not done / moved
+- **US-07 map pin** ([#14](https://github.com/aliwael11/home-services-platform/issues/14)), the stretch story, was not started. It goes back to the backlog.
+- **The legal texts are still drafts.** [legal-texts.md](../06-operations/legal-texts.md) lists the open questions for the company and a lawyer.
+- **Leftover staging data:** the cancelled order TM-1011 of a deleted test customer.
+
+### Velocity
+| Sprint | Committed | Done |
+|---|---|---|
+| 5 | 13 | 13 |
+| 6 | — | — |
+| 7 | 9 | 9 |
+
+## Retrospective
+
+### What went well
+- **Checking the policy against the code found real problems.** Phone numbers from the admin search reached the API log, and login codes and expired sessions were kept forever. Both were fixed before the policy was accepted ([#129](https://github.com/aliwael11/home-services-platform/pull/129)).
+- **Deletion was built for the hard cases first.** Tests cover a booking made during the deletion and check each table for leftover personal data.
+- **A person tried the app.** The Product Owner found [#131](https://github.com/aliwael11/home-services-platform/issues/131) by typing the code by hand.
+
+### What didn't go well
+- **The Arabic keyboard was never tested.** The app is Arabic-first, but the earlier runs used Latin digits, on staging too. Release 1.0 shipped with this bug.
+- **The staging steps were too much at once.** The Product Owner got three tasks in one message and had to ask for them one by one.
+- **CI skipped the mobile tests for a legal text change.** The filter didn't include the app's assets; it does since [#134](https://github.com/aliwael11/home-services-platform/pull/134).
+
+### Actions for the next sprint
+| Action | Why |
+|---|---|
+| Type with the on-screen Arabic keyboard in every manual run of a form | [#131](https://github.com/aliwael11/home-services-platform/issues/131) was invisible with pasted text |
+| Give the Product Owner one setup step at a time, with the exact screen and button | The staging run stalled on unclear steps |
+| When a new kind of file is added to an app, check that the CI filter covers it | [#133](https://github.com/aliwael11/home-services-platform/pull/133) skipped the mobile job |

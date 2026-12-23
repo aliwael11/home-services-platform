@@ -1,6 +1,6 @@
 # Going live: what production needs
 
-Release 1.0 runs as a **staging demo** ([ADR-0008](../adr/0008-staging-hosting.md)): free hosting, a fixed OTP code for two demo numbers, and no real push. This checklist is what a real launch for customers in Asir needs on top of that. Nothing here is built or paid for in 1.0.
+Release 1.0 runs as a **staging demo** ([ADR-0008](../adr/0008-staging-hosting.md)): free hosting, a fixed OTP code for two demo numbers, and no real push. This checklist is what a real launch for customers in Asir needs on top of that. Nothing here was built or paid for in 1.0; items done since then are marked ☑.
 
 Each item says **why** and **how we know it is done**. The API already refuses to start with `APP_ENV=production` while a demo setting is left on (console SMS, no-op push, demo OTP), so a forgotten item fails loudly instead of silently.
 
@@ -56,7 +56,7 @@ Each item says **why** and **how we know it is done**. The API already refuses t
 |---|---|---|
 | ☐ | **OWASP Top 10 review** (NFR-SEC-10) | Written review with findings fixed or accepted |
 | ☐ | **Privacy policy** (NFR-PRV-04): the page and a [draft](legal-texts.md) are in the app; its open questions need answers, then remove the draft note | Lawyer-approved text in the app and on the stores |
-| ☐ | **Account deletion** (NFR-PRV-03): personal data anonymized, orders kept for accounting | Endpoint, app screen, and an e2e test |
+| ☑ | **Account deletion** (NFR-PRV-03): personal data anonymized, orders kept for accounting. Done in [Sprint 7](../04-sprints/sprint-07.md) | Endpoint, app screen, and an e2e test |
 | ☐ | Terms of use: same as above | Linked from the login screen and the stores |
 | ☐ | **First admin**: the container seeds only on staging, so production needs a deliberate way to create the first admin (a one-off command) | Real admin accounts only, with strong passwords |
 
