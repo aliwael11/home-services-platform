@@ -3,9 +3,9 @@ import { AppError, ErrorCode } from '../common/errors/app-error';
 import { isUuid } from '../common/uuid';
 import { CatalogRepository } from './catalog.repository';
 import {
-  CityResponse,
+  ListedCityResponse,
   ServiceResponse,
-  toCityResponse,
+  toListedCityResponse,
   toServiceResponse,
 } from './catalog.responses';
 import { ListServicesQuery } from './dto/list-services.query';
@@ -20,8 +20,8 @@ export class ServiceNotFoundError extends AppError {
 export class CatalogService {
   constructor(private readonly repo: CatalogRepository) {}
 
-  async listCities(): Promise<CityResponse[]> {
-    return (await this.repo.listActiveCities()).map(toCityResponse);
+  async listCities(): Promise<ListedCityResponse[]> {
+    return (await this.repo.listActiveCities()).map(toListedCityResponse);
   }
 
   async listServices(query: ListServicesQuery): Promise<ServiceResponse[]> {

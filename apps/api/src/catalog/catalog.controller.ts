@@ -1,6 +1,6 @@
 import { Controller, Get, Header, Param, Query } from '@nestjs/common';
 import { Public } from '../auth/public.decorator';
-import { CityResponse, ServiceResponse } from './catalog.responses';
+import { ListedCityResponse, ServiceResponse } from './catalog.responses';
 import { CatalogService } from './catalog.service';
 import { ListServicesQuery } from './dto/list-services.query';
 
@@ -19,7 +19,7 @@ export class CatalogController {
 
   @Get('cities')
   @Header('Cache-Control', CATALOG_CACHE)
-  async listCities(): Promise<{ data: CityResponse[] }> {
+  async listCities(): Promise<{ data: ListedCityResponse[] }> {
     return { data: await this.catalog.listCities() };
   }
 

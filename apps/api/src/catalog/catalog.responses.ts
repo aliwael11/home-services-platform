@@ -18,6 +18,11 @@ export interface CityResponse {
   name: LocalizedText;
 }
 
+/** `GET /cities`. `center` is where the map opens (US-07). */
+export interface ListedCityResponse extends CityResponse {
+  center: { latitude: number; longitude: number } | null;
+}
+
 export interface ServiceOptionResponse {
   id: string;
   label: LocalizedText;
@@ -55,6 +60,17 @@ export function startingPrice(options: ServiceOption[]): NullableMoney {
 
 export function toCityResponse(city: City): CityResponse {
   return { id: city.id, name: { ar: city.nameAr, en: city.nameEn } };
+}
+
+export function toListedCityResponse(city: City): ListedCityResponse {
+  const { latitude, longitude } = city;
+  return {
+    ...toCityResponse(city),
+    center:
+      latitude && longitude
+        ? { latitude: latitude.toNumber(), longitude: longitude.toNumber() }
+        : null,
+  };
 }
 
 /** Expects only the options that should be shown (not deleted), already in display order. */

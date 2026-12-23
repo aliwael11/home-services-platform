@@ -129,6 +129,7 @@ class OrderSummaryCard extends StatelessWidget {
     required this.time,
     required this.total,
     this.title,
+    this.hasPin = false,
   });
 
   factory OrderSummaryCard.fromDraft(BuildContext context, BookingDraft d) {
@@ -136,6 +137,7 @@ class OrderSummaryCard extends StatelessWidget {
     final lang = Localizations.localeOf(context).languageCode;
     return OrderSummaryCard(
       title: l10n.orderSummary,
+      hasPin: d.pin != null,
       service: d.service.name.of(lang),
       option: d.option.label.of(lang),
       location: '${d.city!.name.of(lang)} — ${d.district.trim()}',
@@ -148,6 +150,9 @@ class OrderSummaryCard extends StatelessWidget {
   }
 
   final String? title;
+
+  /// US-07: the customer placed the home on the map.
+  final bool hasPin;
   final String service;
   final String option;
   final String location;
@@ -172,6 +177,8 @@ class OrderSummaryCard extends StatelessWidget {
           SummaryRow(label: l10n.summaryService, value: service),
           SummaryRow(label: l10n.summaryOption, value: option),
           SummaryRow(label: l10n.summaryLocation, value: location),
+          if (hasPin)
+            SummaryRow(label: l10n.summaryPin, value: l10n.summaryPinSet),
           SummaryRow(label: l10n.summaryTime, value: time),
           const Divider(height: 24),
           SummaryRow(

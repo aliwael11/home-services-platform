@@ -297,3 +297,18 @@ New cases for [Sprint 9](../04-sprints/sprint-09.md).
 | TP-117 | ✅ Pass | ⏭️ Never run on staging |
 
 The staging app was a simulator build of `ba2fb06`. The run left six cancelled orders there, TM-1013 to TM-1018.
+
+## 15. Sprint 10 (map and welcome)
+
+New cases for [Sprint 10](../04-sprints/sprint-10.md). The map itself is Apple's and native, so widget tests use a fake one; these cases check the real one.
+
+| ID | Item | Steps | Expected |
+|---|---|---|---|
+| TP-118 | US-07 | Choose a city, then "Pick on map" | The map opens on that city |
+| TP-119 | US-07 | Move the map with one finger, zoom with two, confirm | The booking page shows the same place, with change and remove |
+| TP-120 | US-07 | Confirm without moving the map | Stays on the map and says to move it |
+| TP-121 | US-07 | Tap "My current location" for the first time, and refuse | iOS asks only now and says why; a message explains; booking goes on |
+| TP-122 | US-07 | Allow it, and tap again | The map moves to the phone's location |
+| TP-123 | US-07 | Put the pin far from the chosen city | A warning asks to check it |
+| TP-124 | US-07 | Confirm the order, then open it in the dashboard | "Open the customer's location" opens the same place in Google Maps |
+| TP-125 | US-07 | Phone in Arabic | Map labels and the permission text are in Arabic |

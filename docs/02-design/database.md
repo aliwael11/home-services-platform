@@ -69,6 +69,8 @@ erDiagram
         uuid id PK
         varchar name_ar
         varchar name_en
+        decimal latitude "center, where the map opens"
+        decimal longitude
         bool is_active
         int sort_order
     }

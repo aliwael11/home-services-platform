@@ -5,15 +5,59 @@ import 'dart:math';
 
 import '../../catalog/domain/catalog.dart';
 
+/// A place on the map (US-07).
+class GeoPoint {
+  const GeoPoint(this.latitude, this.longitude);
+
+  final double latitude;
+  final double longitude;
+
+  factory GeoPoint.fromJson(Map<String, dynamic> json) => GeoPoint(
+    (json['latitude'] as num).toDouble(),
+    (json['longitude'] as num).toDouble(),
+  );
+
+  Map<String, double> toJson() => {
+    'latitude': latitude,
+    'longitude': longitude,
+  };
+
+  /// Straight-line distance (haversine).
+  double kmTo(GeoPoint other) {
+    double rad(double degrees) => degrees * pi / 180;
+    final dLat = rad(other.latitude - latitude) / 2;
+    final dLng = rad(other.longitude - longitude) / 2;
+    final a =
+        pow(sin(dLat), 2) +
+        cos(rad(latitude)) * cos(rad(other.latitude)) * pow(sin(dLng), 2);
+    return 2 * 6371 * asin(sqrt(a));
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is GeoPoint &&
+      other.latitude == latitude &&
+      other.longitude == longitude;
+
+  @override
+  int get hashCode => Object.hash(latitude, longitude);
+}
+
 class City {
-  const City({required this.id, required this.name});
+  const City({required this.id, required this.name, this.center});
 
   final String id;
   final LocalizedText name;
 
+  /// Where the map opens. `null` until the API knows it.
+  final GeoPoint? center;
+
   factory City.fromJson(Map<String, dynamic> json) => City(
     id: json['id'] as String,
     name: LocalizedText.fromJson(json['name'] as Map<String, dynamic>),
+    center: json['center'] == null
+        ? null
+        : GeoPoint.fromJson(json['center'] as Map<String, dynamic>),
   );
 }
 
@@ -73,6 +117,7 @@ class BookingDraft {
     this.city,
     this.district = '',
     this.details = '',
+    this.pin,
     this.date,
     this.time,
     this.notes = '',
@@ -84,6 +129,9 @@ class BookingDraft {
   final City? city;
   final String district;
   final String details;
+
+  /// Optional: the home on the map (US-07).
+  final GeoPoint? pin;
   final DateTime? date;
   final String? time;
   final String notes;
@@ -98,6 +146,7 @@ class BookingDraft {
     Object? city = _keep,
     String? district,
     String? details,
+    Object? pin = _keep,
     Object? date = _keep,
     Object? time = _keep,
     String? notes,
@@ -107,6 +156,7 @@ class BookingDraft {
     city: identical(city, _keep) ? this.city : city as City?,
     district: district ?? this.district,
     details: details ?? this.details,
+    pin: identical(pin, _keep) ? this.pin : pin as GeoPoint?,
     date: identical(date, _keep) ? this.date : date as DateTime?,
     time: identical(time, _keep) ? this.time : time as String?,
     notes: notes ?? this.notes,
@@ -118,11 +168,19 @@ class BookingDraft {
     city: city,
     district: district,
     details: details,
+    pin: pin,
     date: date,
     time: time,
     notes: notes,
     idempotencyKey: key,
   );
+
+  /// Most likely a mistake, such as "my location" pressed far from the home. Asir's
+  /// governorates are wide, so only a big distance counts.
+  bool get pinFarFromCity {
+    final center = city?.center;
+    return pin != null && center != null && pin!.kmTo(center) > 60;
+  }
 
   /// OpenAPI `CreateOrderRequest`.
   Map<String, Object?> toRequest() => {
@@ -131,6 +189,7 @@ class BookingDraft {
       'cityId': city!.id,
       'district': district.trim(),
       if (details.trim().isNotEmpty) 'details': details.trim(),
+      ...?pin?.toJson(),
     },
     'scheduledDate': apiDate(date!),
     'timeSlot': time,
