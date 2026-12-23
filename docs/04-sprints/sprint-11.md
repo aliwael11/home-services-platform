@@ -52,12 +52,12 @@ Details of US-29: [user stories](../01-requirements/user-stories.md).
 - [x] A test error from each app reaches the Product Owner's email
 - [x] Privacy policy: the error tracking service
 - [x] Fix what the test found: a NUL character in a search answered 500
-- [ ] Sentry no longer stores the guessed city
+- [x] Sentry no longer stores the guessed city
 
 ### Closing
-- [ ] Test plan: new cases, run locally and on staging
-- [ ] New screenshot of the tracking page in the README; going-live checklist updated
-- [ ] Sprint 11 review and retrospective; close the milestone
+- [x] Test plan: new cases, run locally and on staging
+- [x] New screenshot of the tracking page in the README; going-live checklist updated
+- [x] Sprint 11 review and retrospective; close the milestone
 
 ## Order of work
 1. **US-29**: API, then dashboard, then app.
@@ -84,3 +84,53 @@ The [story Definition of Done](../01-requirements/user-stories.md#definition-of-
 - Calls that hide the numbers of both sides, and chat.
 - An uptime monitor: on the free hosting it would keep the API awake all month.
 - Online payment ([#15](https://github.com/aliwael11/home-services-platform/issues/15)): a sprint of its own.
+
+## Sprint review
+
+**Goal met.** A customer can call the team that is coming, the data was recovered from a real backup, and an unexpected error reaches the Product Owner's email. All 8 committed points are done. The work finished on 2026-12-23, before the planned window, so the dates above show the plan.
+
+### What was delivered
+| Area | Pull requests |
+|---|---|
+| Plan, [ADR-0010](../adr/0010-database-backups.md) and [ADR-0011](../adr/0011-error-tracking.md) | [#167](https://github.com/aliwael11/home-services-platform/pull/167) |
+| [#95](https://github.com/aliwael11/home-services-platform/issues/95): the team card and its call button | [#168](https://github.com/aliwael11/home-services-platform/pull/168) |
+| [#165](https://github.com/aliwael11/home-services-platform/issues/165): daily encrypted backups, and the first restore | [#169](https://github.com/aliwael11/home-services-platform/pull/169), [#170](https://github.com/aliwael11/home-services-platform/pull/170) |
+| [#166](https://github.com/aliwael11/home-services-platform/issues/166): error tracking, and the fixes from its first test | [#171](https://github.com/aliwael11/home-services-platform/pull/171), [#172](https://github.com/aliwael11/home-services-platform/pull/172) |
+
+### Test results
+Cases and results: [test plan § 16](../05-testing/test-plan.md#16-sprint-11-team-card-backups-and-error-tracking). One case failed on staging and passed after the fix.
+
+- **A NUL character in the service search answered 500.** The first error that reached Sentry was this real one. It is refused with 400 now, in every input.
+- **Sentry stored the city it guessed from the connection**, although storing IP addresses was off. A rule in the account removes it from new errors.
+
+### Not done / moved
+- **No real call was made.** The simulator can't call; it needs a real iPhone.
+- **The mobile app does not report its errors yet.**
+- **Production needs its own backups and Sentry projects**: see the [going-live checklist](../06-operations/going-live.md).
+- **Leftover staging data:** one completed test order, TM-1020, which adds 200 SAR to the month's revenue there.
+
+### Velocity
+| Sprint | Committed | Done |
+|---|---|---|
+| 9 | 8 | 8 |
+| 10 | 7 | 7 |
+| 11 | 8 | 8 |
+
+## Retrospective
+
+### What went well
+- **The backup was really restored**, by the person who holds the key, and the numbers matched the dashboard.
+- **Testing on staging with a real error, not a made-up one, found a bug** that the tests and the security review had missed.
+- **The stored error was read, not only the email.** That is how the guessed city and the missing version were seen.
+- **Measuring the size of the dashboard's scripts** changed the choice of Sentry packages: 17% bigger instead of 45%.
+
+### What didn't go well
+- **The manual setup had too many steps at once.** Passwords and keys were easy to mix up; one small step at a time worked.
+- **The setup guide missed two things** that only showed on the real sites: the rule for the city, and the "Config" type in Vercel. Both are in the guide now.
+- **The security review said null bytes did nothing.** It had missed the service search.
+
+### Actions for the next sprint
+| Action | Why |
+|---|---|
+| When a check covers one input, list which inputs were not tried | "Did nothing" was not true for every input |
+| Give manual steps one at a time, each with what the screen should show | Fewer mistakes with passwords and keys |

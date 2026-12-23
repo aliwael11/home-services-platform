@@ -369,7 +369,7 @@ New cases for [Sprint 11](../04-sprints/sprint-11.md).
 | TP-138 | ✅ Pass | ✅ Pass: the user can read every table and change none |
 | TP-139 | – | ✅ Pass: 3 customers and 20 orders, the same as in the dashboard; no codes or sessions |
 | TP-140, TP-142 | ✅ By automated tests that read what is sent | – |
-| TP-141 | ✅ Pass, with a stand-in for Sentry | ✅ The script error only |
+| TP-141 | ✅ Pass, with a stand-in for Sentry | ✅ The script error only, with the version (`e1be251`) |
 | TP-143 | ✅ Every other test runs this way | – |
-| TP-144 | – | ✅ Pass (`18e3728`): both emails arrived. The errors held no name, number or IP address, but Sentry had guessed the city: see the [setup](../06-operations/error-tracking.md) |
-| TP-145 | ✅ By automated tests | ❌ 500 on `18e3728`, found while running TP-144. Fixed; to repeat after the merge |
+| TP-144 | – | ✅ Pass (`18e3728`): both emails arrived. The errors held no name, number or IP address, but Sentry had guessed the city. After a [rule](../06-operations/error-tracking.md) in the account, a new error has none |
+| TP-145 | ✅ By automated tests | ✅ 400 on `e1be251`. It was 500 on `18e3728`, found while running TP-144 |

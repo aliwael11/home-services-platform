@@ -2,7 +2,7 @@
 
 > A full-stack platform for booking and managing home services (cleaning, pest control, pigeon control) across the Asir region, Saudi Arabia.
 
-**Status:** 🟢 Release 1.0 done: 20 of 22 user stories, tested locally and on staging ([test results](docs/05-testing/test-plan.md#11-results)). Release 1.1 is in progress: [Sprint 7](docs/04-sprints/sprint-07.md) added account deletion, the privacy pages and order-flow fixes, [Sprint 8](docs/04-sprints/sprint-08.md) made the orders page faster to work with, [Sprint 9](docs/04-sprints/sprint-09.md) added a security review and a load test, and [Sprint 10](docs/04-sprints/sprint-10.md) added a map for the address and welcome screens. See [Known limitations](#known-limitations).
+**Status:** 🟢 Release 1.0 done: 20 of 22 user stories, tested locally and on staging ([test results](docs/05-testing/test-plan.md#11-results)). Release 1.1 is in progress: [Sprint 7](docs/04-sprints/sprint-07.md) added account deletion, the privacy pages and order-flow fixes, [Sprint 8](docs/04-sprints/sprint-08.md) made the orders page faster to work with, [Sprint 9](docs/04-sprints/sprint-09.md) added a security review and a load test, [Sprint 10](docs/04-sprints/sprint-10.md) added a map for the address and welcome screens, and [Sprint 11](docs/04-sprints/sprint-11.md) added a button to call the team, daily backups and error tracking. See [Known limitations](#known-limitations).
 
 | App | Tech | Purpose |
 |---|---|---|
@@ -31,7 +31,7 @@ The built app next to its design, with the demo data. All 18 designs: [UI galler
 | Booking | <img src="docs/assets/sprint-10/m-booking.jpg" width="220"> | <img src="docs/03-ui-design/screens/m06-booking-details.png" width="220"> |
 | Pick on map | <img src="docs/assets/sprint-10/m-map.jpg" width="220"> | Not designed |
 | My orders | <img src="docs/assets/release-1.0/m-orders.png" width="220"> | <img src="docs/03-ui-design/screens/m09-my-orders.png" width="220"> |
-| Order tracking | <img src="docs/assets/release-1.0/m-tracking.png" width="220"> | <img src="docs/03-ui-design/screens/m10-order-tracking.png" width="220"> |
+| Order tracking | <img src="docs/assets/sprint-11/m-tracking.jpg" width="220"> | <img src="docs/03-ui-design/screens/m10-order-tracking.png" width="220"> |
 
 **Admin dashboard** (Arabic, right-to-left):
 
@@ -167,7 +167,7 @@ Release 1.0 is a portfolio release, run as a **demo**: nothing here takes real b
   - [x] [Sprint 8](docs/04-sprints/sprint-08.md) — Faster dashboard: key numbers, assigning from the table, visual polish
   - [x] [Sprint 9](docs/04-sprints/sprint-09.md) — Security review, API speed, and Next.js 16 for the dashboard
   - [x] [Sprint 10](docs/04-sprints/sprint-10.md) — Pick the location on a map, and welcome screens
-  - [ ] [Sprint 11](docs/04-sprints/sprint-11.md) — Call the team, daily backups, and error tracking
+  - [x] [Sprint 11](docs/04-sprints/sprint-11.md) — Call the team, daily backups, and error tracking
 
 ## License
 TBD
