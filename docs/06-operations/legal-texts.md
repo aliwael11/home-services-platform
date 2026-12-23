@@ -30,6 +30,8 @@ Every column that holds customer data in `apps/api/prisma/schema.prisma` is list
 
 The map location is optional ([US-07](../01-requirements/user-stories.md)). The phone's own location is read only when the customer taps "My current location"; it moves the map and is not sent to our API. Only the confirmed pin is stored, with the order. Apple shows the map ([ADR-0009](../adr/0009-map-provider.md)), and the dashboard links to Google Maps.
 
+Error reports go to Sentry in the EU ([ADR-0011](../adr/0011-error-tracking.md)) without customer data; a test checks it.
+
 The terms follow the business rules BR-01 to BR-08 in the [PRD](../01-requirements/PRD.md#7-business-rules).
 
 ## Open questions

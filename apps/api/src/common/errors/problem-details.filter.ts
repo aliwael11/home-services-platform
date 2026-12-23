@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { reportError } from '../error-tracking/error-tracking';
 import {
   AppError,
   ErrorCode,
@@ -66,7 +67,7 @@ function isBodyParserError(
 
 /**
  * Converts every error into one response format: RFC 9457 Problem Details.
- * Unexpected errors are logged with their stack, and the client gets a generic 500
+ * Unexpected errors are logged with their stack and reported (ADR-0011), and the client gets a generic 500
  * with no internal details.
  */
 @Catch()
@@ -87,6 +88,13 @@ export class ProblemDetailsFilter implements ExceptionFilter {
         { err: exception, requestId: problem.requestId },
         'Unhandled error',
       );
+      // The route's pattern (/orders/:id), not the address the customer opened.
+      const route = (req.route as { path?: string } | undefined)?.path;
+      reportError(exception, {
+        requestId: problem.requestId,
+        method: req.method,
+        route,
+      });
     }
 
     res.status(problem.status).set(headers).type(PROBLEM_CONTENT_TYPE);

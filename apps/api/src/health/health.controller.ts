@@ -1,6 +1,7 @@
 import { Controller, Get, HttpStatus, Logger, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { Public } from '../auth/public.decorator';
+import { reportError } from '../common/error-tracking/error-tracking';
 import { PrismaService } from '../prisma/prisma.service';
 
 export interface HealthStatus {
@@ -25,6 +26,7 @@ export class HealthController {
       return { status: 'ok', database: 'up' };
     } catch (err: unknown) {
       this.logger.error({ err }, 'Database health check failed');
+      reportError(err, { method: 'GET', route: '/api/v1/health' });
       res.status(HttpStatus.SERVICE_UNAVAILABLE);
       return { status: 'error', database: 'down' };
     }

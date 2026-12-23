@@ -61,6 +61,11 @@ export const envSchema = z.object({
     .min(1)
     .optional()
     .transform((v) => v?.replace(/\\n/g, '\n')),
+  /** Error tracking (ADR-0011). Unset or empty = off. */
+  SENTRY_DSN: z
+    .union([z.literal(''), z.url({ protocol: /^https$/ })])
+    .optional()
+    .transform((v) => v || undefined),
   /** Per-IP limit for each auth endpoint, per 15 minutes (NFR-SEC-06). */
   AUTH_RATE_LIMIT_PER_IP: z.coerce.number().int().positive().default(20),
   /**
