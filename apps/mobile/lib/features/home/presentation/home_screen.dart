@@ -211,16 +211,27 @@ class _Header extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     if (user == null)
-                      FilledButton.tonal(
-                        key: const Key('homeLoginButton'),
-                        onPressed: () => context.go('/login'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.primary,
-                          minimumSize: const Size(0, 36),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                      // Shrinks to fit with Larger Text, like the name beside it.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * 0.5,
                         ),
-                        child: Text(l10n.loginTitle),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: FilledButton.tonal(
+                            key: const Key('homeLoginButton'),
+                            onPressed: () => context.go('/login'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppColors.primary,
+                              minimumSize: const Size(0, 36),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                            ),
+                            child: Text(l10n.loginTitle),
+                          ),
+                        ),
                       ),
                   ],
                 ),
