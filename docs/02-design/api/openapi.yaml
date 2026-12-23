@@ -288,6 +288,7 @@ paths:
                   data:
                     type: array
                     items: { $ref: '#/components/schemas/City' }
+        '304': { $ref: '#/components/responses/NotModified' }
 
   /services:
     get:
@@ -315,6 +316,7 @@ paths:
                   data:
                     type: array
                     items: { $ref: '#/components/schemas/Service' }
+        '304': { $ref: '#/components/responses/NotModified' }
 
   /services/{serviceId}:
     get:
@@ -330,6 +332,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Service' }
+        '304': { $ref: '#/components/responses/NotModified' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /time-slots:
@@ -1122,6 +1125,10 @@ components:
       schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
 
   responses:
+    NotModified:
+      description: |
+        The client's copy (`If-None-Match` with the `ETag` of an earlier answer) still holds.
+        Catalog answers carry `Cache-Control: public, no-cache`: keep a copy, but ask every time.
     ValidationError:
       description: Validation failed
       content:

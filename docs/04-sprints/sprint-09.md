@@ -44,9 +44,9 @@
 - [x] The review in `docs/05-testing/`, linked from the going-live checklist (NFR-SEC-10)
 
 ### [#144](https://github.com/aliwael11/home-services-platform/issues/144) · API speed
-- [ ] Catalog responses carry an `ETag` and cache headers, and an edit in the dashboard still shows in the app (NFR-PERF-04)
-- [ ] Load test for the main reads and for booking, with p95 recorded against NFR-PERF-01
-- [ ] Fix a slow query if the numbers show one
+- [x] Catalog responses carry an `ETag` and cache headers, and an edit in the dashboard still shows in the app (NFR-PERF-04)
+- [x] Load test for the main reads and for booking, with p95 recorded against NFR-PERF-01
+- [x] Fix a slow query if the numbers show one: none did
 
 ### Closing
 - [ ] Test plan: new cases, run locally and on staging
