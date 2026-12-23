@@ -160,6 +160,7 @@ Release 1.0 is a portfolio release, run as a **demo**: nothing here takes real b
   - [x] Screen recording, review and retrospective
 - [ ] **Release 1.1**
   - [x] [Sprint 7](docs/04-sprints/sprint-07.md) — Privacy policy, account deletion, order-flow polish
+  - [ ] [Sprint 8](docs/04-sprints/sprint-08.md) — Faster dashboard: key numbers, assigning from the table, visual polish
 
 ## License
 TBD
