@@ -9,7 +9,7 @@ import '../domain/booking.dart';
 import 'booking_widgets.dart';
 import 'review_screen.dart';
 
-/// M8 · US-06: the order was created; shows its number.
+/// M8 · US-06 / US-25: the order was created; shows its number and opens its tracking.
 class SuccessScreen extends StatelessWidget {
   const SuccessScreen({super.key, required this.order});
 
@@ -95,15 +95,15 @@ class SuccessScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FilledButton(
-                key: const Key('backHomeButton'),
-                onPressed: () => context.go('/home'),
-                child: Text(l10n.backToHome),
+                key: const Key('trackOrderButton'),
+                onPressed: () => context.go('/orders/${order.id}'),
+                child: Text(l10n.trackOrder),
               ),
               const SizedBox(height: 10),
               OutlinedButton(
-                key: const Key('myOrdersButton'),
-                onPressed: () => context.go('/orders'),
-                child: Text(l10n.navOrders),
+                key: const Key('backHomeButton'),
+                onPressed: () => context.go('/home'),
+                child: Text(l10n.backToHome),
               ),
             ],
           ),

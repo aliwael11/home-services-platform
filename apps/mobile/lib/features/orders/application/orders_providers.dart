@@ -74,19 +74,21 @@ class MyOrdersController extends AsyncNotifier<MyOrders> {
         .read(ordersRepositoryProvider)
         .cancel(orderId, reason: reason);
     ref.invalidate(orderDetailProvider(orderId));
-    final current = state.value;
-    if (current != null) {
-      state = AsyncData(
-        MyOrders(
-          orders: [
-            for (final o in current.orders) o.id == orderId ? cancelled : o,
-          ],
-          page: current.page,
-          hasMore: current.hasMore,
-        ),
-      );
-    }
+    replace(cancelled);
     return cancelled;
+  }
+
+  /// Puts a newer copy of an order in the list, if the list is loaded and has it.
+  void replace(Order order) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      MyOrders(
+        orders: [for (final o in current.orders) o.id == order.id ? order : o],
+        page: current.page,
+        hasMore: current.hasMore,
+      ),
+    );
   }
 
   /// US-21. Reloads the open details, which then show the rating; errors go to the caller.
@@ -108,8 +110,16 @@ final myOrdersProvider = AsyncNotifierProvider<MyOrdersController, MyOrders>(
   retry: (_, _) => null,
 );
 
-/// M10 · US-10: one order with its timeline.
-final orderDetailProvider = FutureProvider.autoDispose.family<Order, String>(
-  (ref, id) => ref.watch(ordersRepositoryProvider).getMine(id),
-  retry: (_, _) => null,
-);
+/// M10 · US-10: one order with its timeline. The list gets the same copy, so it never
+/// shows an older status than the order screen (#118).
+final orderDetailProvider = FutureProvider.autoDispose.family<Order, String>((
+  ref,
+  id,
+) async {
+  final order = await ref.watch(ordersRepositoryProvider).getMine(id);
+  // `exists`: opening an order from a push must not load the whole list.
+  if (ref.mounted && ref.read(myOrdersProvider.exists)) {
+    ref.read(myOrdersProvider.notifier).replace(order);
+  }
+  return order;
+}, retry: (_, _) => null);

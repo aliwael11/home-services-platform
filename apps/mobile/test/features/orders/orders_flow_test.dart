@@ -118,7 +118,8 @@ void main() {
       expect(find.byKey(const Key('order-TM-1003')), findsOneWidget);
     });
 
-    testWidgets('a new booking shows at the top of My Orders', (tester) async {
+    testWidgets('a new booking: "Track order" opens it, back shows it on top '
+        'of My Orders (US-25)', (tester) async {
       await start(tester);
       await openOrdersTab(tester); // loads the list before the booking
       await tester.tap(find.text('Home').last);
@@ -137,8 +138,12 @@ void main() {
       await tapKey(tester, 'slot-10:00');
       await tapKey(tester, 'continueBookingButton');
       await tapKey(tester, 'confirmOrderButton');
-      await tapKey(tester, 'myOrdersButton');
+      await tapKey(tester, 'trackOrderButton');
 
+      expect(find.byType(OrderTrackingScreen), findsOneWidget);
+      expect(find.text('TM-1004'), findsOneWidget);
+
+      await tapKey(tester, 'trackingBackButton');
       expect(find.byType(MyOrdersScreen), findsOneWidget);
       final cards = find.byWidgetPredicate(
         (w) =>
@@ -153,6 +158,28 @@ void main() {
   });
 
   group('M9 my orders', () {
+    testWidgets('shows the newer status seen on the order screen (#118)', (
+      tester,
+    ) async {
+      await start(tester);
+      await openOrdersTab(tester);
+      expect(find.text('Confirmed'), findsNothing);
+
+      // The admin confirms the order after the list was loaded.
+      backend.orders[0] = sampleOrder(
+        id: 'o3',
+        number: 'TM-1003',
+        status: OrderStatus.confirmed,
+      );
+      await tapKey(tester, 'order-TM-1003');
+      await tapKey(tester, 'trackingBackButton');
+
+      expect(find.byType(MyOrdersScreen), findsOneWidget);
+      expect(find.text('Confirmed'), findsOneWidget);
+      expect(find.text('New'), findsNothing);
+      expect(find.byKey(const Key('order-TM-1002')), findsOneWidget);
+    });
+
     testWidgets('Current shows active orders, Past the finished ones', (
       tester,
     ) async {

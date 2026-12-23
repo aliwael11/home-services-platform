@@ -93,6 +93,7 @@
   "successTitle": "تم استلام طلبك",
   "successBody": "شكراً لاختيارك التميز. سيتواصل معك فريقنا لتأكيد الموعد.",
   "orderNumberLabel": "رقم الطلب",
+  "trackOrder": "متابعة الطلب",
   "backToHome": "العودة للرئيسية",
   "errorSlotUnavailable": "هذا الموعد لم يعد متاحاً. ارجع واختر موعداً آخر.",
   "errorServiceUnavailable": "هذه الخدمة غير متاحة حالياً",
