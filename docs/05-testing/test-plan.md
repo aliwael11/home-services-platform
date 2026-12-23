@@ -270,3 +270,30 @@ New cases for [Sprint 8](../04-sprints/sprint-08.md).
 | TP-109 | Covered by the staging column | ✅ Pass. It found large text cut off on the same screen, fixed in #140. English was checked with a temporary build |
 
 The staging app was a simulator build of #140. The run left one cancelled order there, TM-1012.
+
+## 14. Sprint 9 (security and speed)
+
+New cases for [Sprint 9](../04-sprints/sprint-09.md).
+
+| ID | Item | Steps | Expected |
+|---|---|---|---|
+| TP-110 | #146 | Dashboard on Next.js 16: log in, let the session expire, open every page, assign and cancel an order | Everything works as before |
+| TP-111 | #143 | Send many wrong login codes at the same moment | No more than 5 are checked, then the code is locked |
+| TP-112 | #143 | Read the response headers of the API and the dashboard | The security headers are there; the server's software is not named |
+| TP-113 | BR-09 | In the app: book 5 orders, then a sixth | The sixth is refused, and the message says why |
+| TP-114 | BR-09 | Cancel one of the 5 in the dashboard, then press confirm again in the app | The order is accepted |
+| TP-115 | PERF-04 | Ask for the services twice, the second time with the `ETag` | `304` and no body; other answers are not stored |
+| TP-116 | PERF-04 | Change a price, then ask with the old `ETag` | The new price |
+| TP-117 | PERF-01 | [Load test](load-test.md) | p95 under 300 ms for reads and 500 ms for writes |
+
+| ID | Local (2026-12-23) | Staging (2026-12-23, `ba2fb06`) |
+|---|---|---|
+| TP-110 | ✅ Pass (at [#148](https://github.com/aliwael11/home-services-platform/pull/148)), with a production build for the session | ✅ The pages and cancelling pass. ⏭️ Assigning not repeated |
+| TP-111 | ✅ Pass (at [#155](https://github.com/aliwael11/home-services-platform/pull/155)): 9 were checked before the fix, 5 after | ⏭️ Not run: from outside, the answers look the same before and after |
+| TP-112 | ✅ Pass | ✅ Pass |
+| TP-113, TP-114 | ✅ By automated tests | ✅ Pass |
+| TP-115 | ✅ Pass (at [#158](https://github.com/aliwael11/home-services-platform/pull/158)) | ✅ Pass: 10 KB, then 0 |
+| TP-116 | ✅ By an automated test | ⏭️ Not run |
+| TP-117 | ✅ Pass | ⏭️ Never run on staging |
+
+The staging app was a simulator build of `ba2fb06`. The run left six cancelled orders there, TM-1013 to TM-1018.
