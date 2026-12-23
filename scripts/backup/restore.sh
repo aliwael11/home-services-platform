@@ -19,7 +19,18 @@ fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-openssl cms -decrypt -binary -inform DER -in "$file" -inkey "$key" -out "$work/dump"
+[[ -s $file && -s $key ]] || { echo "The backup or the key is not there: $file, $key" >&2; exit 1; }
+echo "Type the passphrase of the backup key. Nothing shows while you type."
+for try in 1 2 3 4 5; do
+  # The question goes to the terminal itself, so only errors land in the file.
+  openssl cms -decrypt -binary -inform DER -in "$file" -inkey "$key" -out "$work/dump" 2>"$work/errors" && break
+  if ! grep -q "private key" "$work/errors"; then
+    echo "The key opened, but not the backup: the file is damaged, or it was locked with another key." >&2
+    exit 1
+  fi
+  [[ $try -lt 5 ]] || { echo "Wrong passphrase, 5 times. Nothing was changed." >&2; exit 1; }
+  echo "Wrong passphrase. Try again."
+done
 
 # The dump says which Postgres it came from.
 major=$(docker run --rm -i postgres:18-alpine pg_restore --list <"$work/dump" |

@@ -358,5 +358,7 @@ New cases for [Sprint 11](../04-sprints/sprint-11.md).
 | TP-132 | ⏭️ Not run: needs a real iPhone | ⏭️ Not run: needs a real iPhone |
 | TP-133 | ✅ By automated tests | ✅ Pass (TM-1020) |
 | TP-134 | ✅ Pass, and by automated tests | ⏭️ Not run |
-| TP-135 – TP-138 | ✅ Pass, with a throwaway key and user | ⏭️ Waits for the key and the GitHub secret |
-| TP-139 | – | ⏭️ Waits for the key and the GitHub secret |
+| TP-135 | ✅ Pass, on Postgres 16 and 18 | ✅ Pass: 9 tables match, on GitHub |
+| TP-136, TP-137 | ✅ Pass | ⏭️ Not run |
+| TP-138 | ✅ Pass | ✅ Pass: the user can read every table and change none |
+| TP-139 | – | ✅ Pass: 3 customers and 20 orders, the same as in the dashboard; no codes or sessions |
