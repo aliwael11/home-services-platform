@@ -13,3 +13,16 @@ export async function lockActiveUser(
     SELECT 1 FROM users WHERE id = ${userId}::uuid AND deleted_at IS NULL FOR SHARE`;
   return rows.length === 1;
 }
+
+/**
+ * The same check, but only one transaction per customer passes at a time. For writes that
+ * first count what the customer already has (BR-09), so parallel requests can't all fit in.
+ */
+export async function lockActiveUserAlone(
+  tx: Prisma.TransactionClient,
+  userId: string,
+): Promise<boolean> {
+  const rows = await tx.$queryRaw<unknown[]>`
+    SELECT 1 FROM users WHERE id = ${userId}::uuid AND deleted_at IS NULL FOR NO KEY UPDATE`;
+  return rows.length === 1;
+}

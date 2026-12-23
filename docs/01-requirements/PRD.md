@@ -136,6 +136,7 @@ Only the transitions above are allowed. The backend enforces them; clients canno
 | BR-06 | Services marked hidden are not shown to customers but remain on existing orders. |
 | BR-07 | Options priced "after inspection" create an order with price = null; the admin sets the final price before completion. |
 | BR-08 | All prices are in SAR and **include 15% VAT** (decided, see §9 Q1). |
+| BR-09 | A customer can have at most **5** orders waiting for confirmation (*New*). Another one is refused until one is confirmed or cancelled (Sprint 9). |
 
 ## 8. Release Plan (high level)
 

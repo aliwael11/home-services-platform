@@ -154,6 +154,25 @@ void main() {
     },
   );
 
+  testWidgets('too many orders waiting: the message says what to do (BR-09)', (
+    tester,
+  ) async {
+    backend.bookingErrors.add(
+      const ApiException(code: 'ORDER_TOO_MANY_NEW', status: 422),
+    );
+    await start(tester);
+    await openBooking(tester);
+    await fillDetails(tester);
+    await tapKey(tester, 'continueBookingButton');
+    await tapKey(tester, 'confirmOrderButton');
+
+    expect(find.byType(ReviewScreen), findsOneWidget);
+    expect(
+      find.textContaining('5 orders waiting for confirmation'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'slot taken meanwhile: message, then a changed booking gets a new key',
     (tester) async {

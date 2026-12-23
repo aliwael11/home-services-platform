@@ -5,6 +5,7 @@ import type { OrderStatus } from '../generated/prisma/enums';
 /** Stable codes for clients (docs/02-design/api-design.md §5). */
 export const OrderErrorCode = {
   SLOT_UNAVAILABLE: 'ORDER_SLOT_UNAVAILABLE',
+  TOO_MANY_NEW: 'ORDER_TOO_MANY_NEW',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
   CITY_UNAVAILABLE: 'CITY_UNAVAILABLE',
   PAYMENT_METHOD_UNAVAILABLE: 'PAYMENT_METHOD_UNAVAILABLE',
@@ -30,6 +31,11 @@ const rule = (code: string, title: string, detail?: string) =>
 export const SlotUnavailableError = rule(
   OrderErrorCode.SLOT_UNAVAILABLE,
   'This date or time slot cannot be booked',
+);
+/** BR-09: the customer already has the most orders that may wait for confirmation. */
+export const TooManyNewOrdersError = rule(
+  OrderErrorCode.TOO_MANY_NEW,
+  'Too many orders are waiting for confirmation',
 );
 /** The option, or its service, is hidden or deleted. */
 export const ServiceUnavailableError = rule(

@@ -12,6 +12,8 @@ export const BOOKING_RULES = {
   daysAhead: 14,
   /** BR-02: a slot today must start at least 2 hours from now. */
   minLeadMinutes: 120,
+  /** BR-09: orders one customer may have waiting for confirmation (status NEW). */
+  maxNewOrders: 5,
 } as const;
 
 /** Working hours split into slots. From config, so the business can change it (PRD Q5). */

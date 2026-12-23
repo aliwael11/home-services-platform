@@ -111,6 +111,7 @@
   "trackOrder": "متابعة الطلب",
   "backToHome": "العودة للرئيسية",
   "errorSlotUnavailable": "هذا الموعد لم يعد متاحاً. ارجع واختر موعداً آخر.",
+  "errorTooManyNewOrders": "لديك 5 طلبات بانتظار التأكيد. يمكنك الحجز بعد تأكيد أحدها أو إلغائه.",
   "errorServiceUnavailable": "هذه الخدمة غير متاحة حالياً",
   "errorCityUnavailable": "لا نخدم هذه المدينة حالياً",
   "ordersTabCurrent": "الحالية",

@@ -397,7 +397,8 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '422':
           description: |
-            Business rule broken: `ORDER_SLOT_UNAVAILABLE` (BR-01, BR-02), `SERVICE_UNAVAILABLE`,
+            Business rule broken: `ORDER_SLOT_UNAVAILABLE` (BR-01, BR-02),
+            `ORDER_TOO_MANY_NEW` (BR-09), `SERVICE_UNAVAILABLE`,
             `CITY_UNAVAILABLE`, `PAYMENT_METHOD_UNAVAILABLE` (online payment not offered yet),
             `IDEMPOTENCY_KEY_REUSED` (same key, different booking).
           content:
