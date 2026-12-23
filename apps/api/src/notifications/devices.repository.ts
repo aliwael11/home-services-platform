@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Platform } from '../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
+import { lockActiveUser } from '../users/active-user';
 
 @Injectable()
 export class DevicesRepository {
@@ -16,10 +17,14 @@ export class DevicesRepository {
     token: string,
     platform: Platform,
   ): Promise<void> {
-    await this.prisma.deviceToken.upsert({
-      where: { token },
-      create: { userId, token, platform },
-      update: { userId, platform },
+    await this.prisma.$transaction(async (tx) => {
+      // The account was deleted meanwhile (US-23): keep nothing.
+      if (!(await lockActiveUser(tx, userId))) return;
+      await tx.deviceToken.upsert({
+        where: { token },
+        create: { userId, token, platform },
+        update: { userId, platform },
+      });
     });
   }
 

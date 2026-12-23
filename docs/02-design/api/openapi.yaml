@@ -222,6 +222,24 @@ paths:
               schema: { $ref: '#/components/schemas/User' }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Profile]
+      operationId: deleteMe
+      summary: Delete the current customer's account
+      description: |
+        US-23. Can't be undone. Removes the name and phone, the address, map location and notes
+        of the customer's orders, the reasons on their orders and the comments on their ratings.
+        Orders, prices and stars stay for accounting. Every session ends at once, access tokens
+        included. The same phone can register again, as a new customer.
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: ACCOUNT_HAS_OPEN_ORDERS, an order is not completed or cancelled yet. Nothing changes.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /me/devices:
     post:
@@ -1417,11 +1435,12 @@ components:
           properties:
             customer:
               type: object
-              required: [id, phone]
+              required: [id, phone, deleted]
               properties:
                 id: { type: string, format: uuid }
                 fullName: { type: ['string', 'null'] }
-                phone: { type: string }
+                phone: { type: string, description: Empty once the account is deleted }
+                deleted: { type: boolean, description: The customer deleted the account (US-23) }
             version: { $ref: '#/components/schemas/Version' }
     AdminOrderDetail:
       allOf:

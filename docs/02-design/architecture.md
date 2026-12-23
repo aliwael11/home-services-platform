@@ -199,7 +199,7 @@ sequenceDiagram
 | Concern | Approach |
 |---|---|
 | **Authentication** | JWT access token (15 min) + rotating refresh token (30 days). See [ADR-0004](../adr/0004-authentication.md). |
-| **Authorization** | Global `JwtAuthGuard` + `@Roles('ADMIN')` decorator. Ownership checks in services (a customer only sees their own orders). |
+| **Authorization** | Global `JwtAuthGuard` (valid token and active account) + `@Roles('ADMIN')` decorator. Ownership checks in services (a customer only sees their own orders). |
 | **Validation** | `ValidationPipe` with `class-validator` DTOs, `whitelist: true` (unknown fields rejected). |
 | **Errors** | One format for all errors: **RFC 9457 Problem Details** (`application/problem+json`). See [api-design.md](api-design.md#errors). |
 | **Transactions** | Any write touching more than one table (order + history) runs in a Prisma transaction. |

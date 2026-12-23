@@ -6,8 +6,10 @@ import {
   Service,
   ServiceOption,
 } from '../generated/prisma/client';
+import { UnauthenticatedError } from '../auth/auth.errors';
 import { PrismaService } from '../prisma/prisma.service';
 import type { OrderStatus } from '../generated/prisma/enums';
+import { lockActiveUser } from '../users/active-user';
 import type { OrderWithHistory, OrderWithRelations } from './order.response';
 
 const INCLUDE = {
@@ -17,7 +19,9 @@ const INCLUDE = {
   rating: true,
 } satisfies Prisma.OrderInclude;
 
-const CUSTOMER = { select: { id: true, fullName: true, phone: true } };
+const CUSTOMER = {
+  select: { id: true, fullName: true, phone: true, deletedAt: true },
+};
 
 const ADMIN_INCLUDE = {
   ...INCLUDE,
@@ -110,14 +114,19 @@ export class OrdersRepository {
    */
   async createWithHistory(data: NewOrder): Promise<OrderWithRelations | null> {
     try {
-      return await this.prisma.order.create({
-        data: {
-          ...data,
-          history: {
-            create: { toStatus: 'NEW', changedById: data.customerId },
+      return await this.prisma.$transaction(async (tx) => {
+        if (!(await lockActiveUser(tx, data.customerId))) {
+          throw new UnauthenticatedError(); // the account was deleted meanwhile (US-23)
+        }
+        return tx.order.create({
+          data: {
+            ...data,
+            history: {
+              create: { toStatus: 'NEW', changedById: data.customerId },
+            },
           },
-        },
-        include: INCLUDE,
+          include: INCLUDE,
+        });
       });
     } catch (e) {
       if (
@@ -175,13 +184,17 @@ export class OrdersRepository {
    * the unique `order_id` decides, so two parallel requests can't both win.
    */
   async createRating(
+    customerId: string,
     orderId: string,
     stars: number,
     comment: string | null,
   ): Promise<Rating | null> {
     try {
-      return await this.prisma.rating.create({
-        data: { orderId, stars, comment },
+      return await this.prisma.$transaction(async (tx) => {
+        if (!(await lockActiveUser(tx, customerId))) {
+          throw new UnauthenticatedError(); // the account was deleted meanwhile (US-23)
+        }
+        return tx.rating.create({ data: { orderId, stars, comment } });
       });
     } catch (e) {
       if (

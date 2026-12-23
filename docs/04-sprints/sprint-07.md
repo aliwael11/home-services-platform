@@ -45,13 +45,13 @@ This is the first sprint of **Release 1.1**.
 - [x] Widget tests for both
 
 ### US-23 · Delete my account
-- [ ] Migration: the `users` CHECK lets a customer have no phone **only** when `deleted_at` is set
-- [ ] API: `DELETE /me`, in one transaction
+- [x] Migration: the `users` CHECK lets a customer have no phone **only** when `deleted_at` is set
+- [x] API: `DELETE /me`, in one transaction
   - refused with 409 while an order is open
-  - clears the name and phone; the address details, map location and notes on orders; the free text on cancellations and ratings
+  - clears the name and phone; the district, address details, map location and notes on orders; the free text on cancellations and ratings
   - deletes the OTP codes and device tokens, and revokes every session
-- [ ] API: a deleted account's access token stops working at once, not after it expires
-- [ ] OpenAPI, unit and e2e tests, including a new login with the same phone
+- [x] API: a deleted account's access token stops working at once, not after it expires
+- [x] OpenAPI, unit and e2e tests, including a new login with the same phone
 - [ ] Mobile: account screen → explanation → confirm → back to login
 - [ ] Dashboard: "عميل محذوف" on the orders table and the order page
 

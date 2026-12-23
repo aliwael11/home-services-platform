@@ -10,6 +10,15 @@ export class UsersRepository {
     return this.prisma.user.findFirst({ where: { id, deletedAt: null } });
   }
 
+  /** For the auth guard: false once the account is deleted or deactivated. */
+  async isActive(id: string): Promise<boolean> {
+    const user = await this.prisma.user.findFirst({
+      where: { id, isActive: true, deletedAt: null },
+      select: { id: true },
+    });
+    return user !== null;
+  }
+
   /** Updates only the given fields. Returns null if the user no longer exists. */
   async updateProfile(
     id: string,

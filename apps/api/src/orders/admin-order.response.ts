@@ -9,7 +9,13 @@ import type { AdminOrderDetailRow, AdminOrderRow } from './orders.repository';
 
 /** OpenAPI `AdminOrder`: the order plus who booked it and its lock version. */
 export interface AdminOrderResponse extends OrderResponse {
-  customer: { id: string; fullName: string | null; phone: string };
+  customer: {
+    id: string;
+    fullName: string | null;
+    phone: string;
+    /** The customer deleted the account (US-23): no name and an empty phone. */
+    deleted: boolean;
+  };
   version: number;
 }
 
@@ -28,8 +34,9 @@ export function toAdminOrderResponse(o: AdminOrderRow): AdminOrderResponse {
     customer: {
       id: o.customer.id,
       fullName: o.customer.fullName,
-      // Orders are booked by customers, who always have a phone.
+      // Customers always have a phone until they delete the account.
       phone: o.customer.phone ?? '',
+      deleted: o.customer.deletedAt !== null,
     },
     version: o.version,
   };
