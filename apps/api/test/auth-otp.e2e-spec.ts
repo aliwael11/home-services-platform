@@ -239,4 +239,43 @@ describe('US-01 OTP login (e2e)', () => {
       await refresh(refreshToken).expect(401);
     });
   });
+
+  describe('keeps nothing longer than needed (privacy policy)', () => {
+    const DAY = 24 * 60 * 60_000;
+
+    it("deletes every number's codes after a day, and keeps newer ones", async () => {
+      await requestCode('0551111111').expect(204);
+      await prisma.otpCode.updateMany({
+        data: { createdAt: new Date(Date.now() - DAY - 1000) },
+      });
+      await requestCode('0552222222').expect(204);
+      await requestCode('0553333333').expect(204);
+
+      const phones = await prisma.otpCode.findMany({ select: { phone: true } });
+      expect(phones.map((p) => p.phone).sort()).toEqual([
+        '+966552222222',
+        '+966553333333',
+      ]);
+    });
+
+    it('deletes expired sessions at the next login, and only those', async () => {
+      const login = async (phone: string) => {
+        await requestCode(phone).expect(204);
+        return (await verify(sms.lastCode(), phone).expect(200))
+          .body as LoginBody;
+      };
+      await login('0551111111');
+      await prisma.refreshToken.updateMany({
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+      const active = await login('0552222222');
+      await login('0553333333');
+
+      expect(await prisma.refreshToken.count()).toBe(2);
+      await http()
+        .post('/api/v1/auth/refresh')
+        .send({ refreshToken: active.refreshToken })
+        .expect(200);
+    });
+  });
 });

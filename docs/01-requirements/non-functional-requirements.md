@@ -23,7 +23,7 @@ Each NFR has an ID and a measurable target so it can be verified.
 | ID | Requirement |
 |---|---|
 | NFR-PRV-01 | Personal data (name, phone, address, location) is processed according to the Saudi **PDPL**. |
-| NFR-PRV-02 | Phone numbers are masked in logs (e.g. `05XXXXX567`). |
+| NFR-PRV-02 | Phone numbers are masked in logs (e.g. `05XXXXX567`). What an admin searches for is not logged. |
 | NFR-PRV-03 | A customer can request account deletion; personal data is anonymized while order records are kept for accounting. |
 | NFR-PRV-04 | The app shows a privacy policy before first login. |
 

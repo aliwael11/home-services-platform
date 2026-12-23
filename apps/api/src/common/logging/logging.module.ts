@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import type { Env } from '../../config/env';
+import { REDACTED_PATHS, withoutQueryString } from './request-log';
 
 const REQUEST_ID_HEADER = 'x-request-id';
 const VALID_REQUEST_ID = /^[\w-]{1,64}$/;
@@ -28,8 +29,8 @@ const VALID_REQUEST_ID = /^[\w-]{1,64}$/;
             res.setHeader(REQUEST_ID_HEADER, id);
             return id;
           },
-          // Never write credentials to logs.
-          redact: ['req.headers.authorization', 'req.headers.cookie'],
+          redact: REDACTED_PATHS,
+          serializers: { req: withoutQueryString },
           autoLogging: { ignore: (req) => req.url === '/api/v1/health' },
           transport:
             config.get('NODE_ENV', { infer: true }) === 'development'

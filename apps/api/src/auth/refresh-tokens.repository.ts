@@ -28,6 +28,13 @@ export class RefreshTokensRepository {
     return count === 1;
   }
 
+  /** An expired token is refused whether its row exists or not. */
+  async deleteExpired(now: Date): Promise<void> {
+    await this.prisma.refreshToken.deleteMany({
+      where: { expiresAt: { lt: now } },
+    });
+  }
+
   async revokeFamily(familyId: string, now: Date): Promise<void> {
     await this.prisma.refreshToken.updateMany({
       where: { familyId, revokedAt: null },

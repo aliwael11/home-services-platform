@@ -11,6 +11,7 @@ export const OTP_POLICY = {
   lockMs: 15 * 60_000, // lock duration after too many wrong codes
   resendCooldownMs: 60_000, // wait between two codes for the same number
   maxRequestsPerHour: 5, // SMS cost protection per number
+  keepMs: 24 * 60 * 60_000, // then the row, with its phone number, is deleted (privacy policy)
 } as const;
 
 /** 6 random digits from a cryptographically secure source (never Math.random). */
