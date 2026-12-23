@@ -18,6 +18,7 @@ String errorMessage(AppLocalizations l10n, Object error) {
     'ORDER_INVALID_TRANSITION' => l10n.errorCannotCancel,
     'ORDER_ALREADY_RATED' => l10n.errorAlreadyRated,
     'ORDER_NOT_COMPLETED' => l10n.errorNotCompleted,
+    'ACCOUNT_HAS_OPEN_ORDERS' => l10n.errorAccountHasOpenOrders,
     ApiException.networkError => l10n.errorNetwork,
     _ => l10n.errorUnknown,
   };

@@ -46,6 +46,11 @@ class AuthInterceptor extends QueuedInterceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
+    if (await _isSessionGone(err)) {
+      await _storage.clear();
+      _onSessionExpired();
+      return handler.next(err);
+    }
     if (!_isExpiredToken(err) ||
         options.extra[_retried] == true ||
         options.extra[skipAuth] == true) {
@@ -81,6 +86,19 @@ class AuthInterceptor extends QueuedInterceptor {
     } on DioException catch (e) {
       handler.next(e);
     }
+  }
+
+  /// The API refuses a token that has not expired: the account was deleted (US-23) or
+  /// disabled, maybe from another phone. A refresh would fail too, so log out now.
+  Future<bool> _isSessionGone(DioException err) async {
+    final data = err.response?.data;
+    if (err.response?.statusCode != 401 ||
+        data is! Map ||
+        data['code'] != 'UNAUTHORIZED') {
+      return false;
+    }
+    final sent = _bearer(err.requestOptions);
+    return sent != null && sent == (await _storage.read())?.accessToken;
   }
 
   bool _isExpiredToken(DioException err) {

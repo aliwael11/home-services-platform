@@ -4,7 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/providers.dart';
 import '../../auth/domain/app_user.dart';
 
-/// `GET /me` and `PATCH /me` (US-02).
+/// `GET /me`, `PATCH /me` (US-02) and `DELETE /me` (US-23).
 class ProfileRepository {
   ProfileRepository(this._api);
 
@@ -20,6 +20,8 @@ class ProfileRepository {
     );
     return AppUser.fromJson(body);
   }
+
+  Future<void> deleteMe() => _api.delete('/me');
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(

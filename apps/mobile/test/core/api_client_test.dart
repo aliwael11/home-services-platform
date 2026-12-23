@@ -68,6 +68,21 @@ void main() {
     expect(stored?.refreshToken, 'new-refresh');
   });
 
+  test('ends the session at once when the account is gone (US-23)', () async {
+    final adapter = FakeHttpAdapter(
+      (_) => FakeResponse(401, problem(401, 'UNAUTHORIZED')),
+    );
+    final api = client(adapter);
+    final expired = expectLater(api.sessionExpired, emits(null));
+    await expectLater(
+      api.get<Map<String, dynamic>>('/orders'),
+      throwsA(isA<ApiException>()),
+    );
+    await expired;
+    expect(await storage.read(), isNull);
+    expect(adapter.requests, hasLength(1)); // no useless refresh
+  });
+
   test('ends the session when the refresh token is rejected', () async {
     final adapter = FakeHttpAdapter(
       (req) => req.path == '/auth/refresh'

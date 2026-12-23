@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/account/presentation/account_screen.dart';
+import '../../features/account/presentation/delete_account_screen.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/presentation/complete_profile_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
@@ -19,6 +20,7 @@ import '../../features/orders/presentation/my_orders_screen.dart';
 import '../../features/orders/presentation/order_tracking_screen.dart';
 
 const _authPages = {'/login', '/otp'};
+const _deleteAccount = '/account/delete';
 
 final _serviceDetails = RegExp(r'^/services/[^/]+$');
 
@@ -60,7 +62,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           if (!_authPages.contains(here)) afterLogin = null;
           return null;
         }
-        afterLogin = state.uri.toString();
+        // After a deletion the next login must not open the delete screen again.
+        afterLogin = here == _deleteAccount ? null : state.uri.toString();
         return '/login';
       }
       if (user.needsProfile) {
@@ -149,6 +152,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/account',
                 builder: (_, _) => const AccountScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'delete',
+                    builder: (_, _) => const DeleteAccountScreen(),
+                  ),
+                ],
               ),
             ],
           ),
