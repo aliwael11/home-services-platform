@@ -66,5 +66,5 @@ Each item says **why** and **how we know it is done**. The API already refuses t
 | Item | Where |
 |---|---|
 | Online payment (US-08) | Backlog [#15](https://github.com/aliwael11/home-services-platform/issues/15): needs a payment gateway |
-| Map pin for the address (US-07) | Backlog [#14](https://github.com/aliwael11/home-services-platform/issues/14) |
+| Map pin for the address (US-07) | Done for iPhone in Sprint 10. Android needs its own map: [#147](https://github.com/aliwael11/home-services-platform/issues/147) |
 | English dashboard | Arabic-only for 1.0 (Sprint 4 decision) |

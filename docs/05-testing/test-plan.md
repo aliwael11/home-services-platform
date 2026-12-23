@@ -323,7 +323,7 @@ New cases for [Sprint 10](../04-sprints/sprint-10.md). The map itself is Apple's
 | TP-121, TP-122 | ✅ By automated tests with a fake map | ✅ Pass, before the merge |
 | TP-123 | ✅ By an automated test | ✅ Pass: the pin in Abha with Bisha chosen |
 | TP-124 | ⏭️ Not run | ✅ Pass, before the merge (TM-1019, cancelled after) |
-| TP-125 | ⏭️ Not run | ✅ Labels and our permission text in Arabic. The rest of that dialog is written by iOS and stayed in English, because the simulator was not fully restarted |
+| TP-125 | ⏭️ Not run | ✅ Pass, with the whole simulator in Arabic: the map, its preview and the permission dialog |
 | TP-126 | ✅ By automated tests | ✅ Pass, on a new simulator |
 | TP-127 | ✅ By an automated test | ⏭️ Not run |
 | TP-128 | ✅ By automated tests, in both languages and on a small phone | ✅ Pass, in Arabic |

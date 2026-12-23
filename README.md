@@ -2,7 +2,7 @@
 
 > A full-stack platform for booking and managing home services (cleaning, pest control, pigeon control) across the Asir region, Saudi Arabia.
 
-**Status:** 🟢 Release 1.0 done: 20 of 22 user stories, tested locally and on staging ([test results](docs/05-testing/test-plan.md#11-results)). Release 1.1 is in progress: [Sprint 7](docs/04-sprints/sprint-07.md) added account deletion, the privacy pages and order-flow fixes, [Sprint 8](docs/04-sprints/sprint-08.md) made the orders page faster to work with, and [Sprint 9](docs/04-sprints/sprint-09.md) added a security review and a load test. See [Known limitations](#known-limitations).
+**Status:** 🟢 Release 1.0 done: 20 of 22 user stories, tested locally and on staging ([test results](docs/05-testing/test-plan.md#11-results)). Release 1.1 is in progress: [Sprint 7](docs/04-sprints/sprint-07.md) added account deletion, the privacy pages and order-flow fixes, [Sprint 8](docs/04-sprints/sprint-08.md) made the orders page faster to work with, [Sprint 9](docs/04-sprints/sprint-09.md) added a security review and a load test, and [Sprint 10](docs/04-sprints/sprint-10.md) added a map for the address and welcome screens. See [Known limitations](#known-limitations).
 
 | App | Tech | Purpose |
 |---|---|---|
@@ -25,9 +25,11 @@ The built app next to its design, with the demo data. All 18 designs: [UI galler
 
 | | Built | Design |
 |---|---|---|
+| Welcome | <img src="docs/assets/sprint-10/m-welcome.jpg" width="220"> | <img src="docs/03-ui-design/screens/m01-onboarding.png" width="220"> |
 | Home | <img src="docs/assets/sprint-8/m-home.png" width="220"> | <img src="docs/03-ui-design/screens/m04-home.png" width="220"> |
 | Service details | <img src="docs/assets/release-1.0/m-service.png" width="220"> | <img src="docs/03-ui-design/screens/m05-service-details.png" width="220"> |
-| Booking | <img src="docs/assets/release-1.0/m-booking.png" width="220"> | <img src="docs/03-ui-design/screens/m06-booking-details.png" width="220"> |
+| Booking | <img src="docs/assets/sprint-10/m-booking.jpg" width="220"> | <img src="docs/03-ui-design/screens/m06-booking-details.png" width="220"> |
+| Pick on map | <img src="docs/assets/sprint-10/m-map.jpg" width="220"> | Not designed |
 | My orders | <img src="docs/assets/release-1.0/m-orders.png" width="220"> | <img src="docs/03-ui-design/screens/m09-my-orders.png" width="220"> |
 | Order tracking | <img src="docs/assets/release-1.0/m-tracking.png" width="220"> | <img src="docs/03-ui-design/screens/m10-order-tracking.png" width="220"> |
 
@@ -137,7 +139,8 @@ Release 1.0 is a portfolio release, run as a **demo**: nothing here takes real b
 
 - **Android is not tested** (no Android SDK on the development machine), and push notifications are built for iOS only.
 - **Demo mode:** login codes are printed in the API log (no SMS provider) and pushes are sent to the simulator by hand (no Firebase or Apple developer account).
-- **Cash only:** online payment (US-08) and a map pin for the address (US-07) are in the backlog.
+- **Cash only:** online payment (US-08) is in the backlog.
+- **The map is for iPhone only:** Android needs its own ([ADR-0009](docs/adr/0009-map-provider.md)). Without it, booking uses the typed address.
 - **Dashboard in Arabic only.**
 - The privacy policy and terms are [drafts](docs/06-operations/legal-texts.md), not approved by a lawyer.
 - Not built yet: error tracking, backups. What production needs is listed in the [going-live checklist](docs/06-operations/going-live.md).
@@ -162,7 +165,7 @@ Release 1.0 is a portfolio release, run as a **demo**: nothing here takes real b
   - [x] [Sprint 7](docs/04-sprints/sprint-07.md) — Privacy policy, account deletion, order-flow polish
   - [x] [Sprint 8](docs/04-sprints/sprint-08.md) — Faster dashboard: key numbers, assigning from the table, visual polish
   - [x] [Sprint 9](docs/04-sprints/sprint-09.md) — Security review, API speed, and Next.js 16 for the dashboard
-  - [ ] [Sprint 10](docs/04-sprints/sprint-10.md) — Pick the location on a map, and welcome screens
+  - [x] [Sprint 10](docs/04-sprints/sprint-10.md) — Pick the location on a map, and welcome screens
 
 ## License
 TBD
