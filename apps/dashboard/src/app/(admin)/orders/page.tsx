@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getOrdersSummary, listCities, listOrders } from "@/lib/orders/api";
 import { listTeams } from "@/lib/teams/api";
+import { teamChoices } from "@/lib/teams/choices";
 import type { Team } from "@/lib/teams/types";
 import {
   CATEGORY_LABELS,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/orders/query";
 import { ORDER_STATUSES, SERVICE_CATEGORIES, type AdminOrder, type City, type OrdersSummary } from "@/lib/orders/types";
 import { Kpi } from "../kpi";
+import { AssignCell, AssignFromTable } from "./assign-from-table";
 import { StatusPill } from "./status-pill";
 
 export const metadata: Metadata = { title: "إدارة الطلبات · التميز" };
@@ -62,51 +64,52 @@ export default async function OrdersPage({
 
       <Filters filters={filters} cities={cities} teams={teams} />
 
-      <section className="overflow-hidden rounded-2xl border border-outline bg-surface">
-        {orders.data.length === 0 ? (
-          <div className="p-12 text-center" data-testid="orders-empty">
-            <p className="font-semibold">{hasFilters(filters) ? "لا توجد طلبات تطابق البحث" : "لا توجد طلبات بعد"}</p>
-            <p className="mt-2 text-muted">
-              {hasFilters(filters) ? "جرّب تغيير الفلاتر أو مسحها." : "ستظهر هنا طلبات العملاء عند الحجز من التطبيق."}
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1000px] text-start">
-              <thead className="bg-background text-sm text-muted">
-                <tr>
-                  {[
-                    "رقم الطلب",
-                    "العميل + جوال",
-                    "الخدمة + الخيار",
-                    "المدينة + الحي",
-                    "الموعد",
-                    "المبلغ",
-                    "الدفع",
-                    "الفريق",
-                    "الحالة",
-                  ].map((h) => (
-                    <th key={h} scope="col" className="px-5 py-4 text-start font-medium">
-                      {h}
-                    </th>
+      <AssignFromTable>
+        <section className="overflow-hidden rounded-2xl border border-outline bg-surface">
+          {orders.data.length === 0 ? (
+            <div className="p-12 text-center" data-testid="orders-empty">
+              <p className="font-semibold">{hasFilters(filters) ? "لا توجد طلبات تطابق البحث" : "لا توجد طلبات بعد"}</p>
+              <p className="mt-2 text-muted">
+                {hasFilters(filters) ? "جرّب تغيير الفلاتر أو مسحها." : "ستظهر هنا طلبات العملاء عند الحجز من التطبيق."}
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[1000px] text-start">
+                <thead className="bg-background text-sm text-muted">
+                  <tr>
+                    {[
+                      "رقم الطلب",
+                      "العميل + جوال",
+                      "الخدمة + الخيار",
+                      "المدينة + الحي",
+                      "الموعد",
+                      "المبلغ + الدفع",
+                      "الفريق",
+                      "الحالة",
+                    ].map((h) => (
+                      <th key={h} scope="col" className="px-5 py-4 text-start font-medium">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.data.map((o) => (
+                    <OrderRow key={o.id} order={o} teams={teams} today={today} />
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {orders.data.map((o) => (
-                  <OrderRow key={o.id} order={o} today={today} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-outline px-5 py-4">
-          <p className="text-sm text-muted">
-            عرض {from}–{to} من {totalItems} طلب
-          </p>
-          {totalPages > 1 && <Pagination filters={filters} page={page} totalPages={totalPages} />}
-        </footer>
-      </section>
+                </tbody>
+              </table>
+            </div>
+          )}
+          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-outline px-5 py-4">
+            <p className="text-sm text-muted">
+              عرض {from}–{to} من {totalItems} طلب
+            </p>
+            {totalPages > 1 && <Pagination filters={filters} page={page} totalPages={totalPages} />}
+          </footer>
+        </section>
+      </AssignFromTable>
     </div>
   );
 }
@@ -137,7 +140,7 @@ function Summary({ summary: s, today }: { summary: OrdersSummary | null; today: 
   );
 }
 
-function OrderRow({ order: o, today }: { order: AdminOrder; today: string }) {
+function OrderRow({ order: o, teams, today }: { order: AdminOrder; teams: Team[]; today: string }) {
   const isNew = o.status === "NEW";
   return (
     <tr
@@ -164,9 +167,22 @@ function OrderRow({ order: o, today }: { order: AdminOrder; today: string }) {
         <p className="text-sm text-muted">{o.district}</p>
       </td>
       <td className="whitespace-nowrap px-5 py-4">{formatVisit(o.scheduledDate, o.timeSlot, today)}</td>
-      <td className="whitespace-nowrap px-5 py-4 font-semibold">{formatMoney(o.finalPrice ?? o.quotedPrice)}</td>
-      <td className="whitespace-nowrap px-5 py-4 text-sm">{PAYMENT_LABELS[o.paymentMethod]}</td>
-      <td className="px-5 py-4 text-sm">{o.team?.name ?? <span className="text-muted">لم يُسند</span>}</td>
+      <td className="whitespace-nowrap px-5 py-4">
+        <p className="font-semibold">{formatMoney(o.finalPrice ?? o.quotedPrice)}</p>
+        <p className="text-sm text-muted">{PAYMENT_LABELS[o.paymentMethod]}</p>
+      </td>
+      <td className="px-5 py-4 text-sm">
+        {isNew ? (
+          <AssignCell
+            orderId={o.id}
+            orderNumber={o.orderNumber}
+            version={o.version}
+            choices={teamChoices(teams, { category: o.service.category, cityId: o.city.id })}
+          />
+        ) : (
+          (o.team?.name ?? <span className="text-muted">لم يُسند</span>)
+        )}
+      </td>
       <td className="px-5 py-4">
         <StatusPill status={o.status} />
       </td>

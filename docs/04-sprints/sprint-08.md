@@ -39,9 +39,9 @@
 - [x] Test: the numbers match the reports page for the same dates
 
 ### US-27 · Assign from the table
-- [ ] Dashboard: team list and "إسناد" button on `NEW` rows, reusing the order page's team rules and server action
-- [ ] Success and error messages above the table, including an order changed by someone else
-- [ ] Usable with the keyboard, and each list is labelled with its order number
+- [x] Dashboard: team list and "إسناد" button on `NEW` rows, reusing the order page's team rules and server action
+- [x] Success and error messages above the table, including an order changed by someone else
+- [x] Usable with the keyboard, and each list is labelled with its order number
 
 ### #98 · Visual polish
 - [ ] Dashboard orders table: service and city stay readable at 1440 px
