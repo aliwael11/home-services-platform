@@ -24,3 +24,6 @@ The Product Owner reviewed the remaining Dependabot majors once (Sprint 5 retro 
 - **commitlint 21** ([#75](https://github.com/aliwael11/home-services-platform/pull/75), [#76](https://github.com/aliwael11/home-services-platform/pull/76)): merged. It is a development tool only, CI was green, and the commit-message check runs on every PR, so a break would show at once.
 - **TypeScript 7** ([#77](https://github.com/aliwael11/home-services-platform/pull/77)): deferred. CI failed because TypeScript 7 removed the `baseUrl` option (`TS5102`) that the API's `tsconfig.json` uses. `typescript` majors are now ignored in `dependabot.yml` too, and the upgrade goes to the backlog for after Release 1.0, with the other majors.
 
+## Update (2026-12-23, Sprint 9)
+- **Next.js 16** ([#146](https://github.com/aliwael11/home-services-platform/issues/146)): upgraded from 15.5 to 16.5, the first framework major after the release. `middleware.ts` became `proxy.ts`, which runs on Node.js instead of the edge runtime, and ESLint uses the native flat config. No page had to change. The `next` ignore rules are removed from `dependabot.yml`.
+- **NestJS 12, ESLint 10 and TypeScript 7** stay ignored, one group per sprint.

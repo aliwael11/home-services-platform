@@ -9,7 +9,7 @@ Release 1.0 needs one hosted `staging` environment for the test plan, the screen
 What has to run:
 - **API**: NestJS 11 on Node.js 24, one stateless process (ADR-0003). It runs `prisma migrate deploy` before it starts.
 - **PostgreSQL**: small data (a demo seed and test orders), well under 100 MB.
-- **Dashboard**: Next.js 15 with server components, server actions and HttpOnly cookies. It calls the API from the server only (`API_URL`).
+- **Dashboard**: Next.js 16 with server components, server actions and HttpOnly cookies. It calls the API from the server only (`API_URL`).
 - **CD**: deploy when `main` changes **and CI is green** ([architecture.md](../02-design/architecture.md)).
 
 Free tiers change often (several changed in 2026), so the limits below were checked on 2026-12-04 on the providers' own pages, where they could be found:
