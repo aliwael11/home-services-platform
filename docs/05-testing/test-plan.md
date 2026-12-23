@@ -352,6 +352,7 @@ New cases for [Sprint 11](../04-sprints/sprint-11.md).
 | TP-142 | Errors | Send wrong, refused and unknown requests | Nothing is reported |
 | TP-143 | Errors | Leave the DSN empty | Both apps work, and nothing is sent |
 | TP-144 | Errors | Cause one error in each app on staging | The Product Owner gets an email for each |
+| TP-145 | Errors | Search the services for a text with a NUL character (`a%00b`) | 400, and nothing is reported |
 
 ### Results
 
@@ -368,6 +369,7 @@ New cases for [Sprint 11](../04-sprints/sprint-11.md).
 | TP-138 | ✅ Pass | ✅ Pass: the user can read every table and change none |
 | TP-139 | – | ✅ Pass: 3 customers and 20 orders, the same as in the dashboard; no codes or sessions |
 | TP-140, TP-142 | ✅ By automated tests that read what is sent | – |
-| TP-141 | ✅ Pass, with a stand-in for Sentry | – |
+| TP-141 | ✅ Pass, with a stand-in for Sentry | ✅ The script error only |
 | TP-143 | ✅ Every other test runs this way | – |
-| TP-144 | – | ⏭️ Waits for the Sentry account |
+| TP-144 | – | ✅ Pass (`18e3728`): both emails arrived. The errors held no name, number or IP address, but Sentry had guessed the city: see the [setup](../06-operations/error-tracking.md) |
+| TP-145 | ✅ By automated tests | ❌ 500 on `18e3728`, found while running TP-144. Fixed; to repeat after the merge |

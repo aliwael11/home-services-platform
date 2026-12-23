@@ -21,14 +21,15 @@ The same error is sent once in ten minutes by each running copy, so the count in
 ## Setup (once, by the Product Owner)
 
 1. Create a free account and organization at [sentry.io/signup](https://sentry.io/signup/). For **Data storage location** choose **European Union**: it can't be changed later.
-2. Create two projects: `altamayoz-api` (platform **Node.js**) and `altamayoz-dashboard` (platform **Browser JavaScript**), with an alert for each new issue.
+2. Create two projects: `altamayoz-api` (platform **Node.js**) and `altamayoz-dashboard` (platform **Browser JavaScript**), with email alerts for **high priority issues** (the default: new, returning and growing problems).
 3. In **Settings → Security & Privacy**, turn on **Prevent Storing of IP Addresses**.
-4. Copy each project's **DSN** (Settings → Projects → the project → Client Keys):
+4. On the same page, under **Advanced Data Scrubbing**, add the rule **[Remove] [Anything] from [`$user.geo.**`]**. Without it Sentry stores the city it guesses from the connection, even with step 3 on ([docs](https://docs.sentry.io/security-legal-pii/scrubbing/server-side-scrubbing/)).
+5. Copy each project's **DSN** (Settings → Projects → the project → Client Keys):
 
 | Project | Where | Variable |
 |---|---|---|
 | `altamayoz-api` | Render → the API → Environment | `SENTRY_DSN` |
-| `altamayoz-dashboard` | Vercel → the project → Settings → Environment Variables (Production), then redeploy | `NEXT_PUBLIC_SENTRY_DSN` |
+| `altamayoz-dashboard` | Vercel → the project → Settings → Environment Variables (type **Config**, Production), then redeploy | `NEXT_PUBLIC_SENTRY_DSN` |
 
 A DSN can only send errors, not read them. The dashboard's is visible in the browser by design. Without a DSN, error tracking is off.
 

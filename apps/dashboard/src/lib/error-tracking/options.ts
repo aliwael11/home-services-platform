@@ -13,6 +13,8 @@ export function errorTrackingOptions() {
   return {
     dsn: SENTRY_DSN,
     environment: process.env.NEXT_PUBLIC_APP_ENV || "staging",
+    // The commit. Vercel sets it, and the browser can read it because of the prefix.
+    release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
     maxBreadcrumbs: 0,
     dataCollection: {
       userInfo: false,

@@ -33,11 +33,11 @@ F1 was checked again on a local API, where the database shows how many codes wer
 | **A02 Security misconfiguration** | The API refuses to start with demo login or console SMS in production. Errors never show internals. Unknown fields are refused. F4 was here. |
 | **A03 Software supply chain** | Lock files, `npm ci` without install scripts, CI with read-only rights. F6 and F7 are here. |
 | **A04 Cryptographic failures** | Admin passwords use argon2id, login codes a keyed hash, refresh tokens are stored only as hashes. The dashboard refuses a non-HTTPS API in production. The app keeps tokens in the Keychain or Keystore. |
-| **A05 Injection** | All SQL is parameterized. The dashboard never inserts raw HTML. Input is validated on the server. Quotes, null bytes and operators in filters did nothing. |
+| **A05 Injection** | All SQL is parameterized. The dashboard never inserts raw HTML. Input is validated on the server. Quotes and operators in filters did nothing. A null byte in the service search answered `500` (found on 2026-12-23, after this review); it is refused with `400` now, in every input. |
 | **A06 Insecure design** | Booking and status rules live on the server, retries don't duplicate an order, two admins can't overwrite each other. F3 was here. |
 | **A07 Authentication failures** | Codes expire in 5 minutes; 5 wrong tries lock for 15. Refresh tokens change on every use, and reuse ends the session. The per-IP limit can't be reset with a fake `X-Forwarded-For`, also on staging. F1 was here. |
 | **A08 Data integrity** | Tokens accept HS256 only: a token with `alg: none` was refused. `main` needs green checks, for admins too. |
-| **A09 Logging and alerting** | Logs carry a request ID, mask phone numbers and hide tokens. Every order change records who made it. **Nobody is alerted yet**: error tracking is on the [going-live checklist](../06-operations/going-live.md). |
+| **A09 Logging and alerting** | Logs carry a request ID, mask phone numbers and hide tokens. Every order change records who made it. Since Sprint 11 unexpected errors on staging reach the Product Owner by email ([error tracking](../06-operations/error-tracking.md)); production needs its own projects. |
 | **A10 Exceptional conditions** | Unexpected errors become a general `500` with a request ID. Invalid dates, broken JSON, large bodies and bad ids were refused cleanly. F5 was here. |
 
 No real secret was found in the files or in the Git history. GitHub's secret scanning and push protection are on.

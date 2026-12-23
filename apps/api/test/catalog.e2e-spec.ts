@@ -140,6 +140,20 @@ describe('US-04 browse and US-05 service details (e2e)', () => {
     await t.app.close();
   });
 
+  // Found on staging: Postgres refuses this character, so the API answered 500.
+  it('refuses a NUL character in the search, the body and the path', async () => {
+    const search = await http().get('/api/v1/services?q=a%00b').expect(400);
+    expect(problem(search)).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      errors: [{ field: 'q', code: 'INVALID_FORMAT' }],
+    });
+    await http()
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: 'a\0b' })
+      .expect(400);
+    await http().get('/api/v1/services/a%00b').expect(400);
+  });
+
   describe('GET /cities', () => {
     it('lists active cities in display order, without a login', async () => {
       const res = await http().get('/api/v1/cities').expect(200);

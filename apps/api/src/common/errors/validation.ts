@@ -1,4 +1,8 @@
-import { ValidationError, ValidationPipe } from '@nestjs/common';
+import {
+  ArgumentMetadata,
+  ValidationError,
+  ValidationPipe,
+} from '@nestjs/common';
 import { FieldError, ValidationFailedError } from './app-error';
 
 /** class-validator constraint names -> stable error codes for clients. */
@@ -34,9 +38,40 @@ export function flattenValidationErrors(
   });
 }
 
+/** The paths of the texts that hold a NUL character (U+0000). Postgres can't store or search one. */
+export function findNulFields(value: unknown, path = ''): string[] {
+  if (typeof value === 'string') return value.includes('\0') ? [path] : [];
+  if (typeof value !== 'object' || value === null) return [];
+  return Object.entries(value).flatMap(([key, child]) =>
+    findNulFields(child, path ? `${path}.${key}` : key),
+  );
+}
+
+class RequestValidationPipe extends ValidationPipe {
+  override async transform(
+    value: unknown,
+    metadata: ArgumentMetadata,
+  ): Promise<unknown> {
+    // Without this check the database refuses the text, and the client gets a 500.
+    if (metadata.type !== 'custom') {
+      const fields = findNulFields(value, metadata.data);
+      if (fields.length > 0) {
+        throw new ValidationFailedError(
+          fields.map((field) => ({
+            field,
+            code: 'INVALID_FORMAT',
+            message: `${field} must not contain a NUL character`,
+          })),
+        );
+      }
+    }
+    return super.transform(value, metadata) as Promise<unknown>;
+  }
+}
+
 /** Global validation: unknown fields are rejected, payloads are converted to DTO classes. */
 export function createValidationPipe(): ValidationPipe {
-  return new ValidationPipe({
+  return new RequestValidationPipe({
     whitelist: true,
     forbidNonWhitelisted: true,
     transform: true,
