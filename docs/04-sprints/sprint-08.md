@@ -52,7 +52,7 @@
 - [ ] Upgrade on its own PR, after everything above is merged; the ADR is updated
 
 ### Closing
-- [ ] Test plan: new cases, run locally and on staging
+- [x] Test plan: new cases, run locally and on staging (2026-12-23)
 - [ ] New dashboard screenshots in the README
 - [ ] Sprint 8 review and retrospective; close the milestone
 
