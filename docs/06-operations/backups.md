@@ -13,7 +13,7 @@ If a run fails, GitHub emails the person who last changed the schedule. The log 
 
 ## Setup (once, by the Product Owner)
 
-Needs Docker and OpenSSL 3 (`brew install openssl`).
+Needs Docker, OpenSSL 3 (`brew install openssl`) and the GitHub CLI, logged in.
 
 **1. The key.** Run this in the project folder, and choose a passphrase of 12 characters or more:
 
@@ -38,7 +38,13 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON SEQUENCES TO backup_re
 
 Run it as the user that applies the migrations (Neon's default one). The last two lines cover tables that come later.
 
-**3. The secret.** In Neon, copy the **direct** connection string and put `backup_reader` and its password in it. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**, name it `BACKUP_DATABASE_URL`, and paste the string.
+**3. The secret.** In Neon, press **Connect** and copy the connection string. Then run this, and paste the string and the password of `backup_reader` when it asks:
+
+```bash
+scripts/backup/set-secret.sh
+```
+
+It puts the read-only user in the address, checks that it can read every table and change none, and saves it in GitHub's secrets as `BACKUP_DATABASE_URL`.
 
 **4. Try it.** Actions → **Database backup** → **Run workflow**. Then restore that backup once, as below.
 
