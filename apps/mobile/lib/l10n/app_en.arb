@@ -133,6 +133,26 @@
   "districtHint": "e.g. Al Mansak",
   "addressDetailsLabel": "Address details (optional)",
   "addressDetailsHint": "Building, street, landmark",
+  "pickOnMap": "Pick on map (optional)",
+  "changePin": "Change",
+  "removePin": "Remove",
+  "pinSet": "Your home on the map",
+  "pinFarFromCity": "The pin is far from {city}. Check it before you continue.",
+  "@pinFarFromCity": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "mapTitle": "Home location",
+  "mapHint": "Move the map until the pin points to your home",
+  "myLocation": "My current location",
+  "confirmPin": "Confirm location",
+  "errorLocationDenied": "You haven't allowed the app to use your location. Move the map to your home, or allow it in your phone's settings.",
+  "errorLocationUnavailable": "We couldn't find your location. Move the map to your home.",
+  "summaryPin": "On the map",
+  "summaryPinSet": "Added",
   "dateTimeTitle": "Choose the day and time",
   "today": "Today",
   "tomorrow": "Tomorrow",

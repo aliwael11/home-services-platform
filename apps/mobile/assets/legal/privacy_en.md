@@ -4,14 +4,15 @@ This policy explains what the AL TAMAYOZ app stores about you, why, and for how 
 
 ## What we store
 - Your account: mobile number, name, app language, and the date you joined.
-- Your orders: service, city, district, address details, notes, appointment, price, payment method, and each status change with its time and reason.
+- Your orders: service, city, district, address details, your home on the map if you mark it, notes, appointment, price, payment method, and each status change with its time and reason.
 - Your ratings: the stars and your comment.
 - Login: the one-time code and your login sessions, both stored in a form that can't be read back.
 - Notifications: your phone's notification address and whether it is an iPhone or Android.
 - Technical logs: the time of each request, its internet address (IP), and the type of device. We mask your mobile number in them.
 
 ## What we don't collect
-- Your phone's location, contacts or photos.
+- Your phone's location, except when you tap "My current location" on the map. We use it at that moment to move the map to you, and store only the place you confirm for your order.
+- Your contacts or photos.
 - Bank or card details: you pay in cash.
 - Anything for ads or tracking.
 
@@ -22,7 +23,7 @@ This policy explains what the AL TAMAYOZ app stores about you, why, and for how 
 
 ## Who can see it
 - Our staff who manage orders, and the team that comes to you.
-- Companies that run the service for us: hosting, text messages, and Apple or Google for notifications. They get only what they need.
+- Companies that run the service for us: hosting, text messages, Apple or Google for notifications, Apple to show the map, and Google when our staff open your home on its maps. They get only what they need.
 - We don't sell your data.
 
 ## How long we keep it
@@ -34,7 +35,7 @@ This policy explains what the AL TAMAYOZ app stores about you, why, and for how 
 
 ## Deleting your account
 - Open Account, then Delete account. If you have an open order, wait until it is completed or cancel it first.
-- We delete your name, number, addresses, notes and comments at once. This can't be undone.
+- We delete your name, number, addresses, home on the map, notes and comments at once. This can't be undone.
 - The order number, service, city, appointment, price, status history and stars stay for accounting, without your name or number.
 
 ## Your rights

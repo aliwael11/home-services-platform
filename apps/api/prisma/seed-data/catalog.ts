@@ -7,26 +7,64 @@ import type { ServiceCategory } from '../../src/generated/prisma/client';
 export interface CitySeed {
   nameAr: string;
   nameEn: string;
+  /** City center, about 100 m exact: where the map opens (US-07). From OpenStreetMap. */
+  latitude: number;
+  longitude: number;
 }
 
 /** All Asir cities from PRD §5.2, in display order. */
 export const CITIES: CitySeed[] = [
-  { nameAr: 'أبها', nameEn: 'Abha' },
-  { nameAr: 'خميس مشيط', nameEn: 'Khamis Mushait' },
-  { nameAr: 'بيشة', nameEn: 'Bisha' },
-  { nameAr: 'النماص', nameEn: 'Al-Namas' },
-  { nameAr: 'محايل عسير', nameEn: 'Muhayil' },
-  { nameAr: 'أحد رفيدة', nameEn: 'Ahad Rufaidah' },
-  { nameAr: 'سراة عبيدة', nameEn: 'Sarat Abidah' },
-  { nameAr: 'ظهران الجنوب', nameEn: 'Dhahran Al-Janub' },
-  { nameAr: 'رجال ألمع', nameEn: 'Rijal Alma' },
-  { nameAr: 'تثليث', nameEn: 'Tathlith' },
-  { nameAr: 'المجاردة', nameEn: 'Al-Majardah' },
-  { nameAr: 'بلقرن', nameEn: 'Balqarn' },
-  { nameAr: 'تنومة', nameEn: 'Tanomah' },
-  { nameAr: 'طريب', nameEn: 'Tarib' },
-  { nameAr: 'البرك', nameEn: 'Al-Birk' },
-  { nameAr: 'بارق', nameEn: 'Bariq' },
+  { nameAr: 'أبها', nameEn: 'Abha', latitude: 18.216, longitude: 42.504 },
+  {
+    nameAr: 'خميس مشيط',
+    nameEn: 'Khamis Mushait',
+    latitude: 18.3,
+    longitude: 42.733,
+  },
+  { nameAr: 'بيشة', nameEn: 'Bisha', latitude: 20.0, longitude: 42.6 },
+  { nameAr: 'النماص', nameEn: 'Al-Namas', latitude: 19.117, longitude: 42.133 },
+  {
+    nameAr: 'محايل عسير',
+    nameEn: 'Muhayil',
+    latitude: 18.546,
+    longitude: 42.049,
+  },
+  {
+    nameAr: 'أحد رفيدة',
+    nameEn: 'Ahad Rufaidah',
+    latitude: 18.181,
+    longitude: 42.841,
+  },
+  {
+    nameAr: 'سراة عبيدة',
+    nameEn: 'Sarat Abidah',
+    latitude: 18.087,
+    longitude: 43.133,
+  },
+  {
+    nameAr: 'ظهران الجنوب',
+    nameEn: 'Dhahran Al-Janub',
+    latitude: 17.662,
+    longitude: 43.519,
+  },
+  {
+    nameAr: 'رجال ألمع',
+    nameEn: 'Rijal Alma',
+    latitude: 18.212,
+    longitude: 42.273,
+  },
+  { nameAr: 'تثليث', nameEn: 'Tathlith', latitude: 19.533, longitude: 43.5 },
+  {
+    nameAr: 'المجاردة',
+    nameEn: 'Al-Majardah',
+    latitude: 19.13,
+    longitude: 41.924,
+  },
+  { nameAr: 'بلقرن', nameEn: 'Balqarn', latitude: 19.563, longitude: 41.957 },
+  { nameAr: 'تنومة', nameEn: 'Tanomah', latitude: 18.954, longitude: 42.17 },
+  { nameAr: 'طريب', nameEn: 'Tarib', latitude: 18.565, longitude: 43.204 },
+  { nameAr: 'البرك', nameEn: 'Al-Birk', latitude: 18.217, longitude: 41.536 },
+  { nameAr: 'بارق', nameEn: 'Bariq', latitude: 18.938, longitude: 41.946 },
 ];
 
 export interface OptionSeed {

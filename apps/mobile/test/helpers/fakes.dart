@@ -5,6 +5,7 @@ import 'package:altamayoz_app/features/account/data/profile_repository.dart';
 import 'package:altamayoz_app/features/auth/data/auth_repository.dart';
 import 'package:altamayoz_app/features/auth/domain/app_user.dart';
 import 'package:altamayoz_app/features/booking/data/booking_repository.dart';
+import 'package:altamayoz_app/features/booking/data/map_picker.dart';
 import 'package:altamayoz_app/features/booking/domain/booking.dart';
 import 'package:altamayoz_app/features/catalog/data/catalog_repository.dart';
 import 'package:altamayoz_app/features/catalog/domain/catalog.dart';
@@ -12,9 +13,11 @@ import 'package:altamayoz_app/features/orders/data/orders_repository.dart';
 import 'package:altamayoz_app/features/orders/domain/order.dart';
 import 'package:altamayoz_app/features/notifications/data/devices_repository.dart';
 import 'package:altamayoz_app/features/notifications/data/push_platform.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import 'dart:async';
+import 'dart:typed_data';
 
 const testCode = '123456';
 
@@ -56,6 +59,7 @@ class FakeBackend {
   /// Push tokens sent to `POST /me/devices`.
   final registeredDevices = <String>[];
   final push = FakePushPlatform();
+  final map = FakeMapPicker();
 
   AppUser _customer(String phone) => user ??= AppUser(
     id: 'u1',
@@ -163,6 +167,7 @@ const sampleCities = [
   City(
     id: 'c-abha',
     name: LocalizedText(ar: 'أبها', en: 'Abha'),
+    center: GeoPoint(18.216, 42.504),
   ),
   City(
     id: 'c-khamis',
@@ -455,6 +460,7 @@ List<Override> fakeOverrides(FakeBackend backend) => [
   ordersRepositoryProvider.overrideWithValue(FakeOrdersRepository(backend)),
   devicesRepositoryProvider.overrideWithValue(FakeDevicesRepository(backend)),
   pushPlatformProvider.overrideWithValue(backend.push),
+  mapPickerProvider.overrideWithValue(backend.map),
 ];
 
 class FakeDevicesRepository implements DevicesRepository {
@@ -512,4 +518,64 @@ class FakePushPlatform implements PushPlatform {
 
   @override
   Stream<PushData> get taps => _taps.stream;
+}
+
+/// The phone's map: tests "move" it with [place] and decide the phone's location.
+class FakeMapPicker implements MapPicker, MapHandle {
+  @override
+  bool available = true;
+
+  /// Where the last map opened, and what is under its pin now.
+  GeoPoint? openedAt;
+  GeoPoint? place;
+
+  GeoPoint here = const GeoPoint(18.23, 42.51);
+  LocationProblem? problem;
+  int locationRequests = 0;
+
+  @override
+  Widget map({
+    required GeoPoint start,
+    required double meters,
+    required ValueChanged<MapHandle> onReady,
+  }) => _FakeMap(() {
+    openedAt = place = start;
+    onReady(this);
+  });
+
+  @override
+  Future<GeoPoint> center() async => place!;
+
+  @override
+  Future<void> moveTo(GeoPoint point) async => place = point;
+
+  @override
+  Future<GeoPoint> currentLocation() async {
+    locationRequests++;
+    if (problem case final p?) throw p;
+    return here;
+  }
+
+  @override
+  Future<Uint8List?> preview(GeoPoint point, Size size) async => null;
+}
+
+class _FakeMap extends StatefulWidget {
+  const _FakeMap(this.onCreated);
+  final VoidCallback onCreated;
+
+  @override
+  State<_FakeMap> createState() => _FakeMapState();
+}
+
+class _FakeMapState extends State<_FakeMap> {
+  @override
+  void initState() {
+    super.initState();
+    // Like the real one: ready only after the first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onCreated());
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
 }

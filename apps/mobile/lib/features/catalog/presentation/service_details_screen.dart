@@ -224,23 +224,29 @@ class _BookingBar extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: Row(
             children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.estimatedTotal,
-                    style: text.bodySmall?.copyWith(color: AppColors.muted),
-                  ),
-                  Text(
-                    priceLabel(l10n, option?.price),
-                    key: const Key('estimatedTotal'),
-                    style: text.titleMedium?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
+              // Large text wraps instead of pushing the button off the screen.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.estimatedTotal,
+                      style: text.bodySmall?.copyWith(color: AppColors.muted),
                     ),
-                  ),
-                ],
+                    Text(
+                      priceLabel(l10n, option?.price),
+                      key: const Key('estimatedTotal'),
+                      style: text.titleMedium?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(

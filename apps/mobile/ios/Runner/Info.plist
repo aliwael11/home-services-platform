@@ -66,6 +66,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>To move the map to where you are when you tap "My current location".</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- Development only: allows http:// to localhost (the local API). Real API uses HTTPS. -->

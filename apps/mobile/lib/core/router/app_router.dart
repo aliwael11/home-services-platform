@@ -11,6 +11,7 @@ import '../../features/auth/presentation/otp_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/booking/domain/booking.dart';
 import '../../features/booking/presentation/booking_screen.dart';
+import '../../features/booking/presentation/map_screen.dart';
 import '../../features/booking/presentation/review_screen.dart';
 import '../../features/booking/presentation/success_screen.dart';
 import '../../features/catalog/presentation/service_details_screen.dart';
@@ -119,6 +120,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               optionId: state.uri.queryParameters['option'],
             ),
             routes: [
+              GoRoute(path: 'map', builder: (_, _) => const MapScreen()),
               GoRoute(
                 path: 'review',
                 builder: (_, state) =>

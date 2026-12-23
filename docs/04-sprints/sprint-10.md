@@ -34,11 +34,11 @@ Details: [user stories](../01-requirements/user-stories.md).
 
 Already done in earlier sprints: the API stores the pin and checks it, the dashboard opens it in Google Maps, and deleting the account removes it.
 
-- [ ] API: each city has a center point, so the map opens on the chosen city
-- [ ] iPhone: the map, the current location and a small preview picture, in Swift
-- [ ] App: the map page with a fixed pin in the middle; preview, change and remove on the booking page; the pin goes with the order
-- [ ] App: ask again when the pin is far from the chosen city
-- [ ] Privacy policy in both languages, `legal-texts.md`, and the permission text in Arabic and English
+- [x] API: each city has a center point, so the map opens on the chosen city
+- [x] iPhone: the map, the current location and a small preview picture, in Swift
+- [x] App: the map page with a fixed pin in the middle; preview, change and remove on the booking page; the pin goes with the order
+- [x] App: ask again when the pin is far from the chosen city
+- [x] Privacy policy in both languages, `legal-texts.md`, and the permission text in Arabic and English
 
 ### [#93](https://github.com/aliwael11/home-services-platform/issues/93) · US-28 Welcome screens
 - [ ] Three slides from the M1 design; the Product Owner approves the texts, because the design has only the first one

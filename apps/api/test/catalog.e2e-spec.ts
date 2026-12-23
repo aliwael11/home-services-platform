@@ -1,7 +1,7 @@
 import request from 'supertest';
 import type { ProblemDetails } from '../src/common/errors/problem-details.filter';
 import type {
-  CityResponse,
+  ListedCityResponse,
   ServiceResponse,
 } from '../src/catalog/catalog.responses';
 import { createTestApp, resetDatabase, TestApp } from './helpers';
@@ -32,7 +32,13 @@ describe('US-04 browse and US-05 service details (e2e)', () => {
     await prisma.city.createMany({
       data: [
         { nameAr: 'خميس مشيط', nameEn: 'Khamis Mushait', sortOrder: 20 },
-        { nameAr: 'أبها', nameEn: 'Abha', sortOrder: 10 },
+        {
+          nameAr: 'أبها',
+          nameEn: 'Abha',
+          latitude: 18.216,
+          longitude: 42.504,
+          sortOrder: 10,
+        },
         { nameAr: 'مدينة مغلقة', nameEn: 'Inactive town', isActive: false },
       ],
     });
@@ -137,12 +143,17 @@ describe('US-04 browse and US-05 service details (e2e)', () => {
   describe('GET /cities', () => {
     it('lists active cities in display order, without a login', async () => {
       const res = await http().get('/api/v1/cities').expect(200);
-      const { data } = res.body as ListBody<CityResponse>;
+      const { data } = res.body as ListBody<ListedCityResponse>;
       expect(data.map((c) => c.name)).toEqual([
         { ar: 'أبها', en: 'Abha' },
         { ar: 'خميس مشيط', en: 'Khamis Mushait' },
       ]);
-      expect(Object.keys(data[0]).sort()).toEqual(['id', 'name']);
+      expect(Object.keys(data[0]).sort()).toEqual(['center', 'id', 'name']);
+      // Where the map opens (US-07); a city can still be missing its center.
+      expect(data.map((c) => c.center)).toEqual([
+        { latitude: 18.216, longitude: 42.504 },
+        null,
+      ]);
     });
   });
 

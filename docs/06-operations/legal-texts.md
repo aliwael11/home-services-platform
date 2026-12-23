@@ -27,7 +27,7 @@ Every column that holds customer data in `apps/api/prisma/schema.prisma` is list
 | Notification address, iPhone or Android | `device_tokens` | Logout or account deletion |
 | IP address, device type, request time | API logs | Decided by the hosting plan: **open** |
 
-The map location is in the database, but the app doesn't collect it yet. **Building US-07 (map) must update the policy**, which says today that we don't collect location.
+The map location is optional ([US-07](../01-requirements/user-stories.md)). The phone's own location is read only when the customer taps "My current location"; it moves the map and is not sent to our API. Only the confirmed pin is stored, with the order. Apple shows the map ([ADR-0009](../adr/0009-map-provider.md)), and the dashboard links to Google Maps.
 
 The terms follow the business rules BR-01 to BR-08 in the [PRD](../01-requirements/PRD.md#7-business-rules).
 

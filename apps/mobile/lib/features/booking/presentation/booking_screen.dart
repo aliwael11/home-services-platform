@@ -11,6 +11,7 @@ import '../../catalog/presentation/load_error.dart';
 import '../application/booking_controller.dart';
 import '../domain/booking.dart';
 import 'booking_widgets.dart';
+import 'pin_field.dart';
 
 /// M6 · US-06: city, district, address, date (15 days), time slot and notes.
 class BookingScreen extends ConsumerStatefulWidget {
@@ -166,6 +167,19 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                   hintText: l10n.addressDetailsHint,
                   counterText: '',
                 ),
+              ),
+              PinField(
+                draft: draft,
+                onChange: () async {
+                  final pin = await context.push<GeoPoint>(
+                    '/services/${widget.serviceId}/book/map',
+                  );
+                  if (pin != null) {
+                    _controller.update((d) => d.copyWith(pin: pin));
+                  }
+                },
+                onRemove: () =>
+                    _controller.update((d) => d.copyWith(pin: null)),
               ),
             ],
           ),

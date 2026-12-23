@@ -98,11 +98,13 @@ model RefreshToken {
 
 /// Coverage area (PRD §5.2): managed as data, not hard-coded.
 model City {
-  id        String  @id @default(uuid(7)) @db.Uuid
-  nameAr    String  @unique @map("name_ar") @db.VarChar(60)
-  nameEn    String  @unique @map("name_en") @db.VarChar(60)
-  isActive  Boolean @default(true) @map("is_active")
-  sortOrder Int     @default(0) @map("sort_order")
+  id        String   @id @default(uuid(7)) @db.Uuid
+  nameAr    String   @unique @map("name_ar") @db.VarChar(60)
+  nameEn    String   @unique @map("name_en") @db.VarChar(60)
+  latitude  Decimal? @db.Decimal(9, 6) // the center, where the map opens (US-07)
+  longitude Decimal? @db.Decimal(9, 6)
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
 
   orders Order[]
   teams  Team[]
