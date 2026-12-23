@@ -37,12 +37,12 @@ This is the first sprint of **Release 1.1**.
 ## Task breakdown
 
 ### Chores (first)
-- [ ] Review the Dependabot PRs: [#120](https://github.com/aliwael11/home-services-platform/pull/120) (setup-node 7), [#121](https://github.com/aliwael11/home-services-platform/pull/121) (eslint group), [#122](https://github.com/aliwael11/home-services-platform/pull/122) (prettier, tsx)
+- [x] Review the Dependabot PRs: [#120](https://github.com/aliwael11/home-services-platform/pull/120) (setup-node 7), [#121](https://github.com/aliwael11/home-services-platform/pull/121) (eslint group), [#122](https://github.com/aliwael11/home-services-platform/pull/122) (prettier, tsx)
 
 ### #118 and US-25 · Order flow
-- [ ] Mobile: when the order screen loads an order, the same order in the "My orders" list is updated
-- [ ] Mobile: "متابعة الطلب" on the success screen opens the new order; back goes to "My orders"
-- [ ] Widget tests for both
+- [x] Mobile: when the order screen loads an order, the same order in the "My orders" list is updated
+- [x] Mobile: "متابعة الطلب" on the success screen opens the new order; back goes to "My orders"
+- [x] Widget tests for both
 
 ### US-23 · Delete my account
 - [ ] Migration: the `users` CHECK lets a customer have no phone **only** when `deleted_at` is set

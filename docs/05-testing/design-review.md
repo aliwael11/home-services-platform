@@ -41,7 +41,7 @@ Layout, colours, the RTL direction, the step indicator, status badges and the bo
 | M6 Booking | No map | Backlog US-07 [#14](https://github.com/aliwael11/home-services-platform/issues/14) |
 | M6 Booking | City and district are stacked instead of side by side | Accepted: the city list has long names, and the stacked layout fits small phones |
 | M7 Payment | Only cash can be chosen; online methods show as "قريباً" | Backlog US-08 [#15](https://github.com/aliwael11/home-services-platform/issues/15) |
-| M8 Success | Main button goes home; the mockup's main button opens the new order | Backlog [#94](https://github.com/aliwael11/home-services-platform/issues/94) |
+| M8 Success | Main button goes home; the mockup's main button opens the new order | Built in Sprint 7 (US-25, [#94](https://github.com/aliwael11/home-services-platform/issues/94)) |
 | M9 My orders | Title centred, lighter segmented control | Accepted: follows the app's own Material 3 theme |
 | M10 Tracking | Team shown as one line, no team card with call button; no map | Backlog [#95](https://github.com/aliwael11/home-services-platform/issues/95), US-07 [#14](https://github.com/aliwael11/home-services-platform/issues/14) |
 | M10 Tracking | Times are Riyadh time (UTC+3), even when the device is in another time zone | Accepted: intended, the service happens in Asir |

@@ -152,6 +152,7 @@
   "successTitle": "We've received your order",
   "successBody": "Thank you for choosing AL TAMAYOZ. Our team will contact you to confirm the visit.",
   "orderNumberLabel": "Order number",
+  "trackOrder": "Track order",
   "backToHome": "Back to home",
   "errorSlotUnavailable": "This time is no longer available. Go back and choose another.",
   "errorServiceUnavailable": "This service is not available right now",
