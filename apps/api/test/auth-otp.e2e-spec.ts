@@ -171,6 +171,24 @@ describe('US-01 OTP login (e2e)', () => {
       const again = await requestCode().expect(429);
       expect(problem(again).code).toBe('AUTH_ACCOUNT_LOCKED');
     });
+
+    it('compares no more than 5 codes when many guesses arrive together', async () => {
+      await requestCode();
+      const guesses = await Promise.all(
+        Array.from({ length: 15 }, () => verify(wrongCode())),
+      );
+      // 4 wrong codes, then the 5th locks; the other 10 are refused without a comparison.
+      expect(guesses.filter((r) => r.status === 401)).toHaveLength(4);
+      expect(guesses.filter((r) => r.status === 429)).toHaveLength(11);
+      expect((await prisma.otpCode.findFirstOrThrow()).attempts).toBe(5);
+    });
+
+    it('accepts the right code on the fifth attempt and leaves no lock', async () => {
+      await requestCode();
+      for (let i = 0; i < 4; i++) await verify(wrongCode()).expect(401);
+      await verify(sms.lastCode()).expect(200);
+      expect((await prisma.otpCode.findFirstOrThrow()).lockedUntil).toBeNull();
+    });
   });
 
   describe('sessions', () => {

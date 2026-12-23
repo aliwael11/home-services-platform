@@ -106,13 +106,15 @@ export class OtpService {
     }
     if (otp.consumedAt || otp.expiresAt <= now) throw new InvalidOtpError();
 
+    const attempt = await this.otpCodes.takeAttempt(
+      otp.id,
+      OTP_POLICY.maxAttempts,
+      new Date(now.getTime() + OTP_POLICY.lockMs),
+    );
+    if (!attempt.taken) throw new AccountLockedError(OTP_POLICY.lockMs);
+
     if (!otpMatches(phone, code, otp.codeHash, this.pepper)) {
-      const result = await this.otpCodes.registerFailedAttempt(
-        otp.id,
-        OTP_POLICY.maxAttempts,
-        new Date(now.getTime() + OTP_POLICY.lockMs),
-      );
-      if (result.lockedUntil) {
+      if (attempt.isLast) {
         this.logger.warn(
           { phone: maskPhone(phone) },
           'OTP locked after too many attempts',
