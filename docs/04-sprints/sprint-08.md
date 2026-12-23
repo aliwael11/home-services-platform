@@ -44,9 +44,9 @@
 - [x] Usable with the keyboard, and each list is labelled with its order number
 
 ### #98 · Visual polish
-- [ ] Dashboard orders table: service and city stay readable at 1440 px
-- [ ] Dashboard services: a category icon instead of the first letter
-- [ ] Mobile home: no large empty area in the service cards, checked in both languages and with large text
+- [x] Dashboard orders table: service and city stay readable at 1440 px
+- [x] Dashboard services: a category icon instead of the first letter
+- [x] Mobile home: no large empty area in the service cards, checked in both languages and with large text
 
 ### Stretch · Next.js 16
 - [ ] Upgrade on its own PR, after everything above is merged; the ADR is updated

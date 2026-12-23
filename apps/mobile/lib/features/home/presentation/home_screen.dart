@@ -74,8 +74,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  // 64 at normal size; the chips grow with Larger Text (TP-64).
   Widget _categoryChips(AppLocalizations l10n) => SizedBox(
-    height: 64,
+    height: 40 + MediaQuery.textScalerOf(context).scale(24),
     child: ListView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
@@ -119,29 +120,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ];
     }
-    // 80 for the padding and icon, the rest grows with the text size, so the card
-    // still fits its name and price with Larger Text (test plan TP-64, Sprint 6).
-    final cardHeight = 80 + MediaQuery.textScalerOf(context).scale(88);
+    // Each row is as tall as its tallest card, so names of one or two lines and
+    // Larger Text (test plan TP-64) all fit without an empty area in the cards.
     return [
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        sliver: SliverGrid.builder(
-          itemCount: list.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            mainAxisExtent: cardHeight,
-          ),
-          itemBuilder: (context, i) => ServiceCard(
-            key: Key('service-${list[i].slug}'),
-            service: list[i],
-            onTap: () => context.push('/services/${list[i].id}'),
+        sliver: SliverList.separated(
+          itemCount: (list.length + 1) ~/ 2,
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          itemBuilder: (context, row) => IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _card(list[row * 2])),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: row * 2 + 1 < list.length
+                      ? _card(list[row * 2 + 1])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     ];
   }
+
+  Widget _card(CatalogService service) => ServiceCard(
+    key: Key('service-${service.slug}'),
+    service: service,
+    onTap: () => context.push('/services/${service.id}'),
+  );
 }
 
 /// Green header: brand, greeting (or a login button for guests) and the search box.
@@ -185,15 +195,21 @@ class _Header extends ConsumerWidget {
                       size: 22,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      'AL TAMAYOZ',
-                      style: text.titleSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          'AL TAMAYOZ',
+                          style: text.titleSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     if (user == null)
                       FilledButton.tonal(
                         key: const Key('homeLoginButton'),

@@ -36,7 +36,7 @@ Layout, colours, the RTL direction, the step indicator, status badges and the bo
 | M2 Login | Terms and privacy policy are plain text, not links | Backlog [#96](https://github.com/aliwael11/home-services-platform/issues/96) |
 | M3 OTP | None | Matches |
 | M4 Home | No city chip, no promotion banner, no star rating on service cards | Accepted: the city is chosen while booking, promotions are not in the PRD, and ratings belong to teams, not services (US-21) |
-| M4 Home | Large empty area inside service cards | Backlog [#98](https://github.com/aliwael11/home-services-platform/issues/98) |
+| M4 Home | Large empty area inside service cards | Fixed in Sprint 8, [#98](https://github.com/aliwael11/home-services-platform/issues/98) |
 | M5 Service details | No rating, no feature chips, no description under each option | Accepted: the catalog API has no such fields; adding them is new catalog content |
 | M6 Booking | No map | Backlog US-07 [#14](https://github.com/aliwael11/home-services-platform/issues/14) |
 | M6 Booking | City and district are stacked instead of side by side | Accepted: the city list has long names, and the stacked layout fits small phones |
@@ -53,11 +53,11 @@ Layout, colours, the RTL direction, the step indicator, status badges and the bo
 | Screen | Difference | Result |
 |---|---|---|
 | D1 Login | No statistics tiles on the green side, no "remember me" or "forgot password" | Accepted: the tiles were placeholder numbers; admins are created by the seed, and password reset is not in the PRD |
-| D2 Orders | No KPI cards, no team dropdown in the table | Backlog [#97](https://github.com/aliwael11/home-services-platform/issues/97) (the KPIs are on D6 today) |
+| D2 Orders | No KPI cards, no team dropdown in the table | Added in Sprint 8, [#97](https://github.com/aliwael11/home-services-platform/issues/97) and [#136](https://github.com/aliwael11/home-services-platform/issues/136) |
 | D2 Orders | The search sits with the filters, not in the top bar | Accepted: one GET form keeps every filter in the URL |
-| D2 Orders | Service and city columns wrap onto several lines | Backlog [#98](https://github.com/aliwael11/home-services-platform/issues/98) |
+| D2 Orders | Service and city columns wrap onto several lines | Fixed in Sprint 8, [#98](https://github.com/aliwael11/home-services-platform/issues/98) |
 | D3 Order details | No map | Backlog US-07 [#14](https://github.com/aliwael11/home-services-platform/issues/14) |
-| D4 Services | First letter instead of a category icon | Backlog [#98](https://github.com/aliwael11/home-services-platform/issues/98) |
+| D4 Services | First letter instead of a category icon | Fixed in Sprint 8, [#98](https://github.com/aliwael11/home-services-platform/issues/98) |
 | D4 Services | Option prices shown in full, with the English name under each service | Accepted: the admin needs to see every price |
 | D5 Teams | None, apart from fewer demo teams | Matches |
 | D6 Reports | No customer rating, average order value, category donut or top services by revenue | Accepted in [#84](https://github.com/aliwael11/home-services-platform/pull/84); could become a story after 1.0 |
