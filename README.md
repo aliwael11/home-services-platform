@@ -87,7 +87,7 @@ Scope and priorities: [PRD](docs/01-requirements/PRD.md) and [user stories](docs
 | | [API Design Guidelines](docs/02-design/api-design.md) · [OpenAPI spec](docs/02-design/api/openapi.yaml) |
 | UI/UX | [UI Design & tokens](docs/03-ui-design/README.md) · [Stitch prompts](docs/03-ui-design/stitch-prompts.md) |
 | | [Low-fidelity wireframe prototype](docs/wireframes/low-fi-prototype.html) |
-| Sprints | [Sprint 1 — Authentication](docs/04-sprints/sprint-01.md) · [Sprint 2 — Catalog & Booking](docs/04-sprints/sprint-02.md) · [Sprint 3 — Order Lifecycle](docs/04-sprints/sprint-03.md) · [Sprint 4 — Admin & Extras](docs/04-sprints/sprint-04.md) · [Sprint 5 — Notifications & Insights](docs/04-sprints/sprint-05.md) · [Sprint 6 — Release 1.0](docs/04-sprints/sprint-06.md) · [Sprint 7 — Privacy & Polish](docs/04-sprints/sprint-07.md) · [Sprint 8 — Faster Dashboard](docs/04-sprints/sprint-08.md) · [Sprint 9 — Security & Speed](docs/04-sprints/sprint-09.md) |
+| Sprints | [Sprint 1 — Authentication](docs/04-sprints/sprint-01.md) · [Sprint 2 — Catalog & Booking](docs/04-sprints/sprint-02.md) · [Sprint 3 — Order Lifecycle](docs/04-sprints/sprint-03.md) · [Sprint 4 — Admin & Extras](docs/04-sprints/sprint-04.md) · [Sprint 5 — Notifications & Insights](docs/04-sprints/sprint-05.md) · [Sprint 6 — Release 1.0](docs/04-sprints/sprint-06.md) · [Sprint 7 — Privacy & Polish](docs/04-sprints/sprint-07.md) · [Sprint 8 — Faster Dashboard](docs/04-sprints/sprint-08.md) · [Sprint 9 — Security & Speed](docs/04-sprints/sprint-09.md) · [Sprint 10 — Map & Welcome](docs/04-sprints/sprint-10.md) |
 | Testing | [Release 1.0 test plan and results](docs/05-testing/test-plan.md) · [Design review](docs/05-testing/design-review.md) · [Security review](docs/05-testing/security-review.md) · [Load test](docs/05-testing/load-test.md) |
 | Operations | [Staging setup](docs/06-operations/staging-setup.md) · [Going live checklist](docs/06-operations/going-live.md) |
 | Decisions | [ADR-0001 Record decisions](docs/adr/0001-record-architecture-decisions.md) · [ADR-0002 Tech stack](docs/adr/0002-technology-stack.md) · [ADR-0003 Modular monolith](docs/adr/0003-modular-monolith.md) · [ADR-0004 Authentication](docs/adr/0004-authentication.md) · [ADR-0005 Monorepo & workflow](docs/adr/0005-monorepo-and-workflow.md) · [ADR-0006 Mobile architecture](docs/adr/0006-mobile-app-architecture.md) · [ADR-0007 Majors for 1.0](docs/adr/0007-dependency-majors-for-release-1.md) · [ADR-0008 Staging hosting](docs/adr/0008-staging-hosting.md) |
@@ -162,7 +162,7 @@ Release 1.0 is a portfolio release, run as a **demo**: nothing here takes real b
   - [x] [Sprint 7](docs/04-sprints/sprint-07.md) — Privacy policy, account deletion, order-flow polish
   - [x] [Sprint 8](docs/04-sprints/sprint-08.md) — Faster dashboard: key numbers, assigning from the table, visual polish
   - [x] [Sprint 9](docs/04-sprints/sprint-09.md) — Security review, API speed, and Next.js 16 for the dashboard
-  - [ ] Sprint 10 — Pick the location on a map
+  - [ ] [Sprint 10](docs/04-sprints/sprint-10.md) — Pick the location on a map, and welcome screens
 
 ## License
 TBD
