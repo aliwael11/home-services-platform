@@ -244,3 +244,29 @@ New cases for [Sprint 7](../04-sprints/sprint-07.md). Deleting needs a **throwaw
 | TP-101 | ✅ With the fix, by automated tests | ❌ → [#131](https://github.com/aliwael11/home-services-platform/issues/131). ✅ Pass when run again after [#134](https://github.com/aliwael11/home-services-platform/pull/134) |
 
 The staging app was a simulator build from the #132 branch, against the staging API and dashboard. The run left one cancelled order there, TM-1011, whose customer (the third demo number) is deleted.
+
+## 13. Sprint 8 (faster dashboard)
+
+New cases for [Sprint 8](../04-sprints/sprint-08.md).
+
+| ID | Story | Steps | Expected |
+|---|---|---|---|
+| TP-102 | US-26 | Open Orders, then Reports for this month | Four numbers; the month's revenue is the same on both pages |
+| TP-103 | US-26 | Filter the table; press "طلبات جديدة" | The numbers don't change; the card opens the new orders |
+| TP-104 | US-26 | Open Orders while the numbers can't load | A short message; the table works |
+| TP-105 | US-27 | Filter on new orders, choose a team, wait, then press "إسناد" | Nothing is saved before the button; then the row leaves, the message names the order and team, and the numbers change |
+| TP-106 | US-27 | Assign an order from the table after it was assigned in another tab | Refused with the reason; the first team stays; the table can be refreshed |
+| TP-107 | US-27 | The customer's app after TP-105 | The order is confirmed, with the team's name |
+| TP-108 | #98 | Orders and Services at 1440 px | No sideways scroll; service and city on one line; an icon per category |
+| TP-109 | #98 | App home in Arabic, English and with accessibility-size text | No empty area in the cards; nothing cut off |
+
+| ID | Local (2026-12-23) | Staging (2026-12-23, `5f768f9`) |
+|---|---|---|
+| TP-102, TP-103 | ✅ Pass (at [#138](https://github.com/aliwael11/home-services-platform/pull/138)) | ✅ Pass |
+| TP-104 | ✅ Pass, by breaking the address on purpose | ✅ Seen for a few minutes while the new dashboard was live before the new API |
+| TP-105, TP-106 | ✅ Pass (at [#139](https://github.com/aliwael11/home-services-platform/pull/139)); the button also works from the keyboard | ✅ Pass |
+| TP-107 | ⏭️ Not run | ✅ Pass |
+| TP-108 | ✅ Pass (at [#140](https://github.com/aliwael11/home-services-platform/pull/140)) | ✅ Pass; icons checked on the cleaning tab only |
+| TP-109 | Covered by the staging column | ✅ Pass. It found large text cut off on the same screen, fixed in #140. English was checked with a temporary build |
+
+The staging app was a simulator build of #140. The run left one cancelled order there, TM-1012.
