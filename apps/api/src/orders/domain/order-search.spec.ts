@@ -30,6 +30,19 @@ describe('parseOrderSearch', () => {
     expect(parseOrderSearch('4567')).toMatchObject({ digits: '4567' });
   });
 
+  it('reads the digits of Arabic and Persian keyboards', () => {
+    expect(parseOrderSearch('TM-١٠٤١')).toEqual(parseOrderSearch('TM-1041'));
+    expect(parseOrderSearch('٠٥٥١٢٣٤٥٦٧')).toEqual(
+      parseOrderSearch('0551234567'),
+    );
+    expect(parseOrderSearch('٠١٢٣٤٥٦٧٨٩')).toMatchObject({
+      digits: '0123456789',
+    });
+    expect(parseOrderSearch('۰۱۲۳۴۵۶۷۸۹')).toMatchObject({
+      digits: '0123456789',
+    });
+  });
+
   it('too many digits cannot be an order number', () => {
     expect(parseOrderSearch('1234567890123456')).toMatchObject({
       kind: 'digits',

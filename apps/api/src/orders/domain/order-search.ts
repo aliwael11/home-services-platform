@@ -1,3 +1,4 @@
+import { toLatinDigits } from '../../common/digits';
 import { SAUDI_MOBILE_PATTERN, toE164 } from '../../common/phone';
 
 /**
@@ -6,6 +7,7 @@ import { SAUDI_MOBILE_PATTERN, toE164 } from '../../common/phone';
  * - a full Saudi mobile (`0551234567`, `+966551234567`) → that customer
  * - other digits (3+) → order number equal to it, or a phone containing it
  * - anything else matches nothing
+ * Arabic and Persian digits count as 0-9.
  */
 export type OrderSearch =
   | { kind: 'orderNumber'; orderNumber: bigint }
@@ -17,7 +19,7 @@ export type OrderSearch =
 const MAX_ORDER_NUMBER_DIGITS = 15;
 
 export function parseOrderSearch(raw: string): OrderSearch {
-  const q = raw.trim().replace(/\s+/g, '');
+  const q = toLatinDigits(raw).trim().replace(/\s+/g, '');
   const tm = /^tm-?(\d{1,15})$/i.exec(q);
   if (tm) return { kind: 'orderNumber', orderNumber: BigInt(tm[1]) };
   if (SAUDI_MOBILE_PATTERN.test(q)) return { kind: 'phone', phone: toE164(q) };
