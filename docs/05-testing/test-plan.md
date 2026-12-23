@@ -229,12 +229,16 @@ New cases for [Sprint 7](../04-sprints/sprint-07.md). Deleting needs a **throwaw
 | TP-97 | US-24 | From login with a number typed, open both legal pages and come back | Pages open; the number is still there |
 | TP-98 | US-24 | Account → both pages, in Arabic and in English | The right language, the update date and the draft note |
 | TP-99 | PRV-02 | TP-84 as changed above | The search text is `[Redacted]` |
+| TP-100 | US-01 | Log in, typing the number and the code with an Arabic keyboard (٠-٩) | The digits appear as 0-9 and login works |
 
-| ID | Local (2026-12-23, `7c64e93`) | Staging |
+| ID | Local (2026-12-23, `7c64e93`) | Staging (2026-12-23) |
 |---|---|---|
-| TP-90, TP-91 | ✅ Pass (at [#125](https://github.com/aliwael11/home-services-platform/pull/125)) | |
-| TP-92 – TP-94 | ✅ Pass (at [#127](https://github.com/aliwael11/home-services-platform/pull/127) and [#128](https://github.com/aliwael11/home-services-platform/pull/128)) | |
-| TP-95, TP-96 | ✅ Pass | |
-| TP-97 | ✅ Pages open and come back. The typed number: widget test only | |
-| TP-98 | ✅ Privacy in Arabic and terms in English. The other two: widget tests only | |
-| TP-99 | ✅ Pass, against the API | |
+| TP-90, TP-91 | ✅ Pass (at [#125](https://github.com/aliwael11/home-services-platform/pull/125)) | ✅ Pass |
+| TP-92 – TP-94 | ✅ Pass (at [#127](https://github.com/aliwael11/home-services-platform/pull/127) and [#128](https://github.com/aliwael11/home-services-platform/pull/128)) | ✅ Pass |
+| TP-95, TP-96 | ✅ Pass | ⏭️ Not run |
+| TP-97 | ✅ Pages open and come back. The typed number: widget test only | ✅ Pass, the typed number is kept |
+| TP-98 | ✅ Privacy in Arabic and terms in English. The other two: widget tests only | ✅ Both pages in Arabic, opened from login. ⏭️ English and the account rows not run |
+| TP-99 | ✅ Pass, against the API | ⏭️ Not run: needs the Render log |
+| TP-100 | ❌ → [#131](https://github.com/aliwael11/home-services-platform/issues/131), found on the staging build. The fix passes its tests | ✅ Pass with the fix ([#132](https://github.com/aliwael11/home-services-platform/pull/132)): the Product Owner logged in with the Arabic keyboard on screen, and pasted Arabic digits turn into 0-9 in the number field |
+
+The staging app was a simulator build from the #132 branch, against the staging API and dashboard. The run left one cancelled order there, TM-1011, whose customer (the third demo number) is deleted.

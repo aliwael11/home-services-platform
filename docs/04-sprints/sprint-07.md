@@ -61,7 +61,7 @@ This is the first sprint of **Release 1.1**.
 - [x] Product Owner reads and accepts the draft (2026-12-23)
 
 ### Closing
-- [ ] Test plan: new cases for US-23, US-24, US-25 and #118, run locally and on staging
+- [x] Test plan: new cases for US-23, US-24, US-25 and #118, run locally and on staging (2026-12-23; the cases not run on staging are marked in the plan)
 - [ ] Update the going-live checklist and the README limitations
 - [ ] Sprint 7 review and retrospective; close the milestone
 
