@@ -172,9 +172,9 @@ These NFRs are not built yet, so there is nothing to test. Each one goes in the 
 |---|---|
 | SEC-10 OWASP review | Done in Sprint 9: [security review](security-review.md) |
 | PRV-03 account deletion, PRV-04 privacy policy | Built in Release 1.1: see [§ 12](#12-release-11-sprint-7) |
-| PERF-01 p95 under load | No load test; free hosting sleeps and is not representative |
+| PERF-01 p95 under load | Done locally in Sprint 9: [load test](load-test.md). Free hosting sleeps and is not representative |
 | PERF-02 Android cold start | Android is not tested |
-| PERF-04 HTTP caching | Not built |
+| PERF-04 HTTP caching | Built in Sprint 9 for the catalog, with e2e tests |
 | REL-01 99.5 % availability, REL-03 backups | Free plans: no SLA, no backups (ADR-0008) |
 | UX-05 dashboard dark mode | Not built |
 | OBS-03 error tracking | Not set up |

@@ -239,4 +239,40 @@ describe('US-04 browse and US-05 service details (e2e)', () => {
       expect(problem(res).code).toBe('NOT_FOUND');
     });
   });
+
+  describe('caching (NFR-PERF-04)', () => {
+    const ask = (path: string, etag = '""') =>
+      http().get(`/api/v1${path}`).set('If-None-Match', etag);
+
+    it.each([['/cities'], ['/services'], ['/services/:id']])(
+      '%s: answers 304 without a body while nothing changed',
+      async (route) => {
+        const path = route.replace(':id', tankId);
+        const first = await ask(path).expect(200);
+        expect(first.headers['cache-control']).toBe('public, no-cache');
+        const again = await ask(path, first.headers.etag).expect(304);
+        expect(again.text).toBe('');
+      },
+    );
+
+    it('sends the new price right after it changes', async () => {
+      const path = `/services/${tankId}`;
+      const { etag } = (await ask(path).expect(200)).headers;
+      const option = await t.prisma.serviceOption.findFirstOrThrow({
+        where: { serviceId: tankId, labelEn: 'Rooftop' },
+      });
+      const setPrice = (priceHalalas: number) =>
+        t.prisma.serviceOption.update({
+          where: { id: option.id },
+          data: { priceHalalas },
+        });
+      await setPrice(21000);
+      const res = await ask(path, etag).expect(200);
+      expect((res.body as ServiceResponse).options[0].price).toEqual({
+        amount: 21000,
+        currency: 'SAR',
+      });
+      await setPrice(20000);
+    });
+  });
 });
