@@ -275,7 +275,7 @@ void main() {
           id: 'o4',
           number: 'TM-1004',
           status: OrderStatus.confirmed,
-          teamName: 'Cleaning team 1',
+          team: const OrderTeam(name: 'Cleaning team 1'),
         ),
       ];
       await start(tester);
@@ -284,6 +284,8 @@ void main() {
 
       expect(find.byKey(const Key('trackingTeam')), findsOneWidget);
       expect(find.text('Cleaning team 1'), findsOneWidget);
+      // No number (US-29): nothing to call.
+      expect(find.byKey(const Key('callTeamButton')), findsNothing);
     });
 
     testWidgets('a cancelled order shows "Cancelled" and the reason', (
@@ -325,6 +327,70 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('ordersRetryButton')), findsOneWidget);
     });
+  });
+
+  group('US-29 team card', () {
+    const team = OrderTeam(
+      name: 'Cleaning team 1',
+      phone: '+966500000101',
+      averageRating: 4.9,
+      ratingCount: 12,
+    );
+
+    Future<void> open(WidgetTester tester) async {
+      backend.orders = [
+        sampleOrder(
+          id: 'o2',
+          number: 'TM-1002',
+          status: OrderStatus.onTheWay,
+          team: team,
+        ),
+      ];
+      await start(tester);
+      go(tester, '/orders/o2');
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows the rating, and calls the number', (tester) async {
+      await open(tester);
+      expect(find.text('4.9'), findsOneWidget);
+      await tapKey(tester, 'callTeamButton');
+      expect(backend.dialer.called, ['+966500000101']);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a device that cannot call shows the number instead', (
+      tester,
+    ) async {
+      backend.dialer.works = false;
+      await open(tester);
+      await tapKey(tester, 'callTeamButton');
+      expect(find.textContaining('0500000101'), findsOneWidget);
+    });
+
+    for (final locale in ['ar', 'en']) {
+      testWidgets('fits a small phone with double text ($locale)', (
+        tester,
+      ) async {
+        await open(tester);
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(AlTamayozApp)),
+        );
+        container.read(localeProvider.notifier).set(Locale(locale));
+        tester.view.physicalSize = const Size(960, 1704); // 320 × 568
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('callTeamButton')),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(tester.takeException(), isNull);
+        await tapKey(tester, 'callTeamButton');
+        expect(backend.dialer.called, hasLength(1));
+      });
+    }
   });
 
   group('US-11 cancel', () {

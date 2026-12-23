@@ -6,11 +6,24 @@ import {
   IsString,
   IsUUID,
   Length,
+  Matches,
 } from 'class-validator';
+import { SAUDI_MOBILE_PATTERN, toE164 } from '../../common/phone';
 import { ServiceCategory } from '../../generated/prisma/enums';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
+
+const PHONE_MESSAGE =
+  'phone must be a Saudi mobile number (05XXXXXXXX or +9665XXXXXXXX)';
+
+/** Empty → null, a valid number → E.164. Anything else is left for @Matches to refuse. */
+const toPhone = ({ value }: { value: unknown }) => {
+  if (typeof value !== 'string') return value;
+  const phone = value.trim();
+  if (phone === '') return null;
+  return SAUDI_MOBILE_PATTERN.test(phone) ? toE164(phone) : phone;
+};
 
 /** Query strings are text: `?active=true` → true. Anything else is left for @IsBoolean to refuse. */
 const toBoolean = ({ value }: { value: unknown }) =>
@@ -28,6 +41,12 @@ export class CreateTeamDto {
 
   @IsUUID()
   cityId!: string;
+
+  /** Work number customers can call (US-29). `null` or empty: none. Stored as E.164. */
+  @IsOptional()
+  @Transform(toPhone)
+  @Matches(SAUDI_MOBILE_PATTERN, { message: PHONE_MESSAGE })
+  phone?: string | null;
 
   @IsOptional()
   @IsBoolean()
@@ -49,6 +68,12 @@ export class UpdateTeamDto {
   @IsOptional()
   @IsUUID()
   cityId?: string;
+
+  /** Work number customers can call (US-29). `null` or empty: none. Stored as E.164. */
+  @IsOptional()
+  @Transform(toPhone)
+  @Matches(SAUDI_MOBILE_PATTERN, { message: PHONE_MESSAGE })
+  phone?: string | null;
 
   @IsOptional()
   @IsBoolean()

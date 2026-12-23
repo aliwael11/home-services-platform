@@ -33,6 +33,7 @@ const ADMIN_INCLUDE = {
 /** Timeline oldest first; the id (uuid v7) breaks ties within the same millisecond. */
 const WITH_HISTORY = {
   ...INCLUDE,
+  team: { select: { id: true, name: true, phone: true } },
   history: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
 } satisfies Prisma.OrderInclude;
 

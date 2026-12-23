@@ -28,6 +28,8 @@ export interface TeamResponse extends TeamWorkload, TeamRatings {
   name: string;
   category: ServiceCategory;
   city: CityResponse;
+  /** Work number, E.164 (US-29). */
+  phone: string | null;
   isActive: boolean;
 }
 
@@ -41,6 +43,7 @@ export function toTeamResponse(
     name: t.name,
     category: t.category,
     city: toCityResponse(t.city),
+    phone: t.phone,
     isActive: t.isActive,
     ...workload,
     ...ratings,

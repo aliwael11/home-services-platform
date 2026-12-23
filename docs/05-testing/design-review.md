@@ -43,7 +43,7 @@ Layout, colours, the RTL direction, the step indicator, status badges and the bo
 | M7 Payment | Only cash can be chosen; online methods show as "قريباً" | Backlog US-08 [#15](https://github.com/aliwael11/home-services-platform/issues/15) |
 | M8 Success | Main button goes home; the mockup's main button opens the new order | Built in Sprint 7 (US-25, [#94](https://github.com/aliwael11/home-services-platform/issues/94)) |
 | M9 My orders | Title centred, lighter segmented control | Accepted: follows the app's own Material 3 theme |
-| M10 Tracking | Team shown as one line, no team card with call button; no map | Backlog [#95](https://github.com/aliwael11/home-services-platform/issues/95), US-07 [#14](https://github.com/aliwael11/home-services-platform/issues/14) |
+| M10 Tracking | No small map of the address | The team card with its call button was built in Sprint 11 ([#95](https://github.com/aliwael11/home-services-platform/issues/95)). The customer picks the place on a map while booking (US-07, [#14](https://github.com/aliwael11/home-services-platform/issues/14)); this page shows the typed address |
 | M10 Tracking | Times are Riyadh time (UTC+3), even when the device is in another time zone | Accepted: intended, the service happens in Asir |
 | M11 Rating | Not re-run: no completed, unrated order in the local data. Compared when it was built ([#79](https://github.com/aliwael11/home-services-platform/pull/79)); quick tags were left out because the API stores a comment only | Accepted |
 | M12 Account | No addresses, payment methods, coupons, WhatsApp, coverage areas or privacy policy | Privacy policy and contact: backlog [#96](https://github.com/aliwael11/home-services-platform/issues/96). The rest: accepted, not in the PRD |

@@ -9,6 +9,7 @@ import 'package:altamayoz_app/features/booking/data/map_picker.dart';
 import 'package:altamayoz_app/features/booking/domain/booking.dart';
 import 'package:altamayoz_app/features/catalog/data/catalog_repository.dart';
 import 'package:altamayoz_app/features/catalog/domain/catalog.dart';
+import 'package:altamayoz_app/features/orders/data/phone_dialer.dart';
 import 'package:altamayoz_app/features/orders/data/orders_repository.dart';
 import 'package:altamayoz_app/features/orders/domain/order.dart';
 import 'package:altamayoz_app/features/notifications/data/devices_repository.dart';
@@ -61,6 +62,7 @@ class FakeBackend {
   final registeredDevices = <String>[];
   final push = FakePushPlatform();
   final map = FakeMapPicker();
+  final dialer = FakePhoneDialer();
 
   /// Most tests start after the welcome slides.
   final welcome = FakeWelcomeStorage(seen: true);
@@ -340,7 +342,7 @@ class FakeOrdersRepository implements OrdersRepository {
       id: o.id,
       number: o.orderNumber,
       status: o.status,
-      teamName: o.teamName,
+      team: o.team,
       rating: rating,
       history: o.history,
     );
@@ -354,7 +356,7 @@ Order sampleOrder({
   required String number,
   OrderStatus status = OrderStatus.newOrder,
   String? cancellationReason,
-  String? teamName,
+  OrderTeam? team,
   Rating? rating,
   List<StatusChange>? history,
 }) {
@@ -376,7 +378,7 @@ Order sampleOrder({
     timeSlot: '10:00',
     quotedPrice: const Money(20000),
     cancellationReason: cancellationReason,
-    teamName: teamName,
+    team: team,
     rating: rating,
     createdAt: created,
     history:
@@ -465,6 +467,7 @@ List<Override> fakeOverrides(FakeBackend backend) => [
   devicesRepositoryProvider.overrideWithValue(FakeDevicesRepository(backend)),
   pushPlatformProvider.overrideWithValue(backend.push),
   mapPickerProvider.overrideWithValue(backend.map),
+  phoneDialerProvider.overrideWithValue(backend.dialer),
   welcomeStorageProvider.overrideWithValue(backend.welcome),
 ];
 
@@ -523,6 +526,18 @@ class FakePushPlatform implements PushPlatform {
 
   @override
   Stream<PushData> get taps => _taps.stream;
+}
+
+/// Remembers the numbers it was asked to call.
+class FakePhoneDialer implements PhoneDialer {
+  bool works = true;
+  final called = <String>[];
+
+  @override
+  Future<bool> dial(String e164) async {
+    called.add(e164);
+    return works;
+  }
 }
 
 /// The phone's map: tests "move" it with [place] and decide the phone's location.

@@ -103,6 +103,7 @@ erDiagram
         varchar name UK
         service_category category
         uuid city_id FK
+        varchar phone "nullable work number, E.164 (US-29)"
         bool is_active
         timestamptz created_at
         timestamptz updated_at

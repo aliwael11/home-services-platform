@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { CATEGORY_LABELS } from "@/lib/orders/format";
+import { CATEGORY_LABELS, localPhone } from "@/lib/orders/format";
 import { SERVICE_CATEGORIES, type City } from "@/lib/orders/types";
 import type { Team } from "@/lib/teams/types";
 import { saveTeam, type TeamFormState } from "./actions";
@@ -13,7 +13,12 @@ const field =
 /** Add a team, or edit `team` when given. */
 export function TeamForm({ team, cities }: { team?: Team; cities: City[] }) {
   const [state, action, pending] = useActionState<TeamFormState, FormData>(saveTeam, {
-    values: { name: team?.name ?? "", category: team?.category ?? "", cityId: team?.city.id ?? "" },
+    values: {
+      name: team?.name ?? "",
+      category: team?.category ?? "",
+      cityId: team?.city.id ?? "",
+      phone: team?.phone ? localPhone(team.phone) : "",
+    },
     attempt: 0,
   });
   const { values, errors = {} } = state;
@@ -28,7 +33,7 @@ export function TeamForm({ team, cities }: { team?: Team; cities: City[] }) {
     >
       <h2 className="text-lg font-bold">{team ? `تعديل ${team.name}` : "إضافة فريق"}</h2>
       {team && <input type="hidden" name="id" value={team.id} />}
-      <div key={state.attempt} className="mt-4 grid gap-4 md:grid-cols-3">
+      <div key={state.attempt} className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Field label="اسم الفريق" name="name" error={errors.name}>
           <input
             id="team-name"
@@ -83,6 +88,25 @@ export function TeamForm({ team, cities }: { team?: Team; cities: City[] }) {
             ))}
           </select>
         </Field>
+        <Field
+          label="رقم العمل (اختياري)"
+          name="phone"
+          error={errors.phone}
+          hint="يظهر للعميل أثناء تنفيذ طلبه. لا تكتب رقماً شخصياً."
+        >
+          <input
+            id="team-phone"
+            name="phone"
+            type="tel"
+            dir="ltr"
+            defaultValue={values.phone}
+            maxLength={20}
+            placeholder="05XXXXXXXX"
+            aria-invalid={!!errors.phone}
+            aria-describedby={errors.phone ? "team-phone-error" : "team-phone-hint"}
+            className={`${field} text-right`}
+          />
+        </Field>
       </div>
       {state.error && (
         <p role="alert" className="mt-4 rounded-lg bg-error-soft px-4 py-3 text-sm text-error">
@@ -129,7 +153,11 @@ function Field({
           {error}
         </p>
       ) : (
-        hint && <p className="text-xs text-muted">{hint}</p>
+        hint && (
+          <p id={`team-${name}-hint`} className="text-xs text-muted">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );

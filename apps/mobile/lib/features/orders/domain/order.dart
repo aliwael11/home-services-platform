@@ -72,6 +72,33 @@ class Rating {
   );
 }
 
+/// The team doing the job (US-14, US-29).
+class OrderTeam {
+  const OrderTeam({
+    required this.name,
+    this.phone,
+    this.averageRating,
+    this.ratingCount = 0,
+  });
+
+  final String name;
+
+  /// Work number (E.164). The API gives it only while the job is active.
+  final String? phone;
+
+  /// One decimal; null until the first rating.
+  final double? averageRating;
+  final int ratingCount;
+
+  /// The list has the name only; `GET /orders/{id}` has the rest.
+  factory OrderTeam.fromJson(Map<String, dynamic> json) => OrderTeam(
+    name: json['name'] as String,
+    phone: json['phone'] as String?,
+    averageRating: (json['averageRating'] as num?)?.toDouble(),
+    ratingCount: json['ratingCount'] as int? ?? 0,
+  );
+}
+
 class Order {
   const Order({
     required this.id,
@@ -90,7 +117,7 @@ class Order {
     this.finalPrice,
     this.notes,
     this.cancellationReason,
-    this.teamName,
+    this.team,
     this.rating,
     this.history = const [],
   });
@@ -115,8 +142,8 @@ class Order {
   final String? notes;
   final String? cancellationReason;
 
-  /// The team doing the job, once an admin assigns one (US-14).
-  final String? teamName;
+  /// Null until an admin assigns one (US-14).
+  final OrderTeam? team;
 
   /// Null until the customer rates the completed order (US-21).
   final Rating? rating;
@@ -165,7 +192,9 @@ class Order {
       finalPrice: Money.fromJson(json['finalPrice']),
       notes: json['notes'] as String?,
       cancellationReason: json['cancellationReason'] as String?,
-      teamName: (json['team'] as Map<String, dynamic>?)?['name'] as String?,
+      team: json['team'] == null
+          ? null
+          : OrderTeam.fromJson(json['team'] as Map<String, dynamic>),
       rating: json['rating'] == null
           ? null
           : Rating.fromJson(json['rating'] as Map<String, dynamic>),

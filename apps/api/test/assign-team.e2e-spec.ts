@@ -149,6 +149,9 @@ describe('US-14 assign a team (e2e)', () => {
     expect((mine.body as OrderDetailResponse).team).toEqual({
       id: cleaningTeam,
       name: 'Cleaning 1',
+      phone: null,
+      averageRating: null,
+      ratingCount: 0,
     });
     // And the customer can no longer cancel (BR-05).
     await http()
@@ -156,6 +159,69 @@ describe('US-14 assign a team (e2e)', () => {
       .set('Authorization', `Bearer ${sara.accessToken}`)
       .send({})
       .expect(409);
+  });
+
+  describe('team card for the customer (US-29)', () => {
+    const PHONE = '+966500000101';
+    const mine = async (id: string) =>
+      (
+        await http()
+          .get(`/api/v1/orders/${id}`)
+          .set('Authorization', `Bearer ${sara.accessToken}`)
+          .expect(200)
+      ).body as OrderDetailResponse;
+    const assigned = async (status: OrderStatus) => {
+      const id = await order(status);
+      await t.prisma.order.update({
+        where: { id },
+        data: { teamId: cleaningTeam },
+      });
+      return id;
+    };
+
+    beforeEach(async () => {
+      await t.prisma.team.update({
+        where: { id: cleaningTeam },
+        data: { phone: PHONE },
+      });
+    });
+
+    it.each(['CONFIRMED', 'ON_THE_WAY', 'IN_PROGRESS'] as const)(
+      'gives the number while the order is %s',
+      async (status) => {
+        expect((await mine(await assigned(status))).team?.phone).toBe(PHONE);
+      },
+    );
+
+    it.each(['COMPLETED', 'CANCELLED'] as const)(
+      'hides the number once the order is %s',
+      async (status) => {
+        const { team } = await mine(await assigned(status));
+        expect(team).toMatchObject({ name: 'Cleaning 1', phone: null });
+      },
+    );
+
+    it('never puts the number in the list', async () => {
+      await assigned('CONFIRMED');
+      const res = await http()
+        .get('/api/v1/orders')
+        .set('Authorization', `Bearer ${sara.accessToken}`)
+        .expect(200);
+      expect(res.text).toContain('Cleaning 1');
+      expect(res.text).not.toContain(PHONE);
+    });
+
+    it("shows the average of the team's ratings", async () => {
+      for (const stars of [5, 4, 4]) {
+        await t.prisma.rating.create({
+          data: { orderId: await assigned('COMPLETED'), stars },
+        });
+      }
+      expect((await mine(await assigned('CONFIRMED'))).team).toMatchObject({
+        averageRating: 4.3,
+        ratingCount: 3,
+      });
+    });
   });
 
   it('re-assigns a CONFIRMED order without a new status step', async () => {

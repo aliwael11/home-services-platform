@@ -131,6 +131,7 @@ describe('US-19 manage teams (e2e)', () => {
         name: 'فريق التنظيف 1',
         category: 'CLEANING',
         city: { id: abhaId, name: { ar: 'أبها', en: 'Abha' } },
+        phone: null,
         isActive: true,
         activeOrders: 0,
         completedOrders: 0,
@@ -147,6 +148,16 @@ describe('US-19 manage teams (e2e)', () => {
         isActive: false,
       }).expect(201);
       expect((res.body as TeamResponse).isActive).toBe(false);
+    });
+
+    it('stores the work number as E.164 (US-29)', async () => {
+      const res = await create({
+        name: 'With number',
+        category: 'CLEANING',
+        cityId: abhaId,
+        phone: ' 0500000101 ',
+      }).expect(201);
+      expect((res.body as TeamResponse).phone).toBe('+966500000101');
     });
 
     it('refuses a name already used (409)', async () => {
@@ -178,6 +189,8 @@ describe('US-19 manage teams (e2e)', () => {
       [{ name: 'Team', category: 'GARDENING' }, 'category'],
       [{ name: 'Team', category: 'CLEANING', cityId: 'abha' }, 'cityId'],
       [{ name: 'Team', category: 'CLEANING', isActive: 'yes' }, 'isActive'],
+      [{ name: 'Team', category: 'CLEANING', phone: '0112345678' }, 'phone'],
+      [{ name: 'Team', category: 'CLEANING', phone: 551234567 }, 'phone'],
       [{ name: 'Team', category: 'CLEANING', extra: 1 }, 'extra'],
     ])('rejects %j (400 on %s)', async (body, field) => {
       const res = await create({ cityId: abhaId, ...body }).expect(400);
@@ -267,6 +280,19 @@ describe('US-19 manage teams (e2e)', () => {
         isActive: false,
         activeOrders: 1,
       });
+    });
+
+    it('changes and removes the work number; other edits keep it (US-29)', async () => {
+      const { id } = await team('فريق التنظيف 1');
+      const phone = async (body: object) =>
+        ((await update(id, body).expect(200)).body as TeamResponse).phone;
+      expect(await phone({ phone: '+966500000101' })).toBe('+966500000101');
+      expect(await phone({ name: 'Renamed' })).toBe('+966500000101');
+      expect(await phone({ phone: '' })).toBeNull();
+      expect(await phone({ phone: '0500000102' })).toBe('+966500000102');
+      expect(await phone({ phone: null })).toBeNull();
+      const bad = await update(id, { phone: '12345' }).expect(400);
+      expect(problem(bad).errors?.[0].field).toBe('phone');
     });
 
     it('deactivating keeps the team and its orders (history stays)', async () => {

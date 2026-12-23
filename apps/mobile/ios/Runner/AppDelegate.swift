@@ -21,5 +21,8 @@ import UserNotifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "MapBridge") {
       MapBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PhoneBridge") {
+      PhoneBridge.register(with: registrar)
+    }
   }
 }

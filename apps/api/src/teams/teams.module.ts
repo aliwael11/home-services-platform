@@ -6,5 +6,6 @@ import { TeamsService } from './teams.service';
 @Module({
   controllers: [TeamsController],
   providers: [TeamsRepository, TeamsService],
+  exports: [TeamsRepository],
 })
 export class TeamsModule {}

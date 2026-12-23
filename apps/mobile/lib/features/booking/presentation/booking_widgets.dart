@@ -134,31 +134,38 @@ class SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    // With large text a long label leaves no room next to it: the value goes below.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final labelText = Text(
+      label,
+      style: text.bodyMedium?.copyWith(
+        color: emphasize ? AppColors.text : AppColors.muted,
+        fontWeight: emphasize ? FontWeight.w700 : null,
+      ),
+    );
+    final valueText = Text(
+      value,
+      textAlign: large ? TextAlign.start : TextAlign.end,
+      style: text.bodyMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+        color: emphasize ? AppColors.primary : AppColors.text,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: text.bodyMedium?.copyWith(
-              color: emphasize ? AppColors.text : AppColors.muted,
-              fontWeight: emphasize ? FontWeight.w700 : null,
+      child: large
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [if (label.isNotEmpty) labelText, valueText],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                labelText,
+                const SizedBox(width: 16),
+                Expanded(child: valueText),
+              ],
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: text.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: emphasize ? AppColors.primary : AppColors.text,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
