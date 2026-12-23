@@ -103,6 +103,14 @@ Each story below becomes a GitHub Issue, labelled with its epic and app(s).
 - **Given** I am on the booking screen **when** I tap "Pick on map" **then** I can place a pin, and its coordinates are saved with the order.
 - **Given** location permission is denied **then** I can still book by typing the address.
 
+Added at the Sprint 10 planning:
+- The pin is optional; the city and district are still required.
+- **Given** I chose a city **when** the map opens **then** it shows that city.
+- **Given** I tap "My current location" **then** iOS asks for permission the first time only, and the map moves to me. The app never asks before I tap it.
+- **Given** I placed a pin **then** I see it on the booking page, and I can change or remove it before I confirm.
+- **Given** the pin is far from the chosen city **then** the app asks me to check it.
+- The privacy policy says what is collected and that Apple shows the map.
+
 ### US-08 · Pay online
 **As a** customer, **I want** to pay with mada, Apple Pay or STC Pay, **so that** I don't need cash.
 
@@ -321,6 +329,16 @@ Not in this story: the WhatsApp contact link (needs the company's number) and th
 - **Given** the assignment succeeds **then** a message names the order and the team, even if the order leaves the filtered table.
 - **Given** someone changed the order first **then** I see why it failed, and nothing is overwritten.
 - Orders that already have a team show its name; changing it stays on the order page.
+
+### US-28 · Welcome screens (E1)
+**As a** new visitor, **I want** a short introduction when I first open the app, **so that** I know what it offers before I browse.
+
+`Could` · `2 pts` · `MOB`
+
+- **Given** I open the app for the first time **then** I see three short slides, as in the M1 design.
+- **Given** any slide **when** I tap "ابدأ الآن" **then** the login opens; **when** I tap "تصفح الخدمات بدون تسجيل" **then** the home page opens.
+- **Given** I left the slides once, or I am logged in **then** I don't see them again.
+- They work in Arabic and English, without internet, and with large text.
 
 ---
 
