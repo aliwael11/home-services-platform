@@ -64,6 +64,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Privacy policy and terms (US-24), bundled so they open offline.
+  assets:
+    - assets/legal/
+
   # Brand font, bundled so the first launch works offline (ADR-0006).
   # IBM Plex Sans Arabic, SIL Open Font License: assets/fonts/OFL.txt
   fonts:

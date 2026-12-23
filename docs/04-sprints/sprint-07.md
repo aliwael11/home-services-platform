@@ -56,8 +56,8 @@ This is the first sprint of **Release 1.1**.
 - [x] Dashboard: "عميل محذوف" on the orders table and the order page
 
 ### US-24 · Privacy policy and terms
-- [ ] Draft both texts in Arabic and English, checked line by line against the database schema
-- [ ] Mobile: two pages, linked from the login screen and the account screen
+- [x] Draft both texts in Arabic and English, checked line by line against the database schema
+- [x] Mobile: two pages, linked from the login screen and the account screen
 - [ ] Product Owner reads and accepts the draft
 
 ### Closing

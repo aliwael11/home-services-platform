@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/error_messages.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../legal/legal_notice.dart';
 import '../data/auth_repository.dart';
 import '../domain/saudi_phone.dart';
 
@@ -140,11 +141,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     : Text(l10n.sendCode),
               ),
               const Spacer(flex: 2),
-              Text(
-                l10n.termsNotice,
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: AppColors.muted),
-              ),
+              const LegalNotice(),
             ],
           ),
         ),
