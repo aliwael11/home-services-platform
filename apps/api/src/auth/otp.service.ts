@@ -72,6 +72,10 @@ export class OtpService {
       throw new OtpRateLimitedError(oldest + HOUR_MS - now.getTime());
     }
 
+    await this.otpCodes.deleteSentBefore(
+      new Date(now.getTime() - OTP_POLICY.keepMs),
+    );
+
     const demoCode =
       this.demoCode && this.demoPhones.has(phone) ? this.demoCode : undefined;
     const isDemo = demoCode !== undefined;

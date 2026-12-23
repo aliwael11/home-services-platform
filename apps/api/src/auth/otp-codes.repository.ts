@@ -33,6 +33,13 @@ export class OtpCodesRepository {
     return this.prisma.otpCode.create({ data });
   }
 
+  /** Every number's old codes, so no phone number stays here for longer than needed. */
+  async deleteSentBefore(before: Date): Promise<void> {
+    await this.prisma.otpCode.deleteMany({
+      where: { createdAt: { lt: before } },
+    });
+  }
+
   /**
    * Counts one wrong attempt in a single atomic UPDATE, so parallel requests
    * can't each read "4 attempts" and all slip through. Locks the code when the limit is reached.

@@ -40,7 +40,8 @@ export class TokensService {
   ) {}
 
   /** Starts a new session (new family). */
-  issueForNewSession(user: User): Promise<AuthTokens> {
+  async issueForNewSession(user: User): Promise<AuthTokens> {
+    await this.refreshTokens.deleteExpired(new Date());
     return this.issue(user, randomUUID());
   }
 
