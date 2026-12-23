@@ -28,6 +28,7 @@ class FakeBackend {
   bool loggedIn;
   final requestedOtps = <String>[];
   int logoutCalls = 0;
+  int deleteCalls = 0;
 
   /// The `deviceToken` sent with each logout.
   final logoutDeviceTokens = <String?>[];
@@ -122,6 +123,13 @@ class FakeProfileRepository implements ProfileRepository {
       fullName: fullName,
       preferredLocale: preferredLocale,
     );
+  }
+
+  @override
+  Future<void> deleteMe() async {
+    backend.deleteCalls++;
+    backend._throwIfQueued();
+    backend.user = null;
   }
 }
 

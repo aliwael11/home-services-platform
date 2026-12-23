@@ -63,6 +63,9 @@ class ApiClient {
   Future<T> patch<T>(String path, {Object? data}) =>
       _send(() => _dio.patch<T>(path, data: data));
 
+  Future<void> delete(String path) =>
+      _send<dynamic>(() => _dio.delete<dynamic>(path));
+
   Options _options(bool auth, [Map<String, String>? headers]) =>
       Options(extra: {AuthInterceptor.skipAuth: !auth}, headers: headers);
 

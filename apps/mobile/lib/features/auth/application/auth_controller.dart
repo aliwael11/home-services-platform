@@ -56,6 +56,15 @@ class AuthController extends AsyncNotifier<AppUser?> {
     state = const AsyncData(null);
   }
 
+  /// US-23. Throws when the server refuses (e.g. an open order): the user stays logged in.
+  Future<void> deleteAccount() async {
+    await ref.read(profileRepositoryProvider).deleteMe();
+    // The server already ended the session and removed the push token.
+    await ref.read(authRepositoryProvider).clearSession();
+    ref.read(devicesRepositoryProvider).lastRegistered = null;
+    state = const AsyncData(null);
+  }
+
   void _applyLocale(AppUser user) =>
       ref.read(localeProvider.notifier).set(Locale(user.preferredLocale));
 }

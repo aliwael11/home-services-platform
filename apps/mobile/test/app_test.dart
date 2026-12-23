@@ -230,6 +230,71 @@ void main() {
       expect(backend.logoutCalls, 1);
       expect(find.byKey(const Key('phoneField')), findsOneWidget);
     });
+
+    group('delete account (US-23)', () {
+      Future<void> openDeleteScreen(WidgetTester tester) async {
+        backend.user = _ahmedEn;
+        await start(tester, locale: const Locale('en'));
+        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('deleteAccountTile')));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> confirm(WidgetTester tester) async {
+        await tester.tap(find.byKey(const Key('deleteAccountButton')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirmDeleteAccountButton')));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('explains, asks, deletes, then a new login opens home', (
+        tester,
+      ) async {
+        await openDeleteScreen(tester);
+        expect(find.textContaining("can't be undone"), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('deleteAccountButton')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(backend.deleteCalls, 0);
+
+        await confirm(tester);
+        expect(backend.deleteCalls, 1);
+        expect(backend.loggedIn, isFalse);
+        expect(find.text('Your account was deleted.'), findsOneWidget);
+
+        // The same number again: a new customer, and not the delete screen.
+        await tester.enterText(
+          find.byKey(const Key('phoneField')),
+          '0551234567',
+        );
+        await tester.tap(find.byKey(const Key('sendCodeButton')));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('otpField')), testCode);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('fullNameField')), 'Sara');
+        await tester.tap(find.byKey(const Key('saveNameButton')));
+        await tester.pumpAndSettle();
+        expect(find.byType(HomeScreen), findsOneWidget);
+      });
+
+      testWidgets('an open order: says why and keeps the user logged in', (
+        tester,
+      ) async {
+        await openDeleteScreen(tester);
+        backend.nextError = const ApiException(
+          code: 'ACCOUNT_HAS_OPEN_ORDERS',
+          status: 409,
+        );
+        await confirm(tester);
+
+        expect(find.byKey(const Key('deleteAccountError')), findsOneWidget);
+        expect(find.textContaining('You have an open order'), findsOneWidget);
+        expect(backend.loggedIn, isTrue);
+      });
+    });
   });
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -10,7 +11,7 @@ import '../../auth/domain/saudi_phone.dart';
 import '../../auth/presentation/complete_profile_screen.dart';
 import '../data/profile_repository.dart';
 
-/// M12 · US-02/US-03: name, language, logout.
+/// M12 · US-02/US-03/US-23: name, language, logout, delete account.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -114,6 +115,20 @@ class AccountScreen extends ConsumerWidget {
                     style: const TextStyle(color: AppColors.error),
                   ),
                   onTap: () => _confirmLogout(context, ref),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  key: const Key('deleteAccountTile'),
+                  leading: const Icon(
+                    Icons.person_remove_outlined,
+                    color: AppColors.error,
+                  ),
+                  title: Text(
+                    l10n.deleteAccount,
+                    style: const TextStyle(color: AppColors.error),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/account/delete'),
                 ),
               ],
             ),
