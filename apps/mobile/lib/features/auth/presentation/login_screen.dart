@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/error_messages.dart';
+import '../../../core/widgets/latin_digits_formatter.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../legal/legal_notice.dart';
 import '../data/auth_repository.dart';
@@ -89,6 +90,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   keyboardType: TextInputType.phone,
                   autofillHints: const [AutofillHints.telephoneNumberNational],
                   inputFormatters: [
+                    const LatinDigitsFormatter(),
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
                     LengthLimitingTextInputFormatter(13),
                   ],

@@ -9,6 +9,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/error_messages.dart';
+import '../../../core/widgets/latin_digits_formatter.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/auth_controller.dart';
 import '../data/auth_repository.dart';
@@ -272,6 +273,7 @@ class _CodeBoxes extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 autofillHints: const [AutofillHints.oneTimeCode],
                 inputFormatters: [
+                  const LatinDigitsFormatter(),
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(_codeLength),
                 ],
