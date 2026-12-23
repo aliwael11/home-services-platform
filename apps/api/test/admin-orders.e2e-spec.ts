@@ -211,6 +211,9 @@ describe('US-13 / US-16 admin orders (e2e)', () => {
       ]);
       // Part of a phone number.
       expect(numbers(await list('?q=98765').expect(200))).toEqual([second]);
+      // An Arabic keyboard.
+      const arabic = encodeURIComponent('٩٨٧٦٥');
+      expect(numbers(await list(`?q=${arabic}`).expect(200))).toEqual([second]);
       // Names are not searched (US-13: number or phone).
       expect(numbers(await list('?q=Sara').expect(200))).toEqual([]);
     });

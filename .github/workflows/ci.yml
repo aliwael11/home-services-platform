@@ -43,6 +43,7 @@ jobs:
               - *workflow
               - 'apps/mobile/**/*.dart'
               - 'apps/mobile/lib/l10n/*.arb'
+              - 'apps/mobile/assets/**'
               - 'apps/mobile/l10n.yaml'
               - 'apps/mobile/analysis_options.yaml'
             openapi:

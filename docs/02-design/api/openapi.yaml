@@ -553,6 +553,7 @@ paths:
             Order number (`TM-1041`, `tm1041`) or customer phone. A full Saudi mobile
             (`0551234567`, `+966551234567`) matches exactly; other digits (3 or more) match an
             order number or part of a phone. Names are not searched; anything else matches nothing.
+            Arabic and Persian digits count as 0-9.
           schema: { type: string, maxLength: 50 }
         - name: sort
           in: query
