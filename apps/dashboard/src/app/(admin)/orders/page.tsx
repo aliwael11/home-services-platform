@@ -8,9 +8,10 @@ import type { Team } from "@/lib/teams/types";
 import {
   CATEGORY_LABELS,
   customerLabel,
+  formatDay,
   formatFullDate,
   formatMoney,
-  formatVisit,
+  formatSlot,
   localPhone,
   PAYMENT_LABELS,
   riyadhToday,
@@ -88,7 +89,11 @@ export default async function OrdersPage({
                       "الفريق",
                       "الحالة",
                     ].map((h) => (
-                      <th key={h} scope="col" className="px-5 py-4 text-start font-medium">
+                      <th
+                        key={h}
+                        scope="col"
+                        className="whitespace-nowrap px-3 py-4 text-start font-medium first:ps-5 last:pe-5"
+                      >
                         {h}
                       </th>
                     ))}
@@ -147,31 +152,34 @@ function OrderRow({ order: o, teams, today }: { order: AdminOrder; teams: Team[]
       data-order={o.orderNumber}
       className={`border-t border-outline align-top ${isNew ? "bg-st-new-bg/60" : "hover:bg-background"}`}
     >
-      <td className="px-5 py-4">
+      <td className="px-3 py-4 first:ps-5 last:pe-5">
         <Link href={`/orders/${o.id}`} className="whitespace-nowrap font-bold text-primary hover:underline" dir="ltr">
           {o.orderNumber}
         </Link>
       </td>
-      <td className="px-5 py-4">
+      <td className="px-3 py-4 first:ps-5 last:pe-5">
         <p className={o.customer.deleted ? "text-muted" : "font-semibold"}>{customerLabel(o.customer)}</p>
         <p dir="ltr" className="text-end text-sm text-muted">
           {localPhone(o.customer.phone)}
         </p>
       </td>
-      <td className="px-5 py-4">
+      <td className="min-w-44 px-3 py-4">
         <p>{o.service.serviceName.ar}</p>
         <p className="text-sm text-muted">{o.service.optionLabel.ar}</p>
       </td>
-      <td className="px-5 py-4">
+      <td className="min-w-28 px-3 py-4">
         <p>{o.city.name.ar}</p>
         <p className="text-sm text-muted">{o.district}</p>
       </td>
-      <td className="whitespace-nowrap px-5 py-4">{formatVisit(o.scheduledDate, o.timeSlot, today)}</td>
-      <td className="whitespace-nowrap px-5 py-4">
+      <td className="whitespace-nowrap px-3 py-4 first:ps-5 last:pe-5">
+        <p>{formatDay(o.scheduledDate, today)}</p>
+        <p className="text-sm text-muted">{formatSlot(o.timeSlot)}</p>
+      </td>
+      <td className="whitespace-nowrap px-3 py-4 first:ps-5 last:pe-5">
         <p className="font-semibold">{formatMoney(o.finalPrice ?? o.quotedPrice)}</p>
         <p className="text-sm text-muted">{PAYMENT_LABELS[o.paymentMethod]}</p>
       </td>
-      <td className="px-5 py-4 text-sm">
+      <td className="px-3 py-4 first:ps-5 last:pe-5 text-sm">
         {isNew ? (
           <AssignCell
             orderId={o.id}
@@ -183,7 +191,7 @@ function OrderRow({ order: o, teams, today }: { order: AdminOrder; teams: Team[]
           (o.team?.name ?? <span className="text-muted">لم يُسند</span>)
         )}
       </td>
-      <td className="px-5 py-4">
+      <td className="px-3 py-4 first:ps-5 last:pe-5">
         <StatusPill status={o.status} />
       </td>
     </tr>

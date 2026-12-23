@@ -1,6 +1,7 @@
 import 'package:altamayoz_app/app.dart';
 import 'package:altamayoz_app/core/network/api_exception.dart';
 import 'package:altamayoz_app/core/providers.dart';
+import 'package:altamayoz_app/features/catalog/presentation/catalog_widgets.dart';
 import 'package:altamayoz_app/features/catalog/presentation/service_details_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +41,37 @@ void main() {
       expect(find.text('SAR 200'), findsOneWidget); // one option: no "From"
       expect(find.text('Priced after inspection'), findsOneWidget);
     });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('cards have no empty area at text size $scale (#98)', (
+        tester,
+      ) async {
+        // A phone: the default test window is wide enough to hide overflows.
+        tester.view.physicalSize = const Size(402, 1400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await start(tester);
+
+        final card = find.byKey(const Key('service-water-tank-cleaning'));
+        final icon = find.descendant(
+          of: card,
+          matching: find.byType(ServiceIcon),
+        );
+        final gap =
+            tester.getTopLeft(find.text('Water tank cleaning')).dy -
+            tester.getBottomLeft(icon).dy;
+        expect(gap, 14);
+        // Both cards of a row are equally tall.
+        expect(
+          tester.getSize(card).height,
+          tester
+              .getSize(find.byKey(const Key('service-cockroach-control')))
+              .height,
+        );
+      });
+    }
 
     testWidgets('category chips filter the list', (tester) async {
       await start(tester);

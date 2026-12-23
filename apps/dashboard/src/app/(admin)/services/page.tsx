@@ -6,6 +6,7 @@ import { SERVICE_CATEGORIES, type ServiceCategory } from "@/lib/orders/types";
 import { listServices } from "@/lib/services/api";
 import type { AdminService } from "@/lib/services/types";
 import { setServiceVisible } from "./actions";
+import { CategoryIcon } from "./category-icon";
 import { DeleteService } from "./delete-service";
 import { OptionForm } from "./option-form";
 import { ServiceForm } from "./service-form";
@@ -81,12 +82,7 @@ function ServiceRow({ service: s, current }: { service: AdminService; current: b
       data-service={s.slug}
       className={`flex flex-wrap items-center gap-4 p-5 ${s.isVisible ? "" : "bg-background"} ${current ? "ring-2 ring-primary ring-inset" : ""}`}
     >
-      <div
-        aria-hidden
-        className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-lg font-bold text-primary"
-      >
-        {s.name.ar.charAt(0)}
-      </div>
+      <CategoryIcon category={s.category} />
       <div className="min-w-48 flex-1">
         <p className={`font-bold ${s.isVisible ? "" : "text-muted"}`}>{s.name.ar}</p>
         <p className="text-sm text-muted">

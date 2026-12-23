@@ -32,18 +32,14 @@ class ServiceCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ServiceIcon(name: service.icon),
-              const Spacer(),
+              const SizedBox(height: 14),
               Text(
                 service.name.of(lang),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
               Text(
                 cardPriceLabel(l10n, service),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: text.bodySmall?.copyWith(
                   color: service.startingPrice == null
                       ? AppColors.muted
