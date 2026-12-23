@@ -16,6 +16,7 @@ NFR-REL-03 asks for a daily backup and a tested restore. The staging database is
 - A scheduled workflow runs **every day**: `pg_dump`, then a **restore into a throwaway database inside the same job**, then a comparison of row counts, then encryption, then upload. A dump that can't be restored fails the job.
 - **Encrypted with a public key** that is in the repository. The private key stays with the Product Owner, so neither GitHub nor the workflow can open a backup.
 - Kept for **30 days**.
+- Login codes, sessions and notification addresses are left out: they are of no use after a restore.
 - The workflow uses a **read-only database user**, and runs only on a schedule or by hand, never for a pull request.
 
 ## Consequences

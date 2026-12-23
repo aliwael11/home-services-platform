@@ -26,6 +26,7 @@ Every column that holds customer data in `apps/api/prisma/schema.prisma` is list
 | Login sessions (SHA-256) | `refresh_tokens` | Ended by logout or account deletion; the row goes at the first login after it expires (30 days) |
 | Notification address, iPhone or Android | `device_tokens` | Logout or account deletion |
 | IP address, device type, request time | API logs | Decided by the hosting plan: **open** |
+| Everything above except codes, sessions, notification addresses and logs | Encrypted daily backups ([how](backups.md)) | 30 days after each backup |
 
 The map location is optional ([US-07](../01-requirements/user-stories.md)). The phone's own location is read only when the customer taps "My current location"; it moves the map and is not sent to our API. Only the confirmed pin is stored, with the order. Apple shows the map ([ADR-0009](../adr/0009-map-provider.md)), and the dashboard links to Google Maps.
 

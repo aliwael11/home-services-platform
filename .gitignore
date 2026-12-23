@@ -13,6 +13,8 @@ out/
 .env
 .env.*
 !.env.example
+*-key.pem
+*.cms
 
 # Tests & coverage
 coverage/

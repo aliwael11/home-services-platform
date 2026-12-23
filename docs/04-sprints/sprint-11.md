@@ -39,11 +39,11 @@ Details of US-29: [user stories](../01-requirements/user-stories.md).
 - [x] Demo teams get made-up numbers
 
 ### [#165](https://github.com/aliwael11/home-services-platform/issues/165) · Backups
-- [ ] The daily workflow: dump, trial restore, comparison, encryption, upload
-- [ ] A guide: make the key, restore a backup, and repeat the account deletions made since
+- [x] The daily workflow: dump, trial restore, comparison, encryption, upload
+- [x] A guide: make the key, restore a backup, and repeat the account deletions made since
 - [ ] **Product Owner:** make the key and the read-only database user, and add its address to GitHub's secrets
 - [ ] One full restore from a downloaded, encrypted backup, on the Product Owner's computer
-- [ ] Privacy policy: deleted data stays in backups for up to 30 days
+- [x] Privacy policy: deleted data stays in backups for up to 30 days
 
 ### [#166](https://github.com/aliwael11/home-services-platform/issues/166) · Error tracking
 - [ ] **Product Owner:** a Sentry account (free, EU region) with two projects, and their DSNs in Render and Vercel

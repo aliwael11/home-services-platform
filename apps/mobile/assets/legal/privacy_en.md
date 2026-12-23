@@ -32,10 +32,12 @@ This policy explains what the AL TAMAYOZ app stores about you, why, and for how 
 - Login sessions: they end after 30 days without use, and are then deleted.
 - Your notification address: until you log out or delete your account.
 - Technical logs: a limited time, to find and fix faults.
+- Backups: we keep an encrypted copy of our data every day, and delete it after 30 days.
 
 ## Deleting your account
 - Open Account, then Delete account. If you have an open order, wait until it is completed or cancel it first.
 - We delete your name, number, addresses, home on the map, notes and comments at once. This can't be undone.
+- They can stay in encrypted backups for up to 30 days. If we ever restore a backup, we delete them again.
 - The order number, service, city, appointment, price, status history and stars stay for accounting, without your name or number.
 
 ## Your rights
