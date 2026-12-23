@@ -157,7 +157,7 @@ One run, as in the screen recording:
 | TP-81 | SEC-03 | `SELECT password_hash FROM users WHERE role = 'ADMIN'` | Starts with `$argon2id$`; the password is in no log |
 | TP-82 | SEC-06 | 21 OTP requests from one IP in 15 minutes (different numbers) | The 21st returns `429` (`AUTH_RATE_LIMIT_PER_IP=20`) |
 | TP-83 | SEC-06 | Staging: same with `TRUST_PROXY=3` (see [staging-setup.md](../06-operations/staging-setup.md)) | The limit counts the real client IP, so a second machine is not blocked |
-| TP-84 | PRV-02 | Search the API log for a full phone number | Only the masked form (`+96655******67`: first 6 and last 2 characters) |
+| TP-84 | PRV-02 | Search orders by phone in the dashboard, then search the API log for a full phone number | Only the masked form (`+96655******67`: first 6 and last 2 characters) |
 | TP-85 | REL-02 | Send the same `POST /orders` twice with one `Idempotency-Key` | One order: `201`, then `200` with the same order. The same key for a different booking (another service, option, city, date or slot) is refused; changed notes alone return the same order |
 | TP-86 | OBS-01 | Send a request with `X-Request-Id: tp-86` | The response and every log line for it carry `tp-86`; logs are JSON on staging |
 | TP-87 | OBS-02 | `GET /api/v1/health`; stop the database, try again | `{"status":"ok","database":"up"}`; then `503` with `{"status":"error","database":"down"}` |
@@ -171,8 +171,7 @@ These NFRs are not built yet, so there is nothing to test. Each one goes in the 
 | NFR | Why |
 |---|---|
 | SEC-10 OWASP review | Planned with the go-live checklist |
-| PRV-03 account deletion | No endpoint or screen in 1.0 |
-| PRV-04 privacy policy before login | Backlog [#96](https://github.com/aliwael11/home-services-platform/issues/96) |
+| PRV-03 account deletion, PRV-04 privacy policy | Built in Release 1.1: see [§ 12](#12-release-11-sprint-7) |
 | PERF-01 p95 under load | No load test; free hosting sleeps and is not representative |
 | PERF-02 Android cold start | Android is not tested |
 | PERF-04 HTTP caching | Not built |
@@ -213,3 +212,33 @@ All five bugs were *Should* and are fixed in the PR that records this run; no *M
 **Mobile release build (local, 2026-12-04):** `flutter build ios --release --no-codesign` passes (`Runner.app`, 19.8 MB). Running it against the staging API waits for staging.
 
 Each run adds a row per case (or per failed case, with "all others pass"), with the date, the commit tested and any issue links.
+
+## 12. Release 1.1 (Sprint 7)
+
+New cases for [Sprint 7](../04-sprints/sprint-07.md). Deleting needs a **throwaway customer**: on staging that is a third demo number, never one of the two seeded customers.
+
+| ID | Story | Steps | Expected |
+|---|---|---|---|
+| TP-90 | US-25 | Book, then tap "Track order" on the success screen; go back | The new order's page; back leads to My orders |
+| TP-91 | #118 | Open an order whose status changed, go back to My orders | The list shows the new status without a pull to refresh |
+| TP-92 | US-23 | Delete the account with an open order | Refused; the screen says why; still logged in |
+| TP-93 | US-23 | Close the order, delete again and confirm | Back on login with "Your account was deleted" |
+| TP-94 | US-23 | Dashboard: that customer's orders, table and page | "عميل محذوف", no phone, district or call buttons; price, city and status still there |
+| TP-95 | US-23 | Log in again with the same number | A new customer: asked for a name, no old orders |
+| TP-96 | US-23 | Delete the account from a second session, then use the first phone | The first request there logs it out |
+| TP-97 | US-24 | From login with a number typed, open both legal pages and come back | Pages open; the number is still there |
+| TP-98 | US-24 | Account → both pages, in Arabic and in English | The right language, the update date and the draft note |
+| TP-99 | PRV-02 | TP-84 as changed above | The search text is `[Redacted]` |
+| TP-100 | US-01 | Log in, typing the number and the code with an Arabic keyboard (٠-٩) | The digits appear as 0-9 and login works |
+
+| ID | Local (2026-12-23, `7c64e93`) | Staging (2026-12-23) |
+|---|---|---|
+| TP-90, TP-91 | ✅ Pass (at [#125](https://github.com/aliwael11/home-services-platform/pull/125)) | ✅ Pass |
+| TP-92 – TP-94 | ✅ Pass (at [#127](https://github.com/aliwael11/home-services-platform/pull/127) and [#128](https://github.com/aliwael11/home-services-platform/pull/128)) | ✅ Pass |
+| TP-95, TP-96 | ✅ Pass | ⏭️ Not run |
+| TP-97 | ✅ Pages open and come back. The typed number: widget test only | ✅ Pass, the typed number is kept |
+| TP-98 | ✅ Privacy in Arabic and terms in English. The other two: widget tests only | ✅ Both pages in Arabic, opened from login. ⏭️ English and the account rows not run |
+| TP-99 | ✅ Pass, against the API | ⏭️ Not run: needs the Render log |
+| TP-100 | ❌ → [#131](https://github.com/aliwael11/home-services-platform/issues/131), found on the staging build. The fix passes its tests | ✅ Pass with the fix ([#132](https://github.com/aliwael11/home-services-platform/pull/132)): the Product Owner logged in with the Arabic keyboard on screen, and pasted Arabic digits turn into 0-9 in the number field |
+
+The staging app was a simulator build from the #132 branch, against the staging API and dashboard. The run left one cancelled order there, TM-1011, whose customer (the third demo number) is deleted.
