@@ -32,16 +32,16 @@
 ## Tasks
 
 ### [#146](https://github.com/aliwael11/home-services-platform/issues/146) · Next.js 16
-- [ ] Upgrade `next` and `eslint-config-next`; follow the official upgrade guide
-- [ ] Session guard (`middleware.ts`) and the lint setup moved to the new conventions
-- [ ] Manual run: login, an expired session, orders, assigning, services, teams, reports
-- [ ] Remove the `next` ignore rules from Dependabot; update [ADR-0007](../adr/0007-dependency-majors-for-release-1.md)
+- [x] Upgrade `next` and `eslint-config-next`; follow the official upgrade guide
+- [x] Session guard (`middleware.ts`) and the lint setup moved to the new conventions
+- [x] Manual run: login, an expired session, orders, assigning, services, teams, reports
+- [x] Remove the `next` ignore rules from Dependabot; update [ADR-0007](../adr/0007-dependency-majors-for-release-1.md)
 
 ### [#143](https://github.com/aliwael11/home-services-platform/issues/143) · Security review
-- [ ] Go through each OWASP Top 10 category for the API, the dashboard and the app, with proof from the code or a test
-- [ ] Check the dependencies for known vulnerabilities
-- [ ] Fix what is serious; write down what is accepted and why
-- [ ] The review in `docs/05-testing/`, linked from the going-live checklist (NFR-SEC-10)
+- [x] Go through each OWASP Top 10 category for the API, the dashboard and the app, with proof from the code or a test
+- [x] Check the dependencies for known vulnerabilities
+- [x] Fix what is serious; write down what is accepted and why
+- [x] The review in `docs/05-testing/`, linked from the going-live checklist (NFR-SEC-10)
 
 ### [#144](https://github.com/aliwael11/home-services-platform/issues/144) · API speed
 - [ ] Catalog responses carry an `ETag` and cache headers, and an edit in the dashboard still shows in the app (NFR-PERF-04)

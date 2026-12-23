@@ -170,7 +170,7 @@ These NFRs are not built yet, so there is nothing to test. Each one goes in the 
 
 | NFR | Why |
 |---|---|
-| SEC-10 OWASP review | Planned with the go-live checklist |
+| SEC-10 OWASP review | Done in Sprint 9: [security review](security-review.md) |
 | PRV-03 account deletion, PRV-04 privacy policy | Built in Release 1.1: see [§ 12](#12-release-11-sprint-7) |
 | PERF-01 p95 under load | No load test; free hosting sleeps and is not representative |
 | PERF-02 Android cold start | Android is not tested |

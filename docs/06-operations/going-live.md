@@ -54,7 +54,8 @@ Each item says **why** and **how we know it is done**. The API already refuses t
 
 | | Item | Done when |
 |---|---|---|
-| ☐ | **OWASP Top 10 review** (NFR-SEC-10) | Written review with findings fixed or accepted |
+| ☑ | **OWASP Top 10 review** (NFR-SEC-10). Done in [Sprint 9](../05-testing/security-review.md); repeat it after big changes | Written review with findings fixed or accepted |
+| ☐ | **Admin login**: a second factor, and a content policy that limits scripts ([why](../05-testing/security-review.md#3-accepted-with-the-reason)) | An admin password alone is not enough to log in |
 | ☐ | **Privacy policy** (NFR-PRV-04): the page and a [draft](legal-texts.md) are in the app; its open questions need answers, then remove the draft note | Lawyer-approved text in the app and on the stores |
 | ☑ | **Account deletion** (NFR-PRV-03): personal data anonymized, orders kept for accounting. Done in [Sprint 7](../04-sprints/sprint-07.md) | Endpoint, app screen, and an e2e test |
 | ☐ | Terms of use: same as above | Linked from the login screen and the stores |
