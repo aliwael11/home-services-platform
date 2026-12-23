@@ -9,7 +9,9 @@ import {
 import { UnauthenticatedError } from '../auth/auth.errors';
 import { PrismaService } from '../prisma/prisma.service';
 import type { OrderStatus } from '../generated/prisma/enums';
-import { lockActiveUser } from '../users/active-user';
+import { lockActiveUser, lockActiveUserAlone } from '../users/active-user';
+import { BOOKING_RULES } from './domain/booking-rules';
+import { TooManyNewOrdersError } from './orders.errors';
 import type { OrderWithHistory, OrderWithRelations } from './order.response';
 
 const INCLUDE = {
@@ -118,13 +120,25 @@ export class OrdersRepository {
   /**
    * Creates the order and its first history row (null → NEW) in one transaction.
    * Returns null when the same customer + Idempotency-Key won a parallel race:
-   * the caller then reads that order instead.
+   * the caller then reads that order instead. Refuses an order over the limit (BR-09).
    */
   async createWithHistory(data: NewOrder): Promise<OrderWithRelations | null> {
     try {
       return await this.prisma.$transaction(async (tx) => {
-        if (!(await lockActiveUser(tx, data.customerId))) {
+        if (!(await lockActiveUserAlone(tx, data.customerId))) {
           throw new UnauthenticatedError(); // the account was deleted meanwhile (US-23)
+        }
+        const { customerId, idempotencyKey } = data;
+        const waiting = await tx.order.count({
+          where: { customerId, status: 'NEW' },
+        });
+        if (waiting >= BOOKING_RULES.maxNewOrders) {
+          // A parallel request with the same key may have made the last one: that is a retry.
+          const same = await tx.order.count({
+            where: { customerId, idempotencyKey },
+          });
+          if (same > 0) return null;
+          throw new TooManyNewOrdersError();
         }
         return tx.order.create({
           data: {

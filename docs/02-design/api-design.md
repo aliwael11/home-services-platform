@@ -115,6 +115,7 @@ Clients translate using `code`, never by parsing `detail`.
 | `ORDER_NOT_COMPLETED` | 409 | Only a completed order can be rated (US-21) |
 | `ORDER_ALREADY_RATED` | 409 | The order already has its one rating (US-21) |
 | `ORDER_SLOT_UNAVAILABLE` | 422 | Date/slot outside booking rules (BR-01, BR-02) |
+| `ORDER_TOO_MANY_NEW` | 422 | The customer already has 5 orders waiting for confirmation (BR-09) |
 | `ORDER_PRICE_REQUIRED` | 422 | Final price needed before completion (BR-07) |
 | `TEAM_CATEGORY_MISMATCH` | 422 | Team can't serve this category (BR-04) |
 | `TEAM_UNAVAILABLE` | 422 | Team unknown or deactivated: can't take new orders |

@@ -114,6 +114,11 @@ describe('US-06 book a service (e2e)', () => {
     await t.app.close();
   });
 
+  // Each test starts with no order waiting, or the limit (BR-09) would add up across tests.
+  beforeEach(async () => {
+    await t.prisma.order.updateMany({ data: { status: 'COMPLETED' } });
+  });
+
   describe('GET /time-slots', () => {
     const slots = (date: string) =>
       http().get(`/api/v1/time-slots?date=${date}`);
@@ -307,6 +312,53 @@ describe('US-06 book a service (e2e)', () => {
         ]);
         const bad = await book(validBody(), 'abc').expect(400);
         expect(problem(bad).errors?.[0].code).toBe('INVALID_FORMAT');
+      });
+    });
+
+    describe('at most 5 orders waiting for confirmation (BR-09)', () => {
+      const waiting = () => t.prisma.order.count({ where: { status: 'NEW' } });
+      const bookFive = async () => {
+        for (let i = 0; i < 5; i++) await book().expect(201);
+      };
+
+      it('refuses the sixth, until one is confirmed or cancelled', async () => {
+        await bookFive();
+        const res = await book().expect(422);
+        expect(problem(res).code).toBe('ORDER_TOO_MANY_NEW');
+
+        const first = await t.prisma.order.findFirstOrThrow({
+          where: { status: 'NEW' },
+        });
+        await http()
+          .post(`/api/v1/orders/${first.id}/cancel`)
+          .set('Authorization', `Bearer ${customer.accessToken}`)
+          .send({})
+          .expect(200);
+        await book().expect(201);
+      });
+
+      it('holds for requests that arrive together', async () => {
+        const all = await Promise.all(Array.from({ length: 12 }, () => book()));
+        expect(all.filter((r) => r.status === 201)).toHaveLength(5);
+        expect(all.filter((r) => r.status === 422)).toHaveLength(7);
+        expect(await waiting()).toBe(5);
+      });
+
+      it('still answers a retry of the fifth order, also in parallel', async () => {
+        for (let i = 0; i < 4; i++) await book().expect(201);
+        const key = randomUUID();
+        const both = await Promise.all([
+          book(validBody(), key),
+          book(validBody(), key),
+        ]);
+        expect(both.map((r) => r.status).sort()).toEqual([200, 201]);
+        await book(validBody(), key).expect(200);
+      });
+
+      it('counts each customer alone', async () => {
+        await bookFive();
+        const other = await loginCustomer(t, '0557654321');
+        await book(validBody(), randomUUID(), other.accessToken).expect(201);
       });
     });
 

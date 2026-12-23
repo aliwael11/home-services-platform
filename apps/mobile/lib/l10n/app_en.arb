@@ -171,6 +171,7 @@
   "trackOrder": "Track order",
   "backToHome": "Back to home",
   "errorSlotUnavailable": "This time is no longer available. Go back and choose another.",
+  "errorTooManyNewOrders": "You have 5 orders waiting for confirmation. You can book again once one is confirmed or cancelled.",
   "errorServiceUnavailable": "This service is not available right now",
   "errorCityUnavailable": "We don't serve this city right now",
   "ordersTabCurrent": "Current",

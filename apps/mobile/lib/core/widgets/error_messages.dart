@@ -12,6 +12,7 @@ String errorMessage(AppLocalizations l10n, Object error) {
     ),
     'RATE_LIMITED' => l10n.errorRateLimited(wait?.inSeconds ?? 60),
     'ORDER_SLOT_UNAVAILABLE' => l10n.errorSlotUnavailable,
+    'ORDER_TOO_MANY_NEW' => l10n.errorTooManyNewOrders,
     'SERVICE_UNAVAILABLE' || 'NOT_FOUND' => l10n.errorServiceUnavailable,
     'CITY_UNAVAILABLE' => l10n.errorCityUnavailable,
     // Customers can only cancel, so a refused status change means exactly that.
