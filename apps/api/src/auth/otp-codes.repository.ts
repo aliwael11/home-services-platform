@@ -41,31 +41,33 @@ export class OtpCodesRepository {
   }
 
   /**
-   * Counts one wrong attempt in a single atomic UPDATE, so parallel requests
-   * can't each read "4 attempts" and all slip through. Locks the code when the limit is reached.
+   * Takes one of the allowed attempts, BEFORE the code is compared, in a single atomic UPDATE.
+   * Parallel guesses can't share an attempt, so no more than `maxAttempts` codes are ever
+   * compared. The last attempt also locks the number; `consume` lifts that lock if the code
+   * was right. Returns false when no attempt is left.
    */
-  async registerFailedAttempt(
+  async takeAttempt(
     id: string,
     maxAttempts: number,
     lockUntil: Date,
-  ): Promise<{ attempts: number; lockedUntil: Date | null }> {
-    const rows = await this.prisma.$queryRaw<
-      { attempts: number; locked_until: Date | null }[]
-    >`
+  ): Promise<{ taken: boolean; isLast: boolean }> {
+    const rows = await this.prisma.$queryRaw<{ attempts: number }[]>`
       UPDATE otp_codes
       SET attempts = attempts + 1,
           locked_until = CASE WHEN attempts + 1 >= ${maxAttempts} THEN ${lockUntil} ELSE locked_until END
-      WHERE id = ${id}::uuid
-      RETURNING attempts, locked_until`;
-    const row = rows[0];
-    return { attempts: row.attempts, lockedUntil: row.locked_until };
+      WHERE id = ${id}::uuid AND attempts < ${maxAttempts}
+      RETURNING attempts`;
+    return {
+      taken: rows.length === 1,
+      isLast: rows.length === 1 && rows[0].attempts >= maxAttempts,
+    };
   }
 
   /** Marks the code as used. Returns false if another request used it first. */
   async consume(id: string, now: Date): Promise<boolean> {
     const { count } = await this.prisma.otpCode.updateMany({
       where: { id, consumedAt: null },
-      data: { consumedAt: now },
+      data: { consumedAt: now, lockedUntil: null },
     });
     return count === 1;
   }

@@ -117,7 +117,9 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     if (isBodyParserError(exception) && exception.status < 500) {
       const problem = this.fromStatus(exception.status);
-      problem.detail = 'The request body is not valid JSON.';
+      if (exception.status === 400) {
+        problem.detail = 'The request body is not valid JSON.';
+      }
       return { problem, headers: {} };
     }
 

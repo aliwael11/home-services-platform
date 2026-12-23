@@ -234,6 +234,7 @@ describe('US-13 / US-16 admin orders (e2e)', () => {
       ['?sort=price', 'sort'],
       ['?q=' + 'x'.repeat(51), 'q'],
       ['?pageSize=500', 'pageSize'],
+      ['?page=1e300', 'page'],
     ])('rejects %s (400 on %s)', async (query, field) => {
       const res = await list(query).expect(400);
       expect(problem(res).code).toBe('VALIDATION_FAILED');

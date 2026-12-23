@@ -111,6 +111,26 @@ describe('API foundation (e2e)', () => {
     expect(problem(res).code).toBe('MALFORMED_REQUEST');
   });
 
+  it('answers 413 for a body that is too big', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/test-echo')
+      .send({ phone: '0512345678', name: 'x'.repeat(200_000) })
+      .expect(413);
+    expect(problem(res).detail).toBeUndefined();
+  });
+
+  it('sends security headers, on errors too', async () => {
+    for (const path of ['/api/v1/health', '/api/v1/nope']) {
+      const { headers } = await request(app.getHttpServer()).get(path);
+      expect(headers).toMatchObject({
+        'x-content-type-options': 'nosniff',
+        'cache-control': 'no-store',
+        'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+      });
+      expect(headers).not.toHaveProperty('x-powered-by');
+    }
+  });
+
   it('hides internal details on unexpected errors', async () => {
     const res = await request(app.getHttpServer())
       .post('/api/v1/test-echo/boom')
