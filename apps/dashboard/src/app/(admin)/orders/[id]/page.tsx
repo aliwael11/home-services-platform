@@ -6,6 +6,7 @@ import { listTeams } from "@/lib/teams/api";
 import {
   actorLabel,
   CATEGORY_LABELS,
+  customerLabel,
   formatMoment,
   formatMoney,
   formatVisit,
@@ -105,27 +106,33 @@ function CustomerCard({ order }: { order: AdminOrderDetail }) {
           {(customer.fullName ?? "ع").charAt(0)}
         </div>
         <div className="flex-1">
-          <p className="text-lg font-bold">{customer.fullName ?? "عميل بدون اسم"}</p>
-          <p dir="ltr" className="text-end text-muted" data-testid="customer-phone">
-            {customer.phone}
-          </p>
+          <p className="text-lg font-bold">{customerLabel(customer)}</p>
+          {customer.deleted ? (
+            <p className="text-muted">حذف العميل حسابه، وحُذف معه اسمه ورقمه وعنوانه.</p>
+          ) : (
+            <p dir="ltr" className="text-end text-muted" data-testid="customer-phone">
+              {customer.phone}
+            </p>
+          )}
         </div>
-        <div className="flex gap-2">
-          <a
-            href={`tel:${customer.phone}`}
-            className="rounded-xl bg-primary-soft px-4 py-2 text-sm font-semibold text-primary hover:bg-primary hover:text-white"
-          >
-            اتصال
-          </a>
-          <a
-            href={whatsappUrl(customer.phone)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-xl border border-outline px-4 py-2 text-sm font-semibold hover:bg-background"
-          >
-            واتساب
-          </a>
-        </div>
+        {!customer.deleted && (
+          <div className="flex gap-2">
+            <a
+              href={`tel:${customer.phone}`}
+              className="rounded-xl bg-primary-soft px-4 py-2 text-sm font-semibold text-primary hover:bg-primary hover:text-white"
+            >
+              اتصال
+            </a>
+            <a
+              href={whatsappUrl(customer.phone)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl border border-outline px-4 py-2 text-sm font-semibold hover:bg-background"
+            >
+              واتساب
+            </a>
+          </div>
+        )}
       </div>
     </Card>
   );
@@ -134,7 +141,7 @@ function CustomerCard({ order }: { order: AdminOrderDetail }) {
 function AddressCard({ order }: { order: AdminOrderDetail }) {
   const hasPin = order.latitude !== null && order.longitude !== null;
   return (
-    <Card title="العنوان والموقع" aside={<p>{`${order.city.name.ar} — ${order.district}`}</p>}>
+    <Card title="العنوان والموقع" aside={<p>{[order.city.name.ar, order.district].filter(Boolean).join(" — ")}</p>}>
       <dl className="grid gap-4 sm:grid-cols-2">
         <Fact label="تفاصيل العنوان">{order.addressDetails ?? "—"}</Fact>
         <Fact label="ملاحظات العميل">{order.notes ?? "لا توجد ملاحظات"}</Fact>
@@ -150,7 +157,11 @@ function AddressCard({ order }: { order: AdminOrderDetail }) {
             📍 فتح موقع العميل على الخريطة
           </a>
         ) : (
-          <p className="text-muted">لم يحدد العميل موقعاً على الخريطة؛ اعتمد على المدينة والحي.</p>
+          <p className="text-muted">
+            {order.customer.deleted
+              ? "حُذف العنوان مع حساب العميل."
+              : "لم يحدد العميل موقعاً على الخريطة؛ اعتمد على المدينة والحي."}
+          </p>
         )}
       </div>
     </Card>

@@ -6,6 +6,7 @@ import { listTeams } from "@/lib/teams/api";
 import type { Team } from "@/lib/teams/types";
 import {
   CATEGORY_LABELS,
+  customerLabel,
   formatFullDate,
   formatMoney,
   formatVisit,
@@ -114,7 +115,7 @@ function OrderRow({ order: o, today }: { order: AdminOrder; today: string }) {
         </Link>
       </td>
       <td className="px-5 py-4">
-        <p className="font-semibold">{o.customer.fullName ?? "عميل"}</p>
+        <p className={o.customer.deleted ? "text-muted" : "font-semibold"}>{customerLabel(o.customer)}</p>
         <p dir="ltr" className="text-end text-sm text-muted">
           {localPhone(o.customer.phone)}
         </p>

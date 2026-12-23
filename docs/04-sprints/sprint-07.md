@@ -52,8 +52,8 @@ This is the first sprint of **Release 1.1**.
   - deletes the OTP codes and device tokens, and revokes every session
 - [x] API: a deleted account's access token stops working at once, not after it expires
 - [x] OpenAPI, unit and e2e tests, including a new login with the same phone
-- [ ] Mobile: account screen → explanation → confirm → back to login
-- [ ] Dashboard: "عميل محذوف" on the orders table and the order page
+- [x] Mobile: account screen → explanation → confirm → back to login
+- [x] Dashboard: "عميل محذوف" on the orders table and the order page
 
 ### US-24 · Privacy policy and terms
 - [ ] Draft both texts in Arabic and English, checked line by line against the database schema

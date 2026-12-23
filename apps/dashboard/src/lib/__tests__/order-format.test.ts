@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   actorLabel,
+  customerLabel,
   formatDay,
   formatFullDate,
   formatMoment,
@@ -78,9 +79,17 @@ describe("labels", () => {
 
   it("says who changed a status", () => {
     expect(actorLabel({ fullName: "Sara", role: "CUSTOMER" })).toBe("Sara (العميل)");
-    expect(actorLabel({ fullName: null, role: "CUSTOMER" })).toBe("العميل (العميل)");
+    expect(actorLabel({ fullName: null, role: "CUSTOMER" })).toBe("العميل");
     expect(actorLabel({ fullName: "أحمد الشهراني", role: "ADMIN" })).toBe("أحمد الشهراني");
     expect(actorLabel({ fullName: null, role: "ADMIN" })).toBe("مدير النظام");
+  });
+});
+
+describe("customerLabel", () => {
+  it("shows the name, or why there is none", () => {
+    expect(customerLabel({ fullName: "سارة", deleted: false })).toBe("سارة");
+    expect(customerLabel({ fullName: null, deleted: false })).toBe("عميل بدون اسم");
+    expect(customerLabel({ fullName: null, deleted: true })).toBe("عميل محذوف");
   });
 });
 
