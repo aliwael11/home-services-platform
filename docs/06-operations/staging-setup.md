@@ -94,4 +94,4 @@ Then open the Vercel URL and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`: the o
 
 - **CORS stays off.** No browser calls the API: the dashboard calls it from its server, and the mobile app is native.
 - **Rate limits on staging.** Admin logins reach the API from the dashboard's server, so the per-IP limit on `/admin/auth/login` counts the dashboard host, not each admin. That is fine for a demo; production needs the dashboard's proxy to be trusted.
-- **Data loss.** Free plans have no backups. To start again, delete and recreate the Neon project (or its database) and redeploy: the seeds recreate the demo data.
+- **Data loss.** An encrypted backup is made every day ([backups](backups.md)). To start again with demo data instead, delete and recreate the Neon project (or its database) and redeploy: the seeds recreate the demo data.

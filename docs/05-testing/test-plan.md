@@ -342,3 +342,21 @@ New cases for [Sprint 11](../04-sprints/sprint-11.md).
 | TP-132 | US-29 | Tap "Call" on a real iPhone | iOS asks to call that number |
 | TP-133 | US-29 | Complete the order, and open it again | The card stays, without the call button |
 | TP-134 | US-29 | The order page with accessibility-size text | Nothing is cut; the call button is under the name |
+| TP-135 | Backups | Run the backup, then open it with the key | Every table has the same number of rows as the database |
+| TP-136 | Backups | Make the restored copy lose rows; change one byte of the file; use another key | Each one fails, and no encrypted file is made in the first case |
+| TP-137 | Backups | Use a wrong database address | It fails without printing the address or password |
+| TP-138 | Backups | Try to delete a row with the backup user | Refused |
+| TP-139 | Backups | Run the workflow on GitHub, download the backup, and restore it on the Product Owner's computer | The staging customers and orders are there |
+
+### Results
+
+| ID | Local (2026-12-23) | Staging (2026-12-23, `c6d0244`) |
+|---|---|---|
+| TP-129 | ✅ Pass | ✅ The right number only; the five demo teams have made-up numbers now |
+| TP-130 | ✅ Pass | ✅ Pass (TM-1020) |
+| TP-131 | ✅ Pass | ✅ Pass |
+| TP-132 | ⏭️ Not run: needs a real iPhone | ⏭️ Not run: needs a real iPhone |
+| TP-133 | ✅ By automated tests | ✅ Pass (TM-1020) |
+| TP-134 | ✅ Pass, and by automated tests | ⏭️ Not run |
+| TP-135 – TP-138 | ✅ Pass, with a throwaway key and user | ⏭️ Waits for the key and the GitHub secret |
+| TP-139 | – | ⏭️ Waits for the key and the GitHub secret |

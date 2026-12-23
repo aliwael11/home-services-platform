@@ -1,0 +1,35 @@
+name: Database backup
+
+# ADR-0010: one encrypted backup of staging every day, kept for 30 days.
+# Setup, restore and what to do when it fails: docs/06-operations/backups.md
+on:
+  schedule:
+    - cron: "23 1 * * *" # 04:23 in Riyadh, away from the busy start of the hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+
+jobs:
+  staging:
+    name: Back up staging
+    # Forks have no secret, and must not try.
+    if: github.repository == 'aliwael11/home-services-platform' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dump, try to restore, encrypt
+        run: scripts/backup/backup.sh "out/altamayoz-staging-$(date -u +%F).cms"
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: altamayoz-staging-backup
+          path: out/*.cms
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

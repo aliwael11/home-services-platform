@@ -42,7 +42,7 @@ Each item says **why** and **how we know it is done**. The API already refuses t
 
 | | Item | Done when |
 |---|---|---|
-| ☐ | **Backups**: daily, kept 30 days, and one restore actually tried (NFR-REL-03) | A restore into a scratch database works |
+| ☐ | **Backups**: daily, kept 30 days, and one restore actually tried (NFR-REL-03). Staging has them since [Sprint 11](backups.md); production needs the paid host's own, and a record of deleted accounts that survives losing the database | A restore into a scratch database works |
 | ☐ | **Availability**: a plan with an SLA, no sleeping (NFR-REL-01, 99.5 %) | Uptime monitor on `/api/v1/health` alerts someone |
 | ☐ | **Error tracking** for API, dashboard and app (NFR-OBS-03, for example Sentry) | A thrown test error shows up with the request ID |
 | ☐ | Logs kept and searchable (JSON already, with `X-Request-Id`), with a retention period. Check that the hosts' own request logs don't keep the dashboard's search text (`/orders?q=`), which is often a phone number | One request can be followed across log lines |
