@@ -3,6 +3,7 @@ import {
   businessNow,
   isBookable,
   isCalendarDate,
+  monthOf,
   slotsForDate,
   slotTimes,
 } from './booking-rules';
@@ -12,6 +13,18 @@ const CONFIG = { startHour: 8, endHour: 20, slotHours: 2 };
 const at = (iso: string) => new Date(iso);
 
 describe('booking rules', () => {
+  it('monthOf: first and last day, leap years and December included', () => {
+    expect(monthOf('2027-02-14')).toEqual({
+      from: '2027-02-01',
+      to: '2027-02-28',
+    });
+    expect(monthOf('2028-02-29').to).toBe('2028-02-29');
+    expect(monthOf('2026-12-31')).toEqual({
+      from: '2026-12-01',
+      to: '2026-12-31',
+    });
+  });
+
   it('slotTimes: 8 AM – 8 PM in 2-hour steps gives 6 slots', () => {
     expect(slotTimes(CONFIG)).toEqual([
       '08:00',

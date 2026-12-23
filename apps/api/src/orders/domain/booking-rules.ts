@@ -57,6 +57,15 @@ export function businessNow(now: Date): { date: string; minutes: number } {
   };
 }
 
+/** First and last day of the calendar month of a `YYYY-MM-DD` date. */
+export function monthOf(date: string): { from: string; to: string } {
+  const [y, m] = date.split('-').map(Number);
+  return {
+    from: `${date.slice(0, 7)}-01`,
+    to: new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10),
+  };
+}
+
 /** Calendar arithmetic on `YYYY-MM-DD` (no time zone involved). */
 export function addDays(date: string, days: number): string {
   const [y, m, d] = date.split('-').map(Number);

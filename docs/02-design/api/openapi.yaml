@@ -580,6 +580,23 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /admin/orders/summary:
+    get:
+      tags: [Admin Orders]
+      operationId: adminOrdersSummary
+      summary: Key numbers for the top of the orders page
+      description: |
+        US-26. "Today" and "this month" are the current Riyadh date and calendar month, matched
+        against the order's **service date** (`scheduledDate`), the same rule as `/admin/stats`.
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrdersSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /admin/orders/{orderId}:
     get:
       tags: [Admin Orders]
@@ -1475,6 +1492,19 @@ components:
         createdAt: { type: string, format: date-time }
 
     # ---------- reports
+    OrdersSummary:
+      type: object
+      required: [new, inProgress, completedToday, monthRevenue]
+      properties:
+        new: { type: integer, description: '`NEW` orders, any date.' }
+        inProgress:
+          type: integer
+          description: '`CONFIRMED`, `ON_THE_WAY` and `IN_PROGRESS` orders, any date.'
+        completedToday: { type: integer }
+        monthRevenue:
+          description: >-
+            Completed orders of this month: the final price, else the quoted price (BR-07).
+          allOf: [{ $ref: '#/components/schemas/Money' }]
     Stats:
       type: object
       required: [period, totals, byCity, byService]

@@ -75,6 +75,14 @@ export type NewOrder = Omit<
   'id' | 'orderNumber' | 'history'
 >;
 
+/** US-26. `monthRevenue` in halalas. */
+export interface OrdersSummaryRow {
+  new: number;
+  inProgress: number;
+  completedToday: number;
+  monthRevenue: number;
+}
+
 @Injectable()
 export class OrdersRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -302,6 +310,32 @@ export class OrdersRepository {
       }),
       this.prisma.order.count({ where }),
     ]);
+  }
+
+  /** US-26: one aggregate query; no rows are loaded. Revenue as in the reports (US-22). */
+  async summary(
+    today: string,
+    month: { from: string; to: string },
+  ): Promise<OrdersSummaryRow> {
+    const [row] = await this.prisma.$queryRaw<
+      (Omit<OrdersSummaryRow, 'monthRevenue'> & { monthRevenue: bigint })[]
+    >`
+      SELECT COUNT(*) FILTER (WHERE status = 'NEW')::int AS "new",
+             COUNT(*) FILTER (
+               WHERE status IN ('CONFIRMED', 'ON_THE_WAY', 'IN_PROGRESS')
+             )::int AS "inProgress",
+             COUNT(*) FILTER (
+               WHERE status = 'COMPLETED' AND scheduled_date = ${today}::date
+             )::int AS "completedToday",
+             COALESCE(
+               SUM(COALESCE(final_price_halalas, quoted_price_halalas, 0)) FILTER (
+                 WHERE status = 'COMPLETED'
+                   AND scheduled_date BETWEEN ${month.from}::date AND ${month.to}::date
+               ),
+               0
+             )::bigint AS "monthRevenue"
+      FROM orders`;
+    return { ...row, monthRevenue: Number(row.monthRevenue) };
   }
 
   findForAdmin(id: string): Promise<AdminOrderDetailRow | null> {

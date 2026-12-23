@@ -16,7 +16,10 @@ import {
   AdminOrderDetailResponse,
   AdminOrderResponse,
 } from './admin-order.response';
-import { AdminOrdersService } from './admin-orders.service';
+import {
+  AdminOrdersService,
+  OrdersSummaryResponse,
+} from './admin-orders.service';
 import { AdminOrdersQuery } from './dto/admin-orders.query';
 import { AssignTeamDto } from './dto/assign-team.dto';
 import { ChangeStatusDto } from './dto/change-status.dto';
@@ -31,6 +34,12 @@ export class AdminOrdersController {
   @Get()
   list(@Query() query: AdminOrdersQuery): Promise<Page<AdminOrderResponse>> {
     return this.orders.list(query);
+  }
+
+  /** Declared before `:orderId`, or "summary" would be read as an id. */
+  @Get('summary')
+  summary(): Promise<OrdersSummaryResponse> {
+    return this.orders.summary();
   }
 
   @Get(':orderId')

@@ -26,6 +26,14 @@ export interface Rating {
   createdAt: string;
 }
 
+/** OpenAPI `OrdersSummary` (US-26): open orders of any date, then today and this month by service date. */
+export interface OrdersSummary {
+  new: number;
+  inProgress: number;
+  completedToday: number;
+  monthRevenue: NonNullable<Money>;
+}
+
 export interface AdminOrder {
   id: string;
   orderNumber: string;

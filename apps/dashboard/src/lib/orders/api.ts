@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { adminApi } from "@/lib/admin-api";
 import { api, ApiError } from "@/lib/api";
 import { toQueryString, type OrderFilters } from "./query";
-import type { AdminOrder, AdminOrderDetail, City, Page } from "./types";
+import type { AdminOrder, AdminOrderDetail, City, OrdersSummary, Page } from "./types";
 
 export const PAGE_SIZE = 20;
 
@@ -11,6 +11,9 @@ export function listOrders(filters: OrderFilters, pageSize = PAGE_SIZE): Promise
   const qs = toQueryString(filters);
   return adminApi(`/admin/orders${qs || "?"}${qs ? "&" : ""}pageSize=${pageSize}`);
 }
+
+/** US-26: the numbers above the orders table. */
+export const getOrdersSummary = (): Promise<OrdersSummary> => adminApi("/admin/orders/summary");
 
 /** How many orders wait for a first look (the sidebar badge). */
 export async function countNewOrders(): Promise<number> {
