@@ -25,7 +25,7 @@ The built app next to its design, with the demo data. All 18 designs: [UI galler
 
 | | Built | Design |
 |---|---|---|
-| Home | <img src="docs/assets/release-1.0/m-home.png" width="220"> | <img src="docs/03-ui-design/screens/m04-home.png" width="220"> |
+| Home | <img src="docs/assets/sprint-8/m-home.png" width="220"> | <img src="docs/03-ui-design/screens/m04-home.png" width="220"> |
 | Service details | <img src="docs/assets/release-1.0/m-service.png" width="220"> | <img src="docs/03-ui-design/screens/m05-service-details.png" width="220"> |
 | Booking | <img src="docs/assets/release-1.0/m-booking.png" width="220"> | <img src="docs/03-ui-design/screens/m06-booking-details.png" width="220"> |
 | My orders | <img src="docs/assets/release-1.0/m-orders.png" width="220"> | <img src="docs/03-ui-design/screens/m09-my-orders.png" width="220"> |
@@ -34,8 +34,8 @@ The built app next to its design, with the demo data. All 18 designs: [UI galler
 **Admin dashboard** (Arabic, right-to-left):
 
 <p align="center">
-  <img src="docs/assets/release-1.0/d-orders.png" width="820"><br>
-  <sub>Orders: filters, search, new orders highlighted</sub>
+  <img src="docs/assets/sprint-8/d-orders.jpg" width="820"><br>
+  <sub>Orders: key numbers, filters and search, and a team list on new orders</sub>
 </p>
 <p align="center">
   <img src="docs/assets/release-1.0/d-order-details.png" width="820"><br>
@@ -87,7 +87,7 @@ Scope and priorities: [PRD](docs/01-requirements/PRD.md) and [user stories](docs
 | | [API Design Guidelines](docs/02-design/api-design.md) · [OpenAPI spec](docs/02-design/api/openapi.yaml) |
 | UI/UX | [UI Design & tokens](docs/03-ui-design/README.md) · [Stitch prompts](docs/03-ui-design/stitch-prompts.md) |
 | | [Low-fidelity wireframe prototype](docs/wireframes/low-fi-prototype.html) |
-| Sprints | [Sprint 1 — Authentication](docs/04-sprints/sprint-01.md) · [Sprint 2 — Catalog & Booking](docs/04-sprints/sprint-02.md) · [Sprint 3 — Order Lifecycle](docs/04-sprints/sprint-03.md) · [Sprint 4 — Admin & Extras](docs/04-sprints/sprint-04.md) · [Sprint 5 — Notifications & Insights](docs/04-sprints/sprint-05.md) · [Sprint 6 — Release 1.0](docs/04-sprints/sprint-06.md) · [Sprint 7 — Privacy & Polish](docs/04-sprints/sprint-07.md) |
+| Sprints | [Sprint 1 — Authentication](docs/04-sprints/sprint-01.md) · [Sprint 2 — Catalog & Booking](docs/04-sprints/sprint-02.md) · [Sprint 3 — Order Lifecycle](docs/04-sprints/sprint-03.md) · [Sprint 4 — Admin & Extras](docs/04-sprints/sprint-04.md) · [Sprint 5 — Notifications & Insights](docs/04-sprints/sprint-05.md) · [Sprint 6 — Release 1.0](docs/04-sprints/sprint-06.md) · [Sprint 7 — Privacy & Polish](docs/04-sprints/sprint-07.md) · [Sprint 8 — Faster Dashboard](docs/04-sprints/sprint-08.md) |
 | Testing | [Release 1.0 test plan and results](docs/05-testing/test-plan.md) · [Design review](docs/05-testing/design-review.md) |
 | Operations | [Staging setup](docs/06-operations/staging-setup.md) · [Going live checklist](docs/06-operations/going-live.md) |
 | Decisions | [ADR-0001 Record decisions](docs/adr/0001-record-architecture-decisions.md) · [ADR-0002 Tech stack](docs/adr/0002-technology-stack.md) · [ADR-0003 Modular monolith](docs/adr/0003-modular-monolith.md) · [ADR-0004 Authentication](docs/adr/0004-authentication.md) · [ADR-0005 Monorepo & workflow](docs/adr/0005-monorepo-and-workflow.md) · [ADR-0006 Mobile architecture](docs/adr/0006-mobile-app-architecture.md) · [ADR-0007 Majors for 1.0](docs/adr/0007-dependency-majors-for-release-1.md) · [ADR-0008 Staging hosting](docs/adr/0008-staging-hosting.md) |
