@@ -139,7 +139,8 @@ Release 1.0 is a portfolio release, run as a **demo**: nothing here takes real b
 - **Demo mode:** login codes are printed in the API log (no SMS provider) and pushes are sent to the simulator by hand (no Firebase or Apple developer account).
 - **Cash only:** online payment (US-08) and a map pin for the address (US-07) are in the backlog.
 - **Dashboard in Arabic only.**
-- Not built yet: account deletion, a privacy policy screen, error tracking, backups. What production needs is listed in the [going-live checklist](docs/06-operations/going-live.md).
+- The privacy policy and terms are [drafts](docs/06-operations/legal-texts.md), not approved by a lawyer.
+- Not built yet: error tracking, backups. What production needs is listed in the [going-live checklist](docs/06-operations/going-live.md).
 
 ## Roadmap
 

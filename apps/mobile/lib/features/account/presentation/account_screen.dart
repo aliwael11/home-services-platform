@@ -108,6 +108,32 @@ class AccountScreen extends ConsumerWidget {
             _Section(
               children: [
                 ListTile(
+                  key: const Key('privacyTile'),
+                  leading: const Icon(
+                    Icons.privacy_tip_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(l10n.privacyPolicy),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/legal/privacy'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  key: const Key('termsTile'),
+                  leading: const Icon(
+                    Icons.description_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(l10n.termsOfUse),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/legal/terms'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _Section(
+              children: [
+                ListTile(
                   key: const Key('logoutTile'),
                   leading: const Icon(Icons.logout, color: AppColors.error),
                   title: Text(

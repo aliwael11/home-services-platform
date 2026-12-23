@@ -45,7 +45,7 @@ Each item says **why** and **how we know it is done**. The API already refuses t
 | ☐ | **Backups**: daily, kept 30 days, and one restore actually tried (NFR-REL-03) | A restore into a scratch database works |
 | ☐ | **Availability**: a plan with an SLA, no sleeping (NFR-REL-01, 99.5 %) | Uptime monitor on `/api/v1/health` alerts someone |
 | ☐ | **Error tracking** for API, dashboard and app (NFR-OBS-03, for example Sentry) | A thrown test error shows up with the request ID |
-| ☐ | Logs kept and searchable (JSON already, with `X-Request-Id`) | One request can be followed across log lines |
+| ☐ | Logs kept and searchable (JSON already, with `X-Request-Id`), with a retention period. Check that the hosts' own request logs don't keep the dashboard's search text (`/orders?q=`), which is often a phone number | One request can be followed across log lines |
 | ☐ | **Load test** for p95 under load (NFR-PERF-01) | Numbers recorded against the target |
 | ☐ | HTTP caching for the catalog (NFR-PERF-04) | Catalog responses carry cache headers |
 | ☐ | CD to production only from a tag or a manual approval (staging stays automatic) | A release is a deliberate step |
@@ -55,9 +55,9 @@ Each item says **why** and **how we know it is done**. The API already refuses t
 | | Item | Done when |
 |---|---|---|
 | ☐ | **OWASP Top 10 review** (NFR-SEC-10) | Written review with findings fixed or accepted |
-| ☐ | **Privacy policy** shown before first login (NFR-PRV-04, backlog [#96](https://github.com/aliwael11/home-services-platform/issues/96)), written for Saudi PDPL | Lawyer-approved text in the app and on the stores |
+| ☐ | **Privacy policy** (NFR-PRV-04): the page and a [draft](legal-texts.md) are in the app; its open questions need answers, then remove the draft note | Lawyer-approved text in the app and on the stores |
 | ☐ | **Account deletion** (NFR-PRV-03): personal data anonymized, orders kept for accounting | Endpoint, app screen, and an e2e test |
-| ☐ | Terms of use | Linked from the login screen and the stores |
+| ☐ | Terms of use: same as above | Linked from the login screen and the stores |
 | ☐ | **First admin**: the container seeds only on staging, so production needs a deliberate way to create the first admin (a one-off command) | Real admin accounts only, with strong passwords |
 
 ## 6. Product decisions still open

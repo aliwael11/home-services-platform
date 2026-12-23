@@ -16,11 +16,16 @@ import '../../features/booking/presentation/success_screen.dart';
 import '../../features/catalog/presentation/service_details_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/legal/legal_screen.dart';
+import '../../features/legal/legal_text.dart';
 import '../../features/orders/presentation/my_orders_screen.dart';
 import '../../features/orders/presentation/order_tracking_screen.dart';
 
 const _authPages = {'/login', '/otp'};
 const _deleteAccount = '/account/delete';
+
+/// Open to everyone, over any screen (US-24).
+const _legalPages = {'/legal/privacy', '/legal/terms'};
 
 final _serviceDetails = RegExp(r'^/services/[^/]+$');
 
@@ -54,6 +59,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         return here == '/splash' ? null : '/splash';
       }
 
+      if (_legalPages.contains(here)) return null;
+
       final user = auth.value;
       if (user == null) {
         if (here == '/splash') return '/home';
@@ -85,6 +92,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      for (final page in LegalPage.values)
+        GoRoute(
+          path: '/legal/${page.name}',
+          builder: (_, _) => LegalScreen(page: page),
+        ),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(
         path: '/otp',
