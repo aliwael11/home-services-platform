@@ -108,6 +108,7 @@ Clients translate using `code`, never by parsing `detail`.
 | `AUTH_ACCOUNT_LOCKED` | 429 | Too many failed attempts; locked temporarily (`Retry-After`) |
 | `FORBIDDEN` | 403 | Role not allowed |
 | `NOT_FOUND` | 404 | Resource not found |
+| `ACCOUNT_HAS_OPEN_ORDERS` | 409 | A customer with an open order can't delete the account (US-23) |
 | `ORDER_INVALID_TRANSITION` | 409 | State machine forbids this change |
 | `ORDER_VERSION_CONFLICT` | 409 | Someone else changed the order |
 | `ORDER_CLOSED` | 409 | The order is completed or cancelled and can't change |

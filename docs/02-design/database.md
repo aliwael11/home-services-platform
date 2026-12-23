@@ -165,7 +165,7 @@ erDiagram
 | Table | Constraint / Index | Why |
 |---|---|---|
 | `users` | `UNIQUE(phone)`, `UNIQUE(email)` | One account per phone / email |
-| `users` | `CHECK (role <> 'CUSTOMER' OR phone IS NOT NULL)` | Customers must have a phone |
+| `users` | `CHECK (role <> 'CUSTOMER' OR phone IS NOT NULL OR deleted_at IS NOT NULL)` | Customers must have a phone, until they delete the account |
 | `users` | `CHECK (role <> 'ADMIN' OR (email IS NOT NULL AND password_hash IS NOT NULL))` | Admins must have credentials |
 | `otp_codes` | `INDEX(phone, created_at DESC)` | Find latest code; rate-limit by phone |
 | `refresh_tokens` | `UNIQUE(token_hash)`, `INDEX(family_id)` | Lookup on refresh; revoke whole family on reuse |
@@ -190,6 +190,7 @@ All foreign keys use `ON DELETE RESTRICT`: nothing that orders depend on can be 
 | D4 | **Money as integer halalas** | Floating point can't represent money exactly (`0.1 + 0.2 ≠ 0.3`). |
 | D5 | **Price snapshot on order** (`quoted_price_halalas`) | Implements BR-03: later price changes don't alter existing orders. |
 | D6 | **Soft delete** (`deleted_at`) on services, options, users | Old orders must still show what was booked. Hidden ≠ deleted: `is_visible` hides from customers, `deleted_at` removes from admin lists too. |
+| D13 | **Account deletion anonymizes** (US-23, NFR-PRV-03) | The customer's row and orders stay for accounting; the personal fields are cleared in one transaction (`AccountDeletionRepository`). Bookings, ratings and device tokens take a shared lock on the user row, so none can slip in during a deletion. |
 | D7 | **Status history table** (append-only) | Full audit trail (NFR-REL-04) and the source for the customer's progress tracker. |
 | D8 | **Optimistic locking** (`orders.version`) | Two admins editing the same order: the second write fails with `409` instead of silently overwriting. |
 | D9 | **Hash OTP codes and refresh tokens** | If the database leaks, codes and tokens can't be used directly. Same idea as password hashing. OTP codes use **HMAC-SHA256 with a server secret** (`OTP_PEPPER`): a plain hash of 6 digits could be reversed by trying all 1,000,000 codes. Refresh tokens are 256 random bits, so plain SHA-256 is enough. |

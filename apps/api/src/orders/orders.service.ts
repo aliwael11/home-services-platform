@@ -172,7 +172,12 @@ export class OrdersService {
     if (order.rating) throw new AlreadyRatedError();
     // COMPLETED is final (PRD §6.3), so the check can't go stale before the insert.
     if (order.status !== 'COMPLETED') throw new OrderNotCompletedError();
-    const rating = await this.repo.createRating(id, stars, comment ?? null);
+    const rating = await this.repo.createRating(
+      customerId,
+      id,
+      stars,
+      comment ?? null,
+    );
     if (!rating) throw new AlreadyRatedError(); // a parallel request won
     return toRatingResponse(rating);
   }

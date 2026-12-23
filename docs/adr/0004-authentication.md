@@ -43,4 +43,5 @@ Both clients call the same stateless API. Requirements: NFR-SEC-02, -03, -04, -0
 - ✅ Same token format for mobile and web.
 - ⚠️ Depends on an SMS provider for customer login. In development, a console adapter prints the OTP.
 - ⚠️ Changing a user's role takes effect after the current access token expires (max 15 min). Acceptable.
+- 🔁 **Changed on 2026-12-23 (US-23):** the guard also checks that the account still exists and is active, with one primary-key lookup per request. A deleted account must be out at once, not after up to 15 minutes. The lookup this ADR first avoided is cheap next to the queries each request already makes. The role still comes from the token.
 - 🔁 Revisit if we add a technician app (new role) or need 2FA for admins.
