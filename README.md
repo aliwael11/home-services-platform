@@ -2,7 +2,7 @@
 
 > A full-stack platform for booking and managing home services (cleaning, pest control, pigeon control) across the Asir region, Saudi Arabia.
 
-**Status:** 🟢 Release 1.0 done: 20 of 22 user stories, tested locally and on staging ([test results](docs/05-testing/test-plan.md#11-results)). Release 1.1 is in progress: [Sprint 7](docs/04-sprints/sprint-07.md) added account deletion, the privacy pages and order-flow fixes. See [Known limitations](#known-limitations).
+**Status:** 🟢 Release 1.0 done: 20 of 22 user stories, tested locally and on staging ([test results](docs/05-testing/test-plan.md#11-results)). Release 1.1 is in progress: [Sprint 7](docs/04-sprints/sprint-07.md) added account deletion, the privacy pages and order-flow fixes, and [Sprint 8](docs/04-sprints/sprint-08.md) made the orders page faster to work with. See [Known limitations](#known-limitations).
 
 | App | Tech | Purpose |
 |---|---|---|
@@ -160,7 +160,7 @@ Release 1.0 is a portfolio release, run as a **demo**: nothing here takes real b
   - [x] Screen recording, review and retrospective
 - [ ] **Release 1.1**
   - [x] [Sprint 7](docs/04-sprints/sprint-07.md) — Privacy policy, account deletion, order-flow polish
-  - [ ] [Sprint 8](docs/04-sprints/sprint-08.md) — Faster dashboard: key numbers, assigning from the table, visual polish
+  - [x] [Sprint 8](docs/04-sprints/sprint-08.md) — Faster dashboard: key numbers, assigning from the table, visual polish
 
 ## License
 TBD

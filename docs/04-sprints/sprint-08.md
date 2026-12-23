@@ -119,7 +119,7 @@ Cases and results: [test plan § 13](../05-testing/test-plan.md#13-sprint-8-fast
 - **One setup step for the Product Owner.** Logging in was the only thing asked for in the staging run.
 
 ### What didn't go well
-- **The large-text problem was older than this sprint.** The earlier card fix was tested in a window wider than a phone, which hid the overflow.
+- **The large-text problem was older than this sprint.** The widget tests run in a window wider than a phone, which hid the overflow, and it went out with Release 1.0.
 - **The dashboard and the API don't go live together.** Harmless this time, because the page expected it.
 - **The simulator's keyboard was hidden again**, and the Product Owner had to ask for it.
 
