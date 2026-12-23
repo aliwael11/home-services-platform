@@ -120,6 +120,23 @@ void main() {
       expect(find.text('Hello, Sara'), findsOneWidget);
     });
 
+    testWidgets('logs in with the digits of an Arabic keyboard', (
+      tester,
+    ) async {
+      backend.user = _ahmedEn;
+      await start(tester, locale: const Locale('en'));
+      await tester.tap(find.byKey(const Key('homeLoginButton')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('phoneField')), '٠٥٥١٢٣٤٥٦٧');
+      await tester.tap(find.byKey(const Key('sendCodeButton')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('otpField')), '١٢٣٤٥٦');
+      await tester.pumpAndSettle();
+
+      expect(backend.requestedOtps, ['0551234567']);
+      expect(find.text('Hello, Ahmed'), findsOneWidget);
+    });
+
     testWidgets('returning customer goes straight home', (tester) async {
       backend.user = _ahmedEn;
       await start(tester, locale: const Locale('en'));
