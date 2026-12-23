@@ -56,7 +56,8 @@ export interface AdminOrder {
   /** Null until the customer rates the completed order (US-21). */
   rating: Rating | null;
   createdAt: string;
-  customer: { id: string; fullName: string | null; phone: string };
+  /** `deleted`: the customer deleted the account (US-23), so there is no name and `phone` is empty. */
+  customer: { id: string; fullName: string | null; phone: string; deleted: boolean };
   version: number;
 }
 

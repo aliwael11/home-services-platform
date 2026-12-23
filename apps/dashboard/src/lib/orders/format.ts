@@ -100,7 +100,13 @@ export function vatBreakdown(totalHalalas: number): { base: number; vat: number 
 
 /** Who made a status change, for the history: "أحمد الشهراني" or "سارة (العميل)". */
 export function actorLabel(by: { fullName: string | null; role: "ADMIN" | "CUSTOMER" }): string {
-  return by.role === "CUSTOMER" ? `${by.fullName ?? "العميل"} (العميل)` : (by.fullName ?? "مدير النظام");
+  if (by.role === "CUSTOMER") return by.fullName ? `${by.fullName} (العميل)` : "العميل";
+  return by.fullName ?? "مدير النظام";
+}
+
+/** The customer's name, or a label when there is none (US-23: the account may be deleted). */
+export function customerLabel(c: { fullName: string | null; deleted: boolean }): string {
+  return c.deleted ? "عميل محذوف" : (c.fullName ?? "عميل بدون اسم");
 }
 
 /** wa.me wants the number without "+". */
