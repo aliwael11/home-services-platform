@@ -9,7 +9,6 @@ export function register() {
     ...errorTrackingOptions(),
     // The default ones also read requests, cookies, queries and console output.
     defaultIntegrations: false,
-    release: process.env.VERCEL_GIT_COMMIT_SHA,
     enableOpenTelemetrySetup: false,
     enableRuntimeChannelInjection: false,
   });

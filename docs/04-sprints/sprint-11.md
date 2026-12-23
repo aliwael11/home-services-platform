@@ -46,11 +46,13 @@ Details of US-29: [user stories](../01-requirements/user-stories.md).
 - [x] Privacy policy: deleted data stays in backups for up to 30 days
 
 ### [#166](https://github.com/aliwael11/home-services-platform/issues/166) · Error tracking
-- [ ] **Product Owner:** a Sentry account (free, EU region) with two projects, and their DSNs in Render and Vercel
+- [x] **Product Owner:** a Sentry account (free, EU region) with two projects, and their DSNs in Render and Vercel
 - [x] API: unexpected errors with the request ID, without personal data
 - [x] Dashboard: the same, for its server and its pages
-- [ ] A test error from each app reaches the Product Owner's email
+- [x] A test error from each app reaches the Product Owner's email
 - [x] Privacy policy: the error tracking service
+- [x] Fix what the test found: a NUL character in a search answered 500
+- [ ] Sentry no longer stores the guessed city
 
 ### Closing
 - [ ] Test plan: new cases, run locally and on staging

@@ -1,5 +1,5 @@
 import { ValidationError } from '@nestjs/common';
-import { flattenValidationErrors } from './validation';
+import { findNulFields, flattenValidationErrors } from './validation';
 
 function error(
   property: string,
@@ -39,5 +39,16 @@ describe('flattenValidationErrors', () => {
     expect(result).toEqual([
       { field: 'address.city', code: 'REQUIRED', message: 'x' },
     ]);
+  });
+});
+
+describe('findNulFields', () => {
+  it('finds the character at any depth', () => {
+    const body = { ok: 'text', q: 'a\0b', items: [{ note: '\0' }], n: null };
+    expect(findNulFields(body)).toEqual(['q', 'items.0.note']);
+  });
+
+  it('accepts everything else, Arabic and new lines included', () => {
+    expect(findNulFields({ note: 'سطر\nثاني', count: 0 })).toEqual([]);
   });
 });

@@ -143,7 +143,7 @@ Release 1.0 is a portfolio release, run as a **demo**: nothing here takes real b
 - **The map is for iPhone only:** Android needs its own ([ADR-0009](docs/adr/0009-map-provider.md)). Without it, booking uses the typed address.
 - **Dashboard in Arabic only.**
 - The privacy policy and terms are [drafts](docs/06-operations/legal-texts.md), not approved by a lawyer.
-- Unexpected errors in the API and dashboard can go to Sentry, without personal data ([how](docs/06-operations/error-tracking.md)). The mobile app is not connected yet.
+- Unexpected errors in the API and dashboard go to Sentry, without personal data ([how](docs/06-operations/error-tracking.md)). The mobile app is not connected yet.
 - Staging has a daily encrypted [backup](docs/06-operations/backups.md). What production needs is listed in the [going-live checklist](docs/06-operations/going-live.md).
 
 ## Roadmap
