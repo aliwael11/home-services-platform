@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { listCities, listOrders } from "@/lib/orders/api";
+import { getOrdersSummary, listCities, listOrders } from "@/lib/orders/api";
 import { listTeams } from "@/lib/teams/api";
 import type { Team } from "@/lib/teams/types";
 import {
@@ -23,7 +23,8 @@ import {
   parseFilters,
   type OrderFilters,
 } from "@/lib/orders/query";
-import { ORDER_STATUSES, SERVICE_CATEGORIES, type AdminOrder, type City } from "@/lib/orders/types";
+import { ORDER_STATUSES, SERVICE_CATEGORIES, type AdminOrder, type City, type OrdersSummary } from "@/lib/orders/types";
+import { Kpi } from "../kpi";
 import { StatusPill } from "./status-pill";
 
 export const metadata: Metadata = { title: "إدارة الطلبات · التميز" };
@@ -38,7 +39,13 @@ export default async function OrdersPage({
   const clean = canonicalOrdersHref(params);
   if (clean) redirect(clean);
   const filters = parseFilters(params);
-  const [orders, cities, teams] = await Promise.all([listOrders(filters), listCities(), listTeams()]);
+  const [orders, cities, teams, summary] = await Promise.all([
+    listOrders(filters),
+    listCities(),
+    listTeams(),
+    // The numbers are an extra: if they fail, the table still loads.
+    getOrdersSummary().catch(() => null),
+  ]);
   const today = riyadhToday();
   const { page, pageSize, totalItems, totalPages } = orders.meta;
   const from = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -50,6 +57,8 @@ export default async function OrdersPage({
         <h1 className="text-3xl font-bold">إدارة الطلبات</h1>
         <p className="text-muted">اليوم: {formatFullDate(today)}</p>
       </div>
+
+      <Summary summary={summary} today={today} />
 
       <Filters filters={filters} cities={cities} teams={teams} />
 
@@ -99,6 +108,32 @@ export default async function OrdersPage({
         </footer>
       </section>
     </div>
+  );
+}
+
+const count = new Intl.NumberFormat("en-US");
+
+/** US-26: always for all orders, whatever the filters below show. */
+function Summary({ summary: s, today }: { summary: OrdersSummary | null; today: string }) {
+  if (!s) {
+    return (
+      <p role="status" className="rounded-2xl border border-outline bg-surface px-5 py-4 text-sm text-muted">
+        تعذّر تحميل الأرقام السريعة. حدّث الصفحة للمحاولة مرة أخرى.
+      </p>
+    );
+  }
+  return (
+    <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-label="ملخص الطلبات">
+      <Kpi label="طلبات جديدة" value={count.format(s.new)} testId="kpi-new" href={ordersHref({ status: "NEW" })} />
+      <Kpi label="قيد التنفيذ" value={count.format(s.inProgress)} testId="kpi-in-progress" />
+      <Kpi
+        label="مكتملة اليوم"
+        value={count.format(s.completedToday)}
+        testId="kpi-completed-today"
+        href={ordersHref({ status: "COMPLETED", dateFrom: today, dateTo: today })}
+      />
+      <Kpi label="إيرادات الشهر" value={formatMoney(s.monthRevenue)} testId="kpi-revenue" href="/reports" accent />
+    </ul>
   );
 }
 

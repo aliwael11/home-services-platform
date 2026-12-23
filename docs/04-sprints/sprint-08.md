@@ -34,9 +34,9 @@
 ## Task breakdown
 
 ### US-26 · Key numbers
-- [ ] OpenAPI, then API: `GET /admin/orders/summary` (admins only), with unit and e2e tests, including the change of day and month in Riyadh time
-- [ ] Dashboard: four cards above the filters; the table still works when they fail to load
-- [ ] Test: the numbers match the reports page for the same dates
+- [x] OpenAPI, then API: `GET /admin/orders/summary` (admins only), with unit and e2e tests, including the change of day and month in Riyadh time
+- [x] Dashboard: four cards above the filters; the table still works when they fail to load
+- [x] Test: the numbers match the reports page for the same dates
 
 ### US-27 · Assign from the table
 - [ ] Dashboard: team list and "إسناد" button on `NEW` rows, reusing the order page's team rules and server action

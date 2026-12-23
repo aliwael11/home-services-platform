@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ValidationFailedError } from '../common/errors/app-error';
 import { Page, skipTake, toPage } from '../common/pagination/page';
@@ -10,7 +10,9 @@ import {
   toAdminOrderResponse,
 } from './admin-order.response';
 import { adminOrdersOrderBy, adminOrdersWhere } from './admin-orders.filters';
-import { isCalendarDate } from './domain/booking-rules';
+import type { Clock } from './clock';
+import { CLOCK } from './clock';
+import { businessNow, isCalendarDate, monthOf } from './domain/booking-rules';
 import { AdminOrdersQuery } from './dto/admin-orders.query';
 import { AssignTeamDto } from './dto/assign-team.dto';
 import { ChangeStatusDto } from './dto/change-status.dto';
@@ -27,13 +29,32 @@ import {
 } from './orders.errors';
 import { OrdersRepository } from './orders.repository';
 
+/** OpenAPI `OrdersSummary`. */
+export interface OrdersSummaryResponse {
+  new: number;
+  inProgress: number;
+  completedToday: number;
+  monthRevenue: { amount: number; currency: 'SAR' };
+}
+
 /** Orders as the operations team sees them in the dashboard (US-13, US-16). */
 @Injectable()
 export class AdminOrdersService {
   constructor(
     private readonly repo: OrdersRepository,
     private readonly notifications: NotificationsService,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
+
+  /** US-26: the numbers above the orders table, for the current day and month in Riyadh. */
+  async summary(): Promise<OrdersSummaryResponse> {
+    const today = businessNow(this.clock()).date;
+    const row = await this.repo.summary(today, monthOf(today));
+    return {
+      ...row,
+      monthRevenue: { amount: row.monthRevenue, currency: 'SAR' },
+    };
+  }
 
   async list(query: AdminOrdersQuery): Promise<Page<AdminOrderResponse>> {
     this.checkDates(query);

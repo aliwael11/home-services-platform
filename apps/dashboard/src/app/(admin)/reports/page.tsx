@@ -4,6 +4,7 @@ import { formatMoney, riyadhToday } from "@/lib/orders/format";
 import { ordersHref } from "@/lib/orders/query";
 import { getStats } from "@/lib/reports/api";
 import { barPercent, parsePeriod, periodLabel, type Period, type PeriodKind } from "@/lib/reports/period";
+import { Kpi } from "../kpi";
 
 export const metadata: Metadata = { title: "التقارير · التميز" };
 
@@ -131,15 +132,6 @@ function PeriodPicker({ period }: { period: Period }) {
         </button>
       </form>
     </div>
-  );
-}
-
-function Kpi({ label, value, testId, accent }: { label: string; value: string; testId: string; accent?: boolean }) {
-  return (
-    <li className="rounded-2xl border border-outline bg-surface p-6" data-testid={testId}>
-      <p className="text-muted">{label}</p>
-      <p className={`mt-3 text-3xl font-bold ${accent ? "text-primary" : ""}`}>{value}</p>
-    </li>
   );
 }
 
