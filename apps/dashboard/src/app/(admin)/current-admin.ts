@@ -5,7 +5,7 @@ import { cache } from "react";
 import { api, ApiError, type AdminUser } from "@/lib/api";
 import { ACCESS_COOKIE } from "@/lib/session";
 
-/** The logged-in admin, loaded once per request. The middleware already refreshed the token. */
+/** The logged-in admin, loaded once per request. The proxy already refreshed the token. */
 export const currentAdmin = cache(async (): Promise<AdminUser> => {
   const accessToken = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (!accessToken) redirect("/session-expired");

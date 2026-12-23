@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/session";
 
 /**
- * The API refused a token the middleware thought was fine (revoked user, forged or
+ * The API refused a token the proxy thought was fine (revoked user, forged or
  * old-secret token). Forget it here, otherwise /login and / would redirect to each other.
  */
 export function GET(req: NextRequest) {

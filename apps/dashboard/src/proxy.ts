@@ -10,7 +10,7 @@ import { ACCESS_COOKIE, REFRESH_COOKIE, sessionCookies } from "@/lib/session";
  * - expired, but a refresh token → rotate it with the API, then continue
  * - otherwise → /login
  */
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const access = req.cookies.get(ACCESS_COOKIE)?.value;
   const refresh = req.cookies.get(REFRESH_COOKIE)?.value;
