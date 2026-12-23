@@ -58,7 +58,7 @@ This is the first sprint of **Release 1.1**.
 ### US-24 · Privacy policy and terms
 - [x] Draft both texts in Arabic and English, checked line by line against the database schema
 - [x] Mobile: two pages, linked from the login screen and the account screen
-- [ ] Product Owner reads and accepts the draft
+- [x] Product Owner reads and accepts the draft (2026-12-23)
 
 ### Closing
 - [ ] Test plan: new cases for US-23, US-24, US-25 and #118, run locally and on staging

@@ -33,7 +33,7 @@ This policy explains what the AL TAMAYOZ app stores about you, why, and for how 
 - Technical logs: a limited time, to find and fix faults.
 
 ## Deleting your account
-- Open My account, then Delete account. If you have an open order, wait until it is completed or cancel it first.
+- Open Account, then Delete account. If you have an open order, wait until it is completed or cancel it first.
 - We delete your name, number, addresses, notes and comments at once. This can't be undone.
 - The order number, service, city, appointment, price, status history and stars stay for accounting, without your name or number.
 
