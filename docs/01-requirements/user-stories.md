@@ -18,7 +18,7 @@ Each story below becomes a GitHub Issue, labelled with its epic and app(s).
 | E3 | Booking | US-06 – US-08 |
 | E4 | Order Tracking (customer) | US-09 – US-11, US-25 |
 | E5 | Admin Authentication | US-12 |
-| E6 | Order Management (admin) | US-13 – US-16 |
+| E6 | Order Management (admin) | US-13 – US-16, US-26, US-27 |
 | E7 | Catalog Management (admin) | US-17 – US-18 |
 | E8 | Team Management (admin) | US-19 |
 | E9 | Notifications | US-20 |
@@ -300,6 +300,27 @@ Not in this story: the WhatsApp contact link (needs the company's number) and th
 
 - **Given** my booking succeeded **when** I tap "متابعة الطلب" **then** the tracking screen of that order opens.
 - **Given** I go back from there **then** I land on "My orders", not on the finished booking form.
+
+### US-26 · Key numbers on the orders page (E6)
+**As an** admin, **I want** the key numbers above the orders table, **so that** I see what needs attention without opening the reports.
+
+`Could` · `3 pts` · `API` `WEB`
+
+- **Given** I open the orders page **then** I see four numbers: new orders and orders in progress (any date), orders completed today, and this month's revenue.
+- "Today" and "this month" use the **service date** in Riyadh time, like the reports page, so both pages show the same numbers for the same dates.
+- **Given** I filter the table **then** the four numbers don't change.
+- **Given** the numbers fail to load **then** the table still works.
+
+### US-27 · Assign a team from the orders table (E6)
+**As an** admin, **I want** to assign a team to a new order from the table, **so that** I confirm several orders without opening each one.
+
+`Could` · `3 pts` · `WEB`
+
+- **Given** a `NEW` order in the table **then** its row has a team list, with the same teams and order as the order page (active, right category, same city first).
+- **Given** I choose a team **then** nothing is saved until I press "إسناد", because the customer is notified.
+- **Given** the assignment succeeds **then** a message names the order and the team, even if the order leaves the filtered table.
+- **Given** someone changed the order first **then** I see why it failed, and nothing is overwritten.
+- Orders that already have a team show its name; changing it stays on the order page.
 
 ---
 
