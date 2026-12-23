@@ -16,7 +16,7 @@ Each story below becomes a GitHub Issue, labelled with its epic and app(s).
 | E1 | Customer Authentication & Profile | US-01 – US-03, US-23, US-24 |
 | E2 | Service Catalog | US-04 – US-05 |
 | E3 | Booking | US-06 – US-08 |
-| E4 | Order Tracking (customer) | US-09 – US-11, US-25 |
+| E4 | Order Tracking (customer) | US-09 – US-11, US-25, US-29 |
 | E5 | Admin Authentication | US-12 |
 | E6 | Order Management (admin) | US-13 – US-16, US-26, US-27 |
 | E7 | Catalog Management (admin) | US-17 – US-18 |
@@ -339,6 +339,16 @@ Not in this story: the WhatsApp contact link (needs the company's number) and th
 - **Given** any slide **when** I tap "ابدأ الآن" **then** the login opens; **when** I tap "تصفح الخدمات بدون تسجيل" **then** the home page opens.
 - **Given** I left the slides once, or I am logged in **then** I don't see them again.
 - They work in Arabic and English, without internet, and with large text.
+
+### US-29 · Team card with a call button (E4)
+**As a** customer, **I want** to see the team that is coming and call it, **so that** I can explain the way or tell them something.
+
+`Could` · `3 pts` · `API` `WEB` `MOB`
+
+- **Given** a team is assigned to my order **then** I see a card with its name, and its average rating once it has one.
+- **Given** the order is Confirmed, On the way or In progress, and the team has a number **when** I tap "اتصال" **then** the phone's dialer opens with that number.
+- **Given** the order is completed or cancelled, or the team has no number **then** there is no call button, and the API does not return the number.
+- **Given** I am an admin **then** I can add, change or remove a team's work number. It must be a Saudi mobile number.
 
 ---
 
