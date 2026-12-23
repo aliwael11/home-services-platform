@@ -13,6 +13,7 @@ import 'package:altamayoz_app/features/orders/data/orders_repository.dart';
 import 'package:altamayoz_app/features/orders/domain/order.dart';
 import 'package:altamayoz_app/features/notifications/data/devices_repository.dart';
 import 'package:altamayoz_app/features/notifications/data/push_platform.dart';
+import 'package:altamayoz_app/features/welcome/welcome_seen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
 
@@ -60,6 +61,9 @@ class FakeBackend {
   final registeredDevices = <String>[];
   final push = FakePushPlatform();
   final map = FakeMapPicker();
+
+  /// Most tests start after the welcome slides.
+  final welcome = FakeWelcomeStorage(seen: true);
 
   AppUser _customer(String phone) => user ??= AppUser(
     id: 'u1',
@@ -461,6 +465,7 @@ List<Override> fakeOverrides(FakeBackend backend) => [
   devicesRepositoryProvider.overrideWithValue(FakeDevicesRepository(backend)),
   pushPlatformProvider.overrideWithValue(backend.push),
   mapPickerProvider.overrideWithValue(backend.map),
+  welcomeStorageProvider.overrideWithValue(backend.welcome),
 ];
 
 class FakeDevicesRepository implements DevicesRepository {
@@ -578,4 +583,17 @@ class _FakeMapState extends State<_FakeMap> {
 
   @override
   Widget build(BuildContext context) => const SizedBox.expand();
+}
+
+class FakeWelcomeStorage implements WelcomeStorage {
+  FakeWelcomeStorage({required this.seen});
+  bool seen;
+  bool broken = false;
+
+  @override
+  Future<bool> read() async => broken ? throw StateError('no storage') : seen;
+
+  @override
+  Future<void> markSeen() async =>
+      broken ? throw StateError('no storage') : seen = true;
 }

@@ -312,3 +312,20 @@ New cases for [Sprint 10](../04-sprints/sprint-10.md). The map itself is Apple's
 | TP-123 | US-07 | Put the pin far from the chosen city | A warning asks to check it |
 | TP-124 | US-07 | Confirm the order, then open it in the dashboard | "Open the customer's location" opens the same place in Google Maps |
 | TP-125 | US-07 | Phone in Arabic | Map labels and the permission text are in Arabic |
+| TP-126 | US-28 | Open the app for the first time, swipe the three slides, tap "Browse" | The home page opens; the slides don't come back on the next launch |
+| TP-127 | US-28 | First launch, tap "Get started" | The login opens |
+| TP-128 | US-28 | First launch with accessibility-size text | Everything can be read by scrolling, and both buttons are visible |
+
+| ID | Local (2026-12-23) | Staging (2026-12-23, `a333e8b`) |
+|---|---|---|
+| TP-118 | ✅ By an automated test with a fake map | ✅ Pass, on Bisha. All 16 cities have a center |
+| TP-119, TP-120 | ✅ By automated tests with a fake map | ✅ Pass, before the merge |
+| TP-121, TP-122 | ✅ By automated tests with a fake map | ✅ Pass, before the merge |
+| TP-123 | ✅ By an automated test | ✅ Pass: the pin in Abha with Bisha chosen |
+| TP-124 | ⏭️ Not run | ✅ Pass, before the merge (TM-1019, cancelled after) |
+| TP-125 | ⏭️ Not run | ✅ Labels and our permission text in Arabic. The rest of that dialog is written by iOS and stayed in English, because the simulator was not fully restarted |
+| TP-126 | ✅ By automated tests | ✅ Pass, on a new simulator |
+| TP-127 | ✅ By an automated test | ⏭️ Not run |
+| TP-128 | ✅ By automated tests, in both languages and on a small phone | ✅ Pass, in Arabic |
+
+"Before the merge" means a simulator build of the branch with the staging API.

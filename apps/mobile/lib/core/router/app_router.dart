@@ -21,6 +21,8 @@ import '../../features/legal/legal_screen.dart';
 import '../../features/legal/legal_text.dart';
 import '../../features/orders/presentation/my_orders_screen.dart';
 import '../../features/orders/presentation/order_tracking_screen.dart';
+import '../../features/welcome/welcome_screen.dart';
+import '../../features/welcome/welcome_seen.dart';
 
 const _authPages = {'/login', '/otp'};
 const _deleteAccount = '/account/delete';
@@ -35,10 +37,12 @@ final _serviceDetails = RegExp(r'^/services/[^/]+$');
 bool _guestAllowed(String location) =>
     _authPages.contains(location) ||
     location == '/home' ||
+    location == '/welcome' ||
     _serviceDetails.hasMatch(location);
 
 /// The single place that decides which screen fits the auth state:
-/// unknown → splash, logged out → home as a guest (other pages → login),
+/// unknown → splash, logged out → home as a guest (other pages → login), with the
+/// welcome slides before it the first time (US-28),
 /// no name yet → complete profile, else home.
 ///
 /// When a guest is sent to login, the page they wanted is remembered and opened
@@ -48,6 +52,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final authChanged = ValueNotifier(0);
   String? afterLogin;
   ref.listen(authControllerProvider, (_, _) => authChanged.value++);
+  ref.listen(welcomeSeenProvider, (_, _) => authChanged.value++);
 
   final router = GoRouter(
     initialLocation: '/splash',
@@ -64,7 +69,11 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final user = auth.value;
       if (user == null) {
-        if (here == '/splash') return '/home';
+        if (here == '/splash') {
+          final welcome = ref.read(welcomeSeenProvider);
+          if (welcome.isLoading) return null;
+          return welcome.value == false ? '/welcome' : '/home';
+        }
         if (_guestAllowed(here)) {
           // Back to browsing: forget the page that asked for login.
           if (!_authPages.contains(here)) afterLogin = null;
@@ -86,6 +95,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (_authPages.contains(here) ||
           here == '/splash' ||
+          here == '/welcome' ||
           here == '/complete-profile') {
         return '/home';
       }
@@ -93,6 +103,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       for (final page in LegalPage.values)
         GoRoute(
           path: '/legal/${page.name}',

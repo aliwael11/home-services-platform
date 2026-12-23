@@ -1,6 +1,25 @@
 {
   "@@locale": "en",
   "appName": "AL TAMAYOZ",
+  "welcomeTitle1": "A clean, safe home",
+  "welcomeText1": "Professional cleaning, pest control and pigeon proofing across the Asir region, to the highest standards.",
+  "welcomeTitle2": "Easy booking",
+  "welcomeText2": "Choose the service, day and time that suit you, and pay in cash after the work is done.",
+  "welcomeTitle3": "Follow your order step by step",
+  "welcomeText3": "See where your order stands at any time: from the confirmed visit, to the team's arrival, to the finished job.",
+  "welcomeStart": "Get started",
+  "welcomeBrowse": "Browse services without logging in",
+  "welcomePage": "Page {page} of {total}",
+  "@welcomePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "loginTitle": "Log in",
   "loginSubtitle": "Enter your mobile number and we'll send you a verification code",
   "phoneLabel": "Mobile number",

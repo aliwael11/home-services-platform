@@ -32,7 +32,7 @@ Layout, colours, the RTL direction, the step indicator, status badges and the bo
 
 | Screen | Difference | Result |
 |---|---|---|
-| M1 Onboarding | Not built: the app opens on the guest home screen | Backlog [#93](https://github.com/aliwael11/home-services-platform/issues/93) (no story covered it) |
+| M1 Onboarding | Built in Sprint 10 ([#93](https://github.com/aliwael11/home-services-platform/issues/93)). The design has only the first slide; the other two are drawn with the app's icons | Matches |
 | M2 Login | Terms and privacy policy are plain text, not links | Backlog [#96](https://github.com/aliwael11/home-services-platform/issues/96) |
 | M3 OTP | None | Matches |
 | M4 Home | No city chip, no promotion banner, no star rating on service cards | Accepted: the city is chosen while booking, promotions are not in the PRD, and ratings belong to teams, not services (US-21) |

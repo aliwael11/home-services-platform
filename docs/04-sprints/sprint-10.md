@@ -41,8 +41,8 @@ Already done in earlier sprints: the API stores the pin and checks it, the dashb
 - [x] Privacy policy in both languages, `legal-texts.md`, and the permission text in Arabic and English
 
 ### [#93](https://github.com/aliwael11/home-services-platform/issues/93) · US-28 Welcome screens
-- [ ] Three slides from the M1 design; the Product Owner approves the texts, because the design has only the first one
-- [ ] Shown once, and never to a logged-in customer
+- [x] Three slides from the M1 design; the Product Owner approves the texts, because the design has only the first one
+- [x] Shown once, and never to a logged-in customer
 
 ### Closing
 - [ ] Test plan: new cases, run locally and on staging
