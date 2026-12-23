@@ -329,3 +329,16 @@ New cases for [Sprint 10](../04-sprints/sprint-10.md). The map itself is Apple's
 | TP-128 | ✅ By automated tests, in both languages and on a small phone | ✅ Pass, in Arabic |
 
 "Before the merge" means a simulator build of the branch with the staging API.
+
+## 16. Sprint 11 (team card, backups and error tracking)
+
+New cases for [Sprint 11](../04-sprints/sprint-11.md).
+
+| ID | Item | Steps | Expected |
+|---|---|---|---|
+| TP-129 | US-29 | Dashboard → teams → edit: type a wrong number, then a right one | The wrong one is refused next to the field; the right one shows on the team's card |
+| TP-130 | US-29 | Open an active order of that team in the app | A card with the team's name, rating and a call button |
+| TP-131 | US-29 | Tap "Call" on the simulator, which can't call | A message shows the team's number |
+| TP-132 | US-29 | Tap "Call" on a real iPhone | iOS asks to call that number |
+| TP-133 | US-29 | Complete the order, and open it again | The card stays, without the call button |
+| TP-134 | US-29 | The order page with accessibility-size text | Nothing is cut; the call button is under the name |

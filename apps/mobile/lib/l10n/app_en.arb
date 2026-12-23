@@ -229,6 +229,11 @@
   "trackingAddress": "Address",
   "trackingNotes": "Notes",
   "trackingTeam": "Team",
+  "callTeam": "Call",
+  "teamRating": "Team rating {stars} out of 5",
+  "@teamRating": { "placeholders": { "stars": { "type": "String" } } },
+  "callUnavailable": "This device can't make calls. The team's number: {phone}",
+  "@callUnavailable": { "placeholders": { "phone": { "type": "String" } } },
   "cancellationReason": "Reason: {reason}",
   "@cancellationReason": {
     "placeholders": {

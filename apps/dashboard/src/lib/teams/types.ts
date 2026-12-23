@@ -6,6 +6,8 @@ export interface Team {
   name: string;
   category: ServiceCategory;
   city: City;
+  /** Work number, E.164; customers see it while their job is active (US-29). */
+  phone: string | null;
   isActive: boolean;
   activeOrders: number;
   completedOrders: number;
@@ -18,4 +20,6 @@ export interface TeamInput {
   name: string;
   category: ServiceCategory;
   cityId: string;
+  /** Local or E.164; null removes it. */
+  phone: string | null;
 }

@@ -9,7 +9,7 @@ import { createTeam, updateTeam } from "@/lib/teams/api";
 import { parseTeamForm, type TeamField } from "@/lib/teams/form";
 
 export interface TeamFormState {
-  values: { name: string; category: string; cityId: string };
+  values: { name: string; category: string; cityId: string; phone: string };
   /**
    * Counts failed submits. React resets a form after its action runs, and a <select> would fall
    * back to its first default; the form re-mounts its fields on each attempt to keep what was typed.
@@ -28,6 +28,7 @@ export async function saveTeam(prev: TeamFormState, formData: FormData): Promise
     name: String(formData.get("name") ?? ""),
     category: String(formData.get("category") ?? ""),
     cityId: String(formData.get("cityId") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
   };
   const parsed = parseTeamForm(formData);
   if (!parsed.ok) return { values, attempt, errors: parsed.errors };

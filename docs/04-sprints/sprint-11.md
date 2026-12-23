@@ -33,10 +33,10 @@ Details of US-29: [user stories](../01-requirements/user-stories.md).
 ## Tasks
 
 ### [#95](https://github.com/aliwael11/home-services-platform/issues/95) · US-29 Team card
-- [ ] API: an optional work number for each team; the order returns the team's rating, and its number only while the job is active
-- [ ] Dashboard: the number in the team form
-- [ ] App: the team card from the M10 design, and a call button that opens the phone's dialer
-- [ ] Demo teams get made-up numbers
+- [x] API: an optional work number for each team; the order returns the team's rating, and its number only while the job is active
+- [x] Dashboard: the number in the team form
+- [x] App: the team card from the M10 design, and a call button that opens the phone's dialer
+- [x] Demo teams get made-up numbers
 
 ### [#165](https://github.com/aliwael11/home-services-platform/issues/165) · Backups
 - [ ] The daily workflow: dump, trial restore, comparison, encryption, upload

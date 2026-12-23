@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listCities } from "@/lib/orders/api";
-import { CATEGORY_LABELS, teamRatingLabel } from "@/lib/orders/format";
+import { CATEGORY_LABELS, localPhone, teamRatingLabel } from "@/lib/orders/format";
 import { listTeams } from "@/lib/teams/api";
 import type { Team } from "@/lib/teams/types";
 import { setTeamActive } from "./actions";
@@ -85,6 +85,10 @@ function TeamCard({ team: t }: { team: Team }) {
           {teamRatingLabel(t.averageRating, t.ratingCount)}
         </span>
       </div>
+
+      <p data-testid="team-phone" className="mt-2 text-sm text-muted">
+        📞 {t.phone ? <bdi dir="ltr">{localPhone(t.phone)}</bdi> : "بدون رقم عمل"}
+      </p>
 
       <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-outline pt-4 text-center">
         <div className="rounded-xl bg-background p-3">

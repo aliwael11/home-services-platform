@@ -17,6 +17,7 @@ import {
   NullableMoney,
   toCityResponse,
 } from '../catalog/catalog.responses';
+import { TeamRatings, WORK_IN_PROGRESS } from '../teams/team.response';
 
 export type OrderWithRelations = Order & {
   city: City;
@@ -78,6 +79,7 @@ export const fromTimeColumn = (d: Date) => d.toISOString().slice(11, 16);
 export const formatOrderNumber = (n: bigint) => `TM-${n}`;
 
 export type OrderWithHistory = OrderWithRelations & {
+  team: { id: string; name: string; phone: string | null } | null;
   history: OrderStatusHistory[];
 };
 
@@ -89,8 +91,16 @@ export interface StatusHistoryEntry {
   changedAt: string;
 }
 
+/** The customer's team card (US-29). `phone` is null when the team has none or the job isn't active. */
+export interface OrderTeamResponse extends TeamRatings {
+  id: string;
+  name: string;
+  phone: string | null;
+}
+
 /** OpenAPI `OrderDetail`: the order and its timeline, oldest first. */
 export interface OrderDetailResponse extends OrderResponse {
+  team: OrderTeamResponse | null;
   history: StatusHistoryEntry[];
 }
 
@@ -129,9 +139,17 @@ export function toOrderResponse(o: OrderWithRelations): OrderResponse {
 
 export function toOrderDetailResponse(
   o: OrderWithHistory,
+  ratings: TeamRatings = { averageRating: null, ratingCount: 0 },
 ): OrderDetailResponse {
+  const active = WORK_IN_PROGRESS.some((s) => s === o.status);
   return {
     ...toOrderResponse(o),
+    team: o.team && {
+      id: o.team.id,
+      name: o.team.name,
+      phone: active ? o.team.phone : null,
+      ...ratings,
+    },
     history: o.history.map((h) => ({
       fromStatus: h.fromStatus,
       toStatus: h.toStatus,

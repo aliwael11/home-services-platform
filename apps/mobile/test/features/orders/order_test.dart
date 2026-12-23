@@ -44,14 +44,33 @@ void main() {
     expect(o.price?.halalas, 35000);
     expect(o.history, isEmpty); // the list has no timeline
     expect(o.canCancel, isTrue);
-    expect(o.teamName, isNull); // not assigned yet
+    expect(o.team, isNull); // not assigned yet
   });
 
   test('reads the team once assigned (US-14)', () {
     final o = Order.fromJson(
       _json(status: 'CONFIRMED', team: {'id': 't1', 'name': 'فريق التنظيف 1'}),
     );
-    expect(o.teamName, 'فريق التنظيف 1');
+    expect(o.team?.name, 'فريق التنظيف 1');
+    expect(o.team?.phone, isNull); // the list has the name only
+  });
+
+  test('reads the team card (US-29)', () {
+    final team = Order.fromJson(
+      _json(
+        status: 'ON_THE_WAY',
+        team: {
+          'id': 't1',
+          'name': 'فريق التنظيف 1',
+          'phone': '+966500000101',
+          'averageRating': 5,
+          'ratingCount': 3,
+        },
+      ),
+    ).team!;
+    expect(team.phone, '+966500000101');
+    expect(team.averageRating, 5.0);
+    expect(team.ratingCount, 3);
   });
 
   group('rating (US-21)', () {

@@ -15,6 +15,7 @@ const team = (id: string, name: string, over: Partial<Team> = {}): Team => ({
   completedOrders: 0,
   averageRating: null,
   ratingCount: 0,
+  phone: null,
   ...over,
 });
 

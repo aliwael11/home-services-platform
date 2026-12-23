@@ -1360,6 +1360,9 @@ components:
         name: { type: string }
         category: { $ref: '#/components/schemas/ServiceCategory' }
         city: { $ref: '#/components/schemas/City' }
+        phone:
+          type: ['string', 'null']
+          description: Work number, E.164. Customers see it while their job is active (US-29).
         isActive: { type: boolean }
         activeOrders: { type: integer }
         completedOrders: { type: integer }
@@ -1373,6 +1376,13 @@ components:
         name: { type: string, minLength: 2, maxLength: 100 }
         category: { $ref: '#/components/schemas/ServiceCategory' }
         cityId: { type: string, format: uuid }
+        phone:
+          description: Work number that customers can call (US-29). `null` or empty removes it.
+          oneOf:
+            - $ref: '#/components/schemas/SaudiPhone'
+            - type: string
+              const: ''
+            - type: 'null'
         isActive: { type: boolean }
 
     # ---------- orders
@@ -1465,6 +1475,24 @@ components:
         - type: object
           required: [history]
           properties:
+            team:
+              description: The team card (US-29).
+              oneOf:
+                - type: object
+                  required: [id, name, phone, averageRating, ratingCount]
+                  properties:
+                    id: { type: string, format: uuid }
+                    name: { type: string }
+                    phone:
+                      type: ['string', 'null']
+                      description: >-
+                        Work number, E.164. Only while the order is CONFIRMED, ON_THE_WAY or
+                        IN_PROGRESS, and null when the team has none.
+                    averageRating:
+                      type: ['number', 'null']
+                      description: Average stars, one decimal. Null until the first rating.
+                    ratingCount: { type: integer }
+                - type: 'null'
             history:
               type: array
               items: { $ref: '#/components/schemas/StatusHistoryEntry' }

@@ -43,6 +43,7 @@ import {
   toRatingResponse,
 } from './order.response';
 import { OrdersRepository } from './orders.repository';
+import { TeamsRepository } from '../teams/teams.repository';
 
 export interface CreateOrderResult {
   order: OrderResponse;
@@ -57,6 +58,7 @@ export class OrdersService {
   constructor(
     private readonly repo: OrdersRepository,
     @Inject(CLOCK) private readonly now: Clock,
+    private readonly teams: TeamsRepository,
     config: ConfigService<Env, true>,
   ) {
     this.slots = {
@@ -141,9 +143,11 @@ export class OrdersService {
     return toPage(orders.map(toOrderResponse), total, query);
   }
 
-  /** GET /orders/{id} (US-10): the order with its timeline. */
+  /** GET /orders/{id} (US-10): the order with its timeline and team card (US-29). */
   async getMine(customerId: string, id: string): Promise<OrderDetailResponse> {
-    return toOrderDetailResponse(await this.findMine(customerId, id));
+    const order = await this.findMine(customerId, id);
+    const ratings = order.team && (await this.teams.ratings([order.team.id]));
+    return toOrderDetailResponse(order, ratings?.get(order.team!.id));
   }
 
   /** POST /orders/{id}/cancel (US-11): only while NEW (BR-05). */

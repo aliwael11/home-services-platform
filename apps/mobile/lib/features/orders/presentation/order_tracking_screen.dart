@@ -13,6 +13,7 @@ import '../../catalog/presentation/load_error.dart';
 import '../application/orders_providers.dart';
 import '../domain/order.dart';
 import 'orders_widgets.dart';
+import 'team_card.dart';
 
 /// M10 · US-10 / US-11 / US-21: an order's progress and details, cancel while it is
 /// new, and rate it (M11) once it is completed.
@@ -122,7 +123,17 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           if (loaded != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 16),
-              child: Center(child: StatusChip(status: loaded.status)),
+              // Shrinks with large text, to leave room for the order number; the
+              // tracker below has the status in full size.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.36,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: StatusChip(status: loaded.status),
+                ),
+              ),
             ),
         ],
       ),
@@ -209,6 +220,12 @@ class _Details extends StatelessWidget {
     final details = order.addressDetails;
     final notes = order.notes;
     final rating = order.rating;
+    // With large text there is no room for it next to the service name.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final time = Text(
+      orderTimeLabel(context, order),
+      style: text.bodySmall?.copyWith(color: AppColors.muted),
+    );
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -228,6 +245,10 @@ class _Details extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        if (order.team case final team?) ...[
+          TeamCard(key: const Key('trackingTeam'), team: team),
+          const SizedBox(height: 12),
+        ],
         BookingCard(
           child: Row(
             children: [
@@ -247,13 +268,11 @@ class _Details extends StatelessWidget {
                       order.optionLabel.of(lang),
                       style: text.bodySmall?.copyWith(color: AppColors.muted),
                     ),
+                    if (large) time,
                   ],
                 ),
               ),
-              Text(
-                orderTimeLabel(context, order),
-                style: text.bodySmall?.copyWith(color: AppColors.muted),
-              ),
+              if (!large) time,
             ],
           ),
         ),
@@ -269,12 +288,6 @@ class _Details extends StatelessWidget {
               if (details != null) SummaryRow(label: '', value: details),
               if (notes != null)
                 SummaryRow(label: l10n.trackingNotes, value: notes),
-              if (order.teamName != null)
-                SummaryRow(
-                  key: const Key('trackingTeam'),
-                  label: l10n.trackingTeam,
-                  value: order.teamName!,
-                ),
               const Divider(height: 24),
               SummaryRow(
                 label: l10n.totalInclVat,

@@ -28,6 +28,7 @@ export class TeamsService {
         name: dto.name,
         category: dto.category,
         cityId: dto.cityId,
+        phone: dto.phone ?? null,
         isActive: dto.isActive ?? true,
       }),
     );
